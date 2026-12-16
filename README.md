@@ -8,6 +8,10 @@ Jogo de técnico de futebol que roda no navegador, com menus no clima dos anos 9
 - 40 clubes em duas divisões, com acesso, rebaixamento e copa
 - Partida em 3D com quatro gráficos: Atual, Play 2, Play 1 e 2D
 - Formação com e sem a bola, função por jogador, estilo, pressão e marcação
+- Goleiros e jogadores de linha com habilidades próprias (reflexo, elasticidade, pega-pênalti, frieza, impulsão...)
+- Pênaltis com escolha de canto, disputa na copa e treino; rituais próprios em faltas, escanteios e laterais
+- Torcida 3D com organizadas, bandeiras, ola, mosaico, sinalizadores, bandeirão e avalanche
+- História, títulos e rivais dos 40 clubes; hino com arquivo de áudio do próprio jogador
 - Mercado, leilão, base, treino, finanças, estádio e relatório com mapa de finalizações
 - Três dificuldades; a campanha fica salva no próprio navegador
 
@@ -21,6 +25,9 @@ node src/temporadas.cjs 1 1 1
 ```
 
 O primeiro monta o jogo, o segundo mostra as médias de 114 partidas e o terceiro simula temporadas inteiras.
+
+## Cópia pessoal
+Coloque imagens em `pacote/escudos/` e áudios em `pacote/hinos/` com o nome do clube (`flamengo.png`, `flamengo.mp3`) e rode `node src/pessoal.cjs`. O resultado, `prancheta-pessoal.html`, é só para uso próprio: a pasta e o arquivo ficam fora do repositório.
 
 ## Avisos
 Projeto independente, sem vínculo com clubes, atletas, ligas ou outros jogos. Os elencos da Série A foram escritos de memória e podem ter erros; os jogadores da Série B são fictícios. Atributos e valores são inventados.

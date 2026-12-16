@@ -4,7 +4,7 @@ const SHK=2.3;
 const val=(s,x,y)=>{const g=prog(s,x),d=toGoal(s,x,y);return .015+.09*g*g+.5*Math.exp(-d/9)*(1-Math.abs(y-34)/60)};
 // chance de a bola passar sem ser cortada: compara o tempo da bola com o de cada marcador
 function lane(s,x0,y0,x1,y1,v=14,hi=0){const dx=x1-x0,dy=y1-y0,L=hyp(dx,dy)||1;let m=-9;for(const q of act11(1-s)){const u=cl(((q.x-x0)*dx+(q.y-y0)*dy)/(L*L),hi?.88:.08,1),d=hyp(x0+dx*u-q.x,y0+dy*u-q.y);m=Math.max(m,u*L/v-Math.max(0,d-1.1)/6.6-.22)}return 1/(1+Math.exp(m*5+.3))}
-function xgOf(o,kind='chute'){const s=o.s,b=M.b,dg=toGoal(s,b.x,b.y),k=keeper(1-s),gk=k.off?40:eff(k.p,'G'),at=atr(o,kind==='cabeca'||kind==='peixinho'?'cab':'fin')+2;
+function xgOf(o,kind='chute'){const s=o.s,b=M.b,dg=toGoal(s,b.x,b.y),k=keeper(1-s),gk=gkN(k,kind,dg),at=(kind==='penalti'?atr(o,'fin')*.3+ha(o,'fri')*.4+ha(o,'par')*.3:kind==='falta'?ha(o,'par'):atr(o,kind==='cabeca'||kind==='peixinho'?'cab':'fin')+hab(o.p,'fri')*.15)+2;
  return kind==='penalti'?cl(.77+(at-gk)*.008,.55,.9):kind==='falta'?cl(.09+(at-gk)*.005,.03,.2):cl((1*Math.exp(-dg/13)-.012)*KIND[kind][0]*(1-Math.abs(b.y-34)/52)*(1+(at-gk)*.012)*(free(o.x,o.y,s)<2?.75:1.15),.015,.6)}
 function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op=act11(1-s),pa=atr(o,'pas'),g0=prog(s,o.x);
  for(const q of act11(s)){if(q===o||(q.slot==='G'&&(o.slot!=='D'||g0>.35)))continue;const d=dist(q,o.x,o.y);if(d<3.5||d>60)continue;const of=!opt.free&&prog(s,q.x)>ln+.006;
@@ -19,7 +19,7 @@ function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op
 function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
  if(cross){const q=act11(s).filter(q=>q!==o&&q.slot!=='G').map(q=>({q,v:(inBox(s,q.x,q.y)?16:-6)+prog(s,q.x)*12+Math.min(free(q.x,q.y,s),6)*1.4+atr(q,'cab')*.12-(!opt.free&&prog(s,q.x)>ln+.006&&R()>.2?26:0)+R()*6})).sort((a,b)=>b.v-a.v)[0].q;c={q,d:dist(q,o.x,o.y),hi:1,of:!opt.free&&prog(s,q.x)>ln+.006}}
  if(!c)c=opts(o,opt)[0];if(!c){const q=closest(s,o.x,o.y).filter(q=>q!==o)[0];c={q,d:dist(q,o.x,o.y),x:q.x,y:q.y,hi:1}}
- const er=(97-atr(o,'pas'))*.03*(M.rain?1.2:1)*(M.sd[1-s].press===2?({toque:1.25,longo:.85})[sd.sty]||1:1);
+ const er=(97-(o.slot==='G'?ha(o,'rep')-6:atr(o,'pas')))*.03*(M.rain?1.2:1)*(M.sd[1-s].press===2?({toque:1.25,longo:.85})[sd.sty]||1:1);
  // quem arranca no limite da linha às vezes sai um passo antes
  if(!opt.free&&!cross&&c.q.slot==='A'&&prog(s,c.q.x)>Math.max(.58,ln-.03)&&prog(s,c.q.x)>prog(s,o.x)+.04&&R()<.16)c.of=true;
  M.ast=o;const X=c.x??c.q.x,Y=c.y??c.q.y,dv=Math.abs(ang(Math.atan2(X-M.b.x,Y-M.b.y)-(o.yaw||0))),tp=o.slot==='G'&&o.punt===2?'mao':o.slot==='G'&&o.punt?'punt':cross||c.hi?'longo':dv>2.1&&c.d<15&&R()<.7?'calc':atr(o,'dri')>80&&R()<.12?'trivela':c.d>22?'peito':'chapa';o.punt=0;if(tp==='calc'&&prog(s,o.x)>.6&&R()<.4)say(`${o.p.n} toca de calcanhar.`);bate(o,tp,X,Y,()=>{release(o);M.offs=c.of;M.tgt=c.q;M.pp=s;st(s,'pas');M.cross=!!cross;

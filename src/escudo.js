@@ -1,7 +1,7 @@
 // ===== ESCUDOS: desenho próprio para cada clube (emblemas.js); o jogador pode carregar a própria imagem =====
 const SPN=['BISCOITO PIÃO','TINTAS ARARÃO','PADARIA DO ZÉ','GUARANÁ XODÓ','PNEUS 2 IRMÃOS','SORVETE POLAR','CAFÉ DO TRILHO','LOJAS TREM BOM','BOLA CHEIA','RÁDIO ARQUIBANCADA'];
 const spon=t=>S&&t.i===S.my?PAT_OF[S.pat||0].n.toUpperCase():SPN[(t.i*7+3)%SPN.length];
-const escU={},escIm={};let escC={};try{escC=JSON.parse(localStorage.getItem('prancheta_esc')||'{}')||{}}catch(e){escC={}}
+const escU={},escIm={};let escC={};try{escC=JSON.parse(localStorage.getItem('prancheta_esc')||'{}')||{}}catch(e){escC={}}if(typeof window!=='undefined'&&window.PACOTE?.esc)escC={...window.PACOTE.esc,...escC};
 const escLoad=i=>{delete escU[i];if(!escC[i]){delete escIm[i];return}const m=new Image();m.onload=()=>{escIm[i]=m;delete escU[i]};m.src=escC[i]};if(typeof Image!=='undefined')Object.keys(escC).forEach(escLoad);
 function brasao(c,t,x,y,s){ // desenha centrado em x,y com altura s
  const im=escIm[t.i];if(im){const k=Math.min(s/im.width,s/im.height);c.drawImage(im,x-im.width*k/2,y-im.height*k/2,im.width*k,im.height*k);return}
@@ -10,7 +10,7 @@ const escudo=t=>{if(escU[t.i])return escU[t.i];const c=document.createElement('c
 const camisa=t=>`<span class="sh" style="background:linear-gradient(90deg,${t.c1} 0 50%,${t.c2} 50%)"></span>`;
 const shirt=(t,s='')=>t.i==null?camisa(t):s==='s'?`<img class="esc s" src="${escudo(t)}" alt="">`:`<img class="esc" src="${escudo(t)}" alt="Escudo do ${t.n||t.ab}">`;
 const lerImg=f=>new Promise(ok=>{const u=URL.createObjectURL(f),m=new Image(),fim=v=>{URL.revokeObjectURL(u);ok(v)};m.onerror=()=>fim(null);m.onload=()=>{try{const iw=m.width||256,ih=m.height||256,c=document.createElement('canvas'),k=Math.min(1,128/Math.max(iw,ih));c.width=Math.max(1,iw*k|0);c.height=Math.max(1,ih*k|0);c.getContext('2d').drawImage(m,0,0,c.width,c.height);fim(c.toDataURL())}catch(e){fim(null)}};m.src=u});
-const guardaEsc=()=>{try{localStorage.setItem('prancheta_esc',JSON.stringify(escC));return true}catch(e){return false}},SEMG='O navegador não deixou guardar: vale só até você fechar o jogo.';
+const guardaEsc=()=>{try{localStorage.setItem('prancheta_esc',JSON.stringify(Object.fromEntries(Object.entries(escC).filter(([k,v])=>window.PACOTE?.esc?.[k]!==v))));return true}catch(e){return false}},SEMG='O navegador não deixou guardar: vale só até você fechar o jogo.';
 // descobre o clube pelo nome do arquivo: sigla exata ou o apelido mais longo contido no nome
 const nrm=x=>x.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),APE={'Atlético-MG':['atleticomineiro','galo'],'Athletico-PR':['athleticoparanaense','atleticoparanaense','atleticopr','athletico'],'Atlético-GO':['atleticogoianiense'],'RB Bragantino':['bragantino'],'Novorizontino':['gremionovorizontino'],'América-MG':['americamineiro','america'],'Botafogo-SP':['botafogoribeirao','botafogofutebolclube'],'Operário-PR':['operario'],'Athletic':['athleticclub'],'São Paulo':['spfc'],'Vasco':['vascodagama']};
 function achaClube(nome){const a=nrm(nome.replace(/\.[^.]*$/,''));let m=null,k=0;for(const t of S.teams){if(a===nrm(t.ab))return t;for(const q of[nrm(t.n),...(APE[t.n]||[])])if(q.length>k&&a.includes(q)){k=q.length;m=t}}return m}
