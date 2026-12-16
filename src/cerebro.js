@@ -28,7 +28,7 @@ function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
    if(c.sp&&prog(s,c.x)>.7&&R()<.35)say(`${o.p.n} enfia a bola para ${c.q.p.n}.`);
    // tabela: quem toca curto já sai para receber na frente
    if(o.slot!=='G'&&c.d<17&&prog(s,o.x)>.38&&R()<(o.slot==='D'?.18:.45))M.run={p:o,t:2.1,y:cl(o.y+(34-o.y)*.15+(R()-.5)*8,3,H-3)}}})}
-function decide(o){const s=o.s,D=dir(s),dg=toGoal(s,o.x,o.y),pg=prog(s,o.x),wide=Math.abs(o.y-34),fr=free(o.x,o.y,s);const mao=o.hold;o.hold=false;
+function decide(o){const s=o.s,D=dir(s),dg=toGoal(s,o.x,o.y),pg=prog(s,o.x),wide=Math.abs(o.y-34),fr=free(o.x,o.y,s);if(o.slot==='G'&&M.sai===s&&(o.esp||0)<4&&act11(1-s).some(q=>q.slot!=='G'&&area(s,q.x,q.y))){o.esp=(o.esp||0)+.25;M.think=.25;return}const mao=o.hold;o.hold=false;
  if(o.slot==='G'){const hi=R()<(M.sd[s].sty==='toque'?.2:.4);if(mao)o.punt=hi?1:2;else M.b.z=0;return pass(o,false,{hi})}
  const c=opts(o,{})[0],nx=o.x+D*5,ny=o.y+(34-o.y)*.12,ah=free(nx,ny,s),Pd=cl(.3+ah*.11+(atr(o,'dri')-78)*.009,.08,.97),dv=Pd*val(s,nx,ny)-(1-Pd)*.05,best=Math.max(c?c.v:0,dv);
  if(dg<33&&wide<22){const x=xgOf(o);if(x*SHK*(.75+R()*.6)*(dg>20?1+fr*.05:1)>best){tiro(o);return}}
