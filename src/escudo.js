@@ -19,3 +19,7 @@ function variosEsc(){ask('Carregar vários escudos',`<p>Selecione de uma vez as 
 function trocaEsc(i){const t=S.teams[i],z=()=>{if(!guardaEsc())setTimeout(()=>msg('Escudo',SEMG),200);escLoad(i);setTimeout(home,80)};
  ask('Escudo do '+t.n,`<p style="text-align:center">${shirt(t)}</p><p>Escolha uma imagem do seu computador. Ela fica só neste navegador e aparece também na camisa.</p><input type="file" id="ef" accept="image/*">`,[['Fechar',null],['Voltar ao desenho do jogo',()=>{delete escC[i];z()}],['Carregar vários...',()=>setTimeout(variosEsc)]]);
  $('#ef').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=await lerImg(f);shut();if(!u)return msg('Escudo','Não consegui abrir essa imagem.');escC[i]=u;z()}}
+
+// texturas próprias da pasta pacote/texturas (só na cópia pessoal)
+const PAC={i:{},im(k){const x=this.i[k];return x&&x.complete&&x.naturalWidth?x:null},rosto(id){const t=id*7%4+1,L=Object.keys(this.i).filter(k=>k.startsWith('rosto-'+t)&&this.im(k)).sort();return L.length?this.im(L[(id*13>>2)%L.length]):null}};
+if(typeof window!=='undefined'&&window.PACOTE?.tex)for(const k in window.PACOTE.tex){const x=new Image();x.src=window.PACOTE.tex[k];PAC.i[k]=x}
