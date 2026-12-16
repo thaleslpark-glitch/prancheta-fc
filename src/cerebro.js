@@ -22,16 +22,16 @@ function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
  const er=(97-atr(o,'pas'))*.03*(M.rain?1.2:1)*(M.sd[1-s].press===2?({toque:1.25,longo:.85})[sd.sty]||1:1);
  // quem arranca no limite da linha às vezes sai um passo antes
  if(!opt.free&&!cross&&c.q.slot==='A'&&prog(s,c.q.x)>Math.max(.58,ln-.03)&&prog(s,c.q.x)>prog(s,o.x)+.04&&R()<.16)c.of=true;
- M.ast=o;M.pend={t:.15,o,fn(){release(o);M.offs=c.of;M.tgt=c.q;M.pp=s;st(s,'pas');M.cross=!!cross;
+ M.ast=o;const X=c.x??c.q.x,Y=c.y??c.q.y,dv=Math.abs(ang(Math.atan2(X-M.b.x,Y-M.b.y)-(o.yaw||0))),tp=o.slot==='G'&&o.punt?'punt':cross||c.hi?'longo':dv>2.1&&c.d<15&&R()<.7?'calc':atr(o,'dri')>80&&R()<.12?'trivela':c.d>22?'peito':'chapa';o.punt=0;if(tp==='calc'&&prog(s,o.x)>.6&&R()<.4)say(`${o.p.n} toca de calcanhar.`);bate(o,tp,X,Y,()=>{release(o);M.offs=c.of;M.tgt=c.q;M.pp=s;st(s,'pas');M.cross=!!cross;
   if(cross){const T=.62+c.d*.034;fly(cl(c.q.x+c.q.vx*T*.35+(R()-.5)*er*2.2,.5,W-.5),cl(c.q.y+c.q.vy*T*.35+(R()-.5)*er*2.2,.5,H-.5),T,1.75);M.b.sw=0}
   else{const x=cl(c.x+(R()-.5)*er*(c.hi?2.2:1),.5,W-.5),y=cl(c.y+(R()-.5)*er*(c.hi?2.2:1),.5,H-.5);if(c.hi)fly(x,y,.75+c.d*.034,c.sp?.1:R()<.4?1.1:.1);else roll(x,y);
    if(c.sp&&prog(s,c.x)>.7&&R()<.35)say(`${o.p.n} enfia a bola para ${c.q.p.n}.`);
    // tabela: quem toca curto já sai para receber na frente
-   if(o.slot!=='G'&&c.d<17&&prog(s,o.x)>.38&&R()<(o.slot==='D'?.18:.45))M.run={p:o,t:2.1,y:cl(o.y+(34-o.y)*.15+(R()-.5)*8,3,H-3)}}}};go(o,'kick')}
-function decide(o){const s=o.s,D=dir(s),dg=toGoal(s,o.x,o.y),pg=prog(s,o.x),wide=Math.abs(o.y-34),fr=free(o.x,o.y,s);o.hold=false;
- if(o.slot==='G')return pass(o,false,{hi:R()<(M.sd[s].sty==='toque'?.2:.4)});
+   if(o.slot!=='G'&&c.d<17&&prog(s,o.x)>.38&&R()<(o.slot==='D'?.18:.45))M.run={p:o,t:2.1,y:cl(o.y+(34-o.y)*.15+(R()-.5)*8,3,H-3)}}})}
+function decide(o){const s=o.s,D=dir(s),dg=toGoal(s,o.x,o.y),pg=prog(s,o.x),wide=Math.abs(o.y-34),fr=free(o.x,o.y,s);const mao=o.hold;o.hold=false;
+ if(o.slot==='G'){const hi=R()<(M.sd[s].sty==='toque'?.2:.4);if(mao&&hi)o.punt=1;else M.b.z=0;return pass(o,false,{hi})}
  const c=opts(o,{})[0],nx=o.x+D*5,ny=o.y+(34-o.y)*.12,ah=free(nx,ny,s),Pd=cl(.3+ah*.11+(atr(o,'dri')-78)*.009,.08,.97),dv=Pd*val(s,nx,ny)-(1-Pd)*.05,best=Math.max(c?c.v:0,dv);
- if(dg<33&&wide<22){const x=xgOf(o);if(x*SHK*(.75+R()*.6)*(dg>20?1+fr*.05:1)>best){go(o,'kick');M.think=1;M.pend={t:.15,o,fn:()=>shoot(o)};return}}
+ if(dg<33&&wide<22){const x=xgOf(o);if(x*SHK*(.75+R()*.6)*(dg>20?1+fr*.05:1)>best){tiro(o);return}}
  if(pg>.78&&wide>12.5&&R()<(M.sd[s].sty==='alas'?.75:.5))return pass(o,true);
- if(pg<.2&&fr<2.6&&(!c||c.P<.62)){say(`${o.p.n} afasta o perigo.`);go(o,'kick');M.think=1;M.pend={t:.15,o,fn(){release(o);M.tgt=null;fly(cl(o.x+D*(30+R()*14),2,W-2),cl(o.y+(R()-.5)*30,1,H-1),1.6,0)}};return}
+ if(pg<.2&&fr<2.6&&(!c||c.P<.62)){say(`${o.p.n} afasta o perigo.`);M.think=9;const X=cl(o.x+D*(30+R()*14),2,W-2),Y=cl(o.y+(R()-.5)*30,1,H-1);bate(o,'longo',X,Y,()=>{release(o);M.tgt=null;fly(X,Y,1.6,0)});return}
  if(c&&(c.v>dv||(fr<2.2&&c.P>.6)))return pass(o,false,{c});M.think=.22+R()*.35}
