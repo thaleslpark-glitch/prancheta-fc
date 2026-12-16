@@ -52,7 +52,7 @@ function snd(k){if(mute)return;try{abreSom();mestre.gain.setTargetAtTime(1,AC.cu
  const o=AC.createOscillator(),g=AC.createGain(),pu=k==='pulso';g.connect(mestre);o.connect(g);o.frequency.setValueAtTime(pu?62:190,t);o.frequency.exponentialRampToValueAtTime(pu?46:75,t+.09);g.gain.setValueAtTime(pu?.4:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+(pu?.24:.1));o.start(t);o.stop(t+.3);
  if(!pu){const b=AC.createBuffer(1,600,AC.sampleRate),d=b.getChannelData(0),s=AC.createBufferSource(),h=AC.createGain();for(let i=0;i<600;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/90);h.gain.value=.09;s.buffer=b;s.connect(h);h.connect(mestre);s.start(t)}}catch(e){}}
 // duas torcidas: quem tem a bola empurra com "êêêh"; a contrária vaia com "uuuh". Este estado move o som e a arquibancada 3D
-const PAN=[-.3,.6],FORCA=[1,.6],TOR={e:[0,0],v:[0,0],p:null,g:99,t:0};
+const PAN=[-.3,.6],FORCA=[1,.6],TOR={f:[0,0],e:[0,0],v:[0,0],p:null,g:99,t:0};
 function humor(){const n=performance.now(),dt=Math.min(.2,(n-TOR.t)/1000);TOR.t=n;if(M.pause)return;const p=M.own?M.own.s:M.shot?M.shot.s:M.poss??M.lastS??0,per=cl((prog(p,M.b.x)-.55)*2.2,0,1),cal=M.rit&&/pen|fal/.test(M.rit.k),cel=M.cel&&M.wait>0;
  if(p!==TOR.p){TOR.p=p;if(!cel){TOR.e[p]=Math.max(TOR.e[p],.6);TOR.v[1-p]=Math.max(TOR.v[1-p],.7);TOR.e[1-p]*=.3;TOR.v[p]*=.2}}TOR.g=cel?0:TOR.g+dt*(M.spd||1);
  for(const s of[0,1]){const meu=s===p;let e=meu?.1+per*.9:0,v=meu?0:.1+per*.45;if(cal){e=meu?.03:0;v=meu?0:.3}if(M.rit&&M.rit.k==='escanteio'&&meu)e=.75;if(cel){e=M.cel.s===s?.5:0;v=0}if(M.fe&&M.fe.k==='ini'){e=s?.2:.7;v=0}if(M.done){e=M.sc[s]>M.sc[1-s]?.8:0;v=M.sc[s]<M.sc[1-s]?.5:0}
@@ -61,7 +61,7 @@ const falta=s=>{TOR.v[s]=Math.max(TOR.v[s],.85)};
 function torcida(on){try{if(M&&on)humor();if(!AC)return;const t=AC.currentTime;mestre.gain.setTargetAtTime(mute?0:1,t,.02);if(!on||!M||M.pause||mute){if(amb)for(const l of amb.l)for(const k in l)l[k].g.gain.setTargetAtTime(0,t,.15);return}
  if(!sons.mur)return;if(!amb)amb={l:[{},{}]};const liga=(s,n,b)=>{const L=amb.l[s];if(!sons[b]||L[n]&&L[n].b===b)return;if(L[n])L[n].s.stop();const q=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();q.buffer=sons[b];q.loop=true;q.playbackRate.value=n==='c'?1:s?1.05:.98;g.gain.value=0;p.pan.value=PAN[s];q.connect(g);g.connect(p);p.connect(mestre);q.start(0,n==='c'?0:Math.random()*5);L[n]={s:q,g,b}};
  const cel=M.cel&&M.wait>0,cal=M.rit&&/pen|fal/.test(M.rit.k);for(const s of[0,1]){const ck='canto'+(M.sd[s].t.i+s)%3;if(sons.aah&&sons[ck]===undefined){sons[ck]=null;grava(PASSO*32,1,.15,x=>coro(x,+ck.slice(-1))).then(b=>sons[ck]=b,()=>{})}
-  liga(s,'m','mur');liga(s,'e','eee');liga(s,'v','vaia');liga(s,'c',ck);const L=amb.l[s],f=FORCA[s],calmo=TOR.g>25&&!cel&&!cal&&!hinoA&&!M.rit&&TOR.e[s]<.45&&TOR.v[s]<.35&&M.sc[s]>=M.sc[1-s];
+  liga(s,'m','mur');liga(s,'e','eee');liga(s,'v','vaia');liga(s,'c',ck);const L=amb.l[s],f=FORCA[s]*(1-TOR.f[s]*.8),calmo=TOR.g>25&&!cel&&!cal&&!hinoA&&!M.rit&&TOR.e[s]<.45&&TOR.v[s]<.35&&M.sc[s]>=M.sc[1-s];
   const z=(k,v,c)=>L[k]&&L[k].g.gain.setTargetAtTime(v*f,t,c);z('m',cal?.1:cel?.15:.34,.5);z('e',TOR.e[s]*.95,.12);z('v',TOR.v[s]*.8,.12);z('c',calmo&&TOR.p===s?.2:0,cel?.15:1.4)}}catch(e){}}
 // deixa as vozes prontas já no primeiro clique em qualquer tela
 if(typeof document!=='undefined')document.addEventListener('pointerdown',()=>{try{if(!mute)abreSom()}catch(e){}},{once:true});
