@@ -73,11 +73,11 @@ const ALTO_D=[
 ['Três no alto','3',6,'header','tronco',4,'tronco',6,.2,.6,'',0,'Três sobem juntos e $B leva a pior.'],
 ['Os dois despencam','f',3,'header','tronco',8,'tronco',9,1,1,'',0,'$A e $B se chocam no alto e caem.']];
 const frase=(t,a,b)=>t.replace('$A',a.p.n).replace('$B',b.p.n);
-const punir=(t,a,b)=>{if(!t)return 0;return R()<+t.slice(1)*(t[0]==='d'?[.7,1,1.25][M.sd[a.s].hard]*(inBox(b.s,b.x,b.y)?.3:1):1)?t[0]:0};
+const punir=(t,a,b)=>{if(!t)return 0;return R()<+t.slice(1)*(t[0]==='d'?.42:1)*(t[0]==='d'?[.7,1,1.25][M.sd[a.s].hard]*(inBox(b.s,b.x,b.y)?.3:1):1)?t[0]:0};
 const cai=(p,de,f=2.2,alto)=>{if(p.act?.k!=='dor')tomba(p,de,alto?R()<.7?'queda':'qcost':pick(['fall','queda','qcost','qsent']),f)};
 function dividida(p,q){const b=M.b,n=DV(),dy=Math.abs(ang((p.yaw||0)-(q.yaw||0))),v=hyp(p.vx-q.vx,p.vy-q.vy),tp=porTras(p,q),tq=porTras(q,p),C=(dy>1.9?'f':tp||tq?'t':'l')+(v>5.5?'v':'')+(M.rain?'c':'')+(b.z>.45?'q':'')+(b.y<3||b.y>H-3?'b':'')+([...act11(0),...act11(1)].some(z=>z!==p&&z!==q&&dist(z,b.x,b.y)<1.9)?'3':'');
  const ok=t=>{const c=t[1],d=c.match(/[flt]/g);return(!d||d.some(x=>C.includes(x)))&&['v','c','q','b','3'].every(x=>!c.includes(x)||C.includes(x))},T=sorteia(CHAO_D.filter(ok),t=>t[2]*(novo1(t[0])?30:1));n.ch++;
- const fo=z=>atr(z,'des')*.5+ha(z,'imp')*.3+R()*26+itg(z)*.06;let A=fo(p)>=fo(q)?p:q;if(T[1].includes('t')&&C[0]==='t')A=tp?p:q;if(/Proteção|Giro/.test(T[0])&&C[0]==='t')A=tp?q:p;const B=A===p?q:p;for(const[z,k]of[[A,T[3]],[B,T[4]]])go(z,k,{face:Math.atan2(b.x-z.x,b.y-z.y),m:pe(z.p)});b.vx*=.15;b.vy*=.15;M.tgt=M.land=null;M.hi=false;
+ const fo=z=>atr(z,'des')*.5+ha(z,'imp')*.3+R()*26+itg(z)*.06;let A=fo(p)>=fo(q)?p:q;if(T[1].includes('t')&&C[0]==='t')A=tp?p:q;if(/Proteção|Giro/.test(T[0])&&C[0]==='t')A=tp?q:p;const B=A===p?q:p;for(const[z,k]of[[A,T[3]],[B,T[4]]])go(z,k,{face:Math.atan2(b.x-z.x,b.y-z.y),m:pe(z.p)});b.vx*=.15;b.vy*=.15;M.tgt=M.land=null;M.hi=false;for(const z of[A,B]){const l=dist(z,b.x,b.y);if(l>.5){const k=(l-.5)/l;z.act.rx=z.x+(b.x-z.x)*k;z.act.ry=z.y+(b.y-z.y)*k;z.act.ct=.17}z.act.bp=[b.x,b.y,0]}
  M.pend={t:.18,o:p,divd:1,fn(){choca(T,A,B,T.slice(5,9),T[9],T[10],T[11],T[12],T[13],0)}}}
 // resultado do contato: dano por parte do corpo, queda, falta ou bola ganha
 function choca(T,A,B,[za,da,zb,db],qa,qb,fl,gr,tx,alto){const n=DV();snd('toque');dano(A,da,za);dano(B,db,zb);lance(T[0],A);const forca=alto?!n.qa&&mn()>55:!n.qc&&mn()>50,ca=R()<qa,cb=R()<qb||forca;if(ca){cai(A,B,1.8,alto);n[alto?'qa':'qc']++}if(cb){cai(B,A,2.4,alto);n[alto?'qa':'qc']++}else if(!alto&&B.act?.k!=='dor')go(B,'stum');
@@ -86,7 +86,7 @@ function choca(T,A,B,[za,da,zb,db],qa,qb,fl,gr,tx,alto){const n=DV();snd('toque'
 
 // disputa no alto: o tipo é escolhido no salto e muda a posição do rival
 function rival(w,fx,fy,fz,h){if(fz<1.3)return null;const q=closest(1-w.s,fx,fy).find(q=>!q.act&&q.cd<=0&&dist(q,fx,fy)<2.6);if(!q)return null;DV().al++;const f=w.act.face,X=w.act.rx,Y=w.act.ry,tres=closest(w.s,fx,fy).some(z=>z!==w&&dist(z,fx,fy)<2.4);M.tried.add(q);
- if(w.act.k==='header'&&R()<(novo1('Cabeça com cabeça')?.8:.08)){go(q,'header',{ct:h+.05,rx:fx+Math.sin(f)*.34,ry:fy+Math.cos(f)*.34,face:f+Math.PI,bt:[fx+Math.sin(f)*.02,fy+Math.cos(f)*.02,fz]});M.cab={p:w,q,t:0};return{q,T:null}}
+ if(w.act.k==='header'&&q.slot!=='G'&&dist(q,fx,fy)<1.5&&fz>1.6&&R()<.006){go(q,'header',{ct:h+.05,rx:fx+Math.sin(f)*.34,ry:fy+Math.cos(f)*.34,face:f+Math.PI,bt:[fx+Math.sin(f)*.02,fy+Math.cos(f)*.02,fz]});M.cab={p:w,q,t:0};return{q,T:null}}
  const T=sorteia(ALTO_D.filter(t=>t[1]!=='3'||tres),t=>t[2]*(novo1(t[0])?30:1)),a=f+(T[1]==='f'?0:T[1]==='t'?Math.PI:(q.x-X)*Math.cos(f)-(q.y-Y)*Math.sin(f)>0?Math.PI/2:-Math.PI/2),d=T[1]==='t'?.5:.56;
  go(q,'header',{ct:h,rx:X+Math.sin(a)*d,ry:Y+Math.cos(a)*d,face:T[1]==='f'?f+Math.PI:f});return{q,T}}
 function quedaAlta(w,r){if(!r||!r.T||r.q.off||w.off)return 0;const q=r.q,T=r.T,sob=T[3]!=='header';let A=w,B=q;if(R()<(sob?.75:.2)){A=q;B=w}if(sob)go(A,T[3],{face:Math.atan2(B.x-A.x,B.y-A.y)});return choca(T,A,B,T.slice(4,8),T[8],T[9],T[10],T[11],T[12],1)}
@@ -150,5 +150,5 @@ function brigaPasso(dt){const g=M.brg,G=M.go;if(!G)return;g.t+=dt;const e=g.t,{x
 function brigaTorc(dt){if(M.dis||M.done)return;if(M.bt===undefined)M.bt=M.vit?[12,58]:R()<.1*(M.der?2:1)?[20+R()*60]:[];if(M.bt.length&&mn()>=M.bt[0]&&(M.vit||acirrado())&&!TOR.br){M.bt.shift();TOR.br={e:0,s:R()<.5?0:1,m:M};lance('Briga na torcida');say('🚨 Confusão na arquibancada! A segurança corre para separar torcedores.')}if(TOR.br&&(TOR.br.m!==M||(TOR.br.e+=dt)>38))TOR.br=null}
 
 // ===== PARTIDA VITRINE: o diretor procura o que ainda não apareceu =====
-function vitrine(){M.vit=1;M.bt=undefined;M.trp=undefined;say('🎬 Partida vitrine: dribles, divididas, cartões e brigas aparecem com muito mais frequência. Nas próximas, o ritmo é o normal.')}
+function vitrine(){M.vit=1;M.bt=undefined;M.trp=undefined;say('🎬 Partida vitrine: dribles e lances de habilidade aparecem com muito mais frequência.')}
 const integ=()=>{const c=v=>v>65?'var(--ok)':v>35?'var(--ac)':'var(--bad)';return`<h2 style="margin-top:6px">Integridade física</h2><div id="itg">${M.sd.map(s=>`<div>${s.pl.filter(p=>!p.off).map(p=>{const v=Math.round(itg(p));return`<p title="${p.p.n}: ${v}%"><span>${p.i+1} ${p.p.n}</span><i><b style="width:${v}%;background:${c(v)}"></b></i></p>`}).join('')}</div>`).join('')}</div>`};
