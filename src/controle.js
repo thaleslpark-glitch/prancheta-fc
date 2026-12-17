@@ -46,11 +46,11 @@ function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit)r
  const v=(HUM.corre||M.t-HUM.arr<.8?8.1:6.2)*(M.t-HUM.arr<.8?1.08:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006;return[p.x+HUM.dx*4,p.y+HUM.dy*4,v*Math.min(1,m),false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
- let best=null,bv=-9;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<.55)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;
-  const v=cs*2+c.P-(tipo==='passe'?d*.02:0);if(v>bv){bv=v;best=c}}
+ let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;
+  const v=cs*2+c.P-(tipo==='passe'?d*.02:0);if(v>bv){bv=v;best=c}}}
  if(!best&&tipo==='enfia')return humPasse(o,'passe');
  if(!best){const q=act11(o.s).filter(q=>q!==o&&q.slot!=='G').map(q=>{const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1;return{q,d,v:(dx*fx+dy*fy)/d-d*.01}}).sort((a,c)=>c.v-a.v)[0];if(!q)return;best={q:q.q,d:q.d,x:q.q.x,y:q.q.y,hi:tipo==='lanca'?1:0}}
- perfil('passe_'+tipo);pass(o,false,{c:best})}
+ perfil('passe_'+tipo);if(tipo==='passe'&&best.q)M.tab={de:o,para:best.q,t:M.t,ok:0};pass(o,false,{c:best})}
 function humChute(o){perfil('chute');const f=HUM.forca;M.humForca=f;tiro(o)}
 // ações com a bola ou sem ela
 const marcador=p=>act11(1-p.s).filter(q=>q.slot!=='G'&&!q.off).sort((a,c)=>dist(a,p.x,p.y)-dist(c,p.x,p.y))[0];
@@ -77,7 +77,11 @@ function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HU
   if((a==='s'||a==='chute'&&HUM.bot)&&d<2.8){perfil('bote');HUM.carr=false;tackle(p,o);HUM.carr=null}
   else if(a==='a'&&d<3.6){perfil('carrinho');HUM.carr=true;tackle(p,o);HUM.carr=null}}}}
 // a cada passo da simulação
-function humPasso(){if(!HUM.on||!M||M.done)return;if(HUM.bot)HUM.bot();else lerEntrada();humEscolhe();humAcoes();if(M.own&&M.own===HUM.p)M.think=9;
+// tabela (estilo ISS): segurando S depois do passe, quem passou dispara e recebe de primeira
+function humTabela(){const T=M.tab;if(!T)return;if(M.t-T.t>3.5||T.de.off){M.tab=null;return}const de=T.de,D=dir(de.s);
+ if(!T.ok&&M.t-T.t>.3){if(teclas.has('KeyS')){T.ok=1;const x=cl(de.x+D*13,3,W-3),y=cl(de.y+(34-de.y)*.25,4,H-4);de.tabC={x,y,t:M.t+3};lance('Tabela',de)}else{M.tab=null;return}}
+ if(T.ok&&M.own===T.para&&!M.pend&&!T.para.act){M.tab=null;const q=T.para,x=de.tabC?de.tabC.x:de.x+D*6,y=de.tabC?de.tabC.y:de.y;const lx=de.x+(x-de.x)*.45,ly=de.y+(y-de.y)*.45;pass(q,false,{c:{q:de,x:lx,y:ly,d:dist(q,lx,ly),hi:0,sp:1,P:1}});HUM.p=de;HUM.manual=.6}}
+function humPasso(){if(!HUM.on||!M||M.done)return;humTabela();if(HUM.bot)HUM.bot();else lerEntrada();humEscolhe();humAcoes();if(M.own&&M.own===HUM.p)M.think=9;
  // pressão com a tecla de passe segurada: corre atrás da bola
  if(HUM.p&&M.own&&M.own.s!==HUM.s&&teclas.has('KeyS')&&Math.hypot(HUM.dx,HUM.dy)<.15){HUM.dx=(M.b.x-HUM.p.x);HUM.dy=(M.b.y-HUM.p.y);const l=Math.hypot(HUM.dx,HUM.dy)||1;HUM.dx/=l;HUM.dy/=l;HUM.corre=true}}
 // ===== A IA APRENDE COM O TÉCNICO =====
