@@ -124,19 +124,38 @@ function initG3(){const T=THREE,HD=gfx==='hd',U={snap:{value:new T.Vector2(160,9
  function mira(p,r){const a=p.act;if(!a||!a.bp||!PEF[a.k])return;const TT=TOQ[a.k],c=TT?TT.reduce((x,y)=>Math.abs(y-a.t)<Math.abs(x-a.t)?y:x):CT[a.k]??.15,d=a.t-c,w=d<0?cl(1+d/.1,0,1):cl(1-d/.05,0,1);if(w<=0)return;const st=r.st,S1=r.j.root.scale.x,x=(a.bp[0]-52.5-st[0])/S1,z=(a.bp[1]-34-st[1])/S1,s=Math.sin(st[2]),q=Math.cos(st[2]),m=a.m??1,L=m>0?'R':'L',sd=m>0?-1:1,bz=(a.bp[2]+.155)/S1;
   let lx=x*q-z*s,lz=x*s+z*q+(a.k==='calc'?.2:-.23/S1),ly=Math.max(.07,bz-(a.k==='cavad'?.1:a.k==='longo'?.07:.03));const hx=sd*.092,vy=ly-.91,ox=(lx-hx)*sd,D=Math.hypot(ox,vy),dd=cl(Math.hypot(D,lz),.35,.852),al=Math.acos(cl((.44*.44+dd*dd-.42*.42)/(2*.44*dd),-1,1)),kn=Math.PI-Math.acos(cl((.44*.44+.42*.42-dd*dd)/(2*.44*.42),-1,1)),h=-Math.atan2(lz,D)-al,e=w*w*(3-2*w),set=(k,v)=>{const n=3+IX[k+L];st[n]+=(v-st[n])*e};
   if(Math.abs(lz)>1||Math.abs(ox)>.6)return;const[A,tw]=PEF[a.k];set('l',cl(h,-1.9,1.2));set('k',kn);set('w',cl(Math.atan2(ox,-vy),-.6,.7));set('f',cl(A-(h+kn),-.6,1.2));set('t',tw)}
+
+ // ===== MARCHA PROCEDURAL: ciclo de passada (contato do calcanhar, apoio, impulso, balanço) =====
+ // curvas de quadril/joelho em graus por fração do ciclo de cada perna (0 = calcanhar toca o chão); andar e correr misturados pela velocidade
+ const GW_H=[[0,28],[.12,22],[.3,6],[.5,-12],[.62,-4],[.75,18],[.88,30]],GW_K=[[0,4],[.13,17],[.3,6],[.45,5],[.6,36],[.72,60],[.85,32],[.95,6]],
+  GR_H=[[0,26],[.15,6],[.32,-16],[.45,-6],[.6,28],[.78,56],[.9,44]],GR_K=[[0,22],[.12,40],[.32,16],[.5,78],[.65,112],[.8,76],[.92,30]];
+ function curva(K,t){t=((t%1)+1)%1;const n=K.length;let i=n-1;for(let q=0;q<n;q++)if(K[q][0]<=t)i=q;const a=K[i],b=K[(i+1)%n],t1=i+1<n?b[0]:1,u=(t-a[0])/(t1-a[0]||1),P0=K[(i-1+n)%n][1],P3=K[(i+2)%n][1],P1=a[1],P2=b[1],u2=u*u,u3=u2*u;
+  return .5*(2*P1+(-P0+P2)*u+(2*P0-5*P1+4*P2-P3)*u2+(-P0+3*P1-3*P2+P3)*u3)*Math.PI/180}
+ // estilo de cada jogador (fixo pela identidade): balanço de braço, cotovelo, inclinação, quique, pé para fora
+ function estilo(p){if(p.est)return p.est;let h=((p.p&&p.p.id||p.i||1)*2654435761)>>>0;const r=()=>{h=(h*1103515245+12345)>>>0;return (h>>>8)/16777216};return p.est={arm:.8+r()*.45,cot:r()*.35,inc:(r()-.5)*.08,qq:.7+r()*.6,pe:.03+r()*.1,lat:.6+r()*.8,pass:.92+r()*.16}}
+ function marcha(p,v,fw,sd,set){const E=estilo(p),R=cl((v-2.3)/.8,0,1),Rw=R*R*(3-2*R),W=1-Rw,amp=Math.max(Math.abs(fw),.3)*E.pass,dir=fw<-.2?-1:1,
+  tR=((dir*(p.ph||0))/(2*Math.PI)%1+1)%1,tL=(tR+.5)%1,
+  gw=cl(.45+.4*Math.min(v,1.6),0,1.15),gr=cl(.55+.08*v,.6,1.12),
+  H=t=>W*(.08+(curva(GW_H,t)-.14)*gw)+Rw*(.17+(curva(GR_H,t)-.17)*gr),Kn=t=>W*curva(GW_K,t)*(.55+.45*gw)+Rw*curva(GR_K,t)*(.75+.25*gr),
+  hL=H(tL)*amp,hR=H(tR)*amp,kL=Kn(tL)*Math.max(amp,.6),kR=Kn(tR)*Math.max(amp,.6);
+  set('lL',-hL);set('lR',-hR);set('kL',.06+kL);set('kR',.06+kR);set('tL',-E.pe);set('tR',-E.pe);
+  // braços opostos às pernas: andando quase esticados e soltos, correndo com cotovelo a ~85° e balanço maior
+  const aw=W*(.2+.12*Math.min(v,2))+Rw*(.42+.05*Math.min(v,7)),au=aw*E.arm;
+  const hn=W*.42+Rw*(.36+.025*Math.min(v,7));set('aR',cl(-au*(hL-.12-Rw*.12)/hn+Rw*.1,-.85,.75));set('aL',cl(-au*(hR-.12-Rw*.12)/hn+Rw*.1,-.85,.75));
+  const eb=W*(-.22-.18*Math.min(v,2)-E.cot*.3)+Rw*(-1.3-E.cot*.4-.04*v);set('eL',eb-Rw*.25*Math.max(0,-(hR-.2)));set('eR',eb-Rw*.25*Math.max(0,-(hL-.2)));set('zL',.07+Rw*.05);set('zR',.07+Rw*.05);
+  // tronco: inclina com a velocidade; gira contra a pelve; balanço lateral sobre a perna de apoio; quique vertical
+  set('pitch',.03+E.inc+W*.02*v+Rw*(.05+.022*v));set('ty',-(hL-hR)*(W*.22+Rw*.3));
+  const ph2=4*Math.PI*tR;set('py',(W*.02*gw*(1-Math.cos(ph2))/2+Rw*.04*(1-Math.cos(ph2-4*Math.PI*.15))/2)*E.qq);
+  set('roll',W*.035*E.lat*Math.sin(2*Math.PI*tR)+Rw*.02*Math.sin(2*Math.PI*tR));set('sp',Rw*.04)}
  function pose(p,ref){tgt.fill(0);const v=hyp(p.vx,p.vy),sp=cl(v/6.5,0,1.1),da=v>.4?Math.atan2(p.vx,p.vy)-(p.yaw||0):0,fw=Math.cos(da),sd=Math.sin(da)*Math.min(1,v/3),s=Math.sin(p.ph||0)*(Math.abs(fw)<.35?.35*Math.sign(fw||1):fw),c=Math.cos(p.ph||0),set=(k,x)=>tgt[IX[k]]=x;
-  if(sp>.08){const u=Math.min(sp,1),la=.55*u,lm=-.5*u,aa=.42*u,am=-.1*u,dr=p===M.own&&!p.act?1:0; // valores medidos em vídeo real (MediaPipe): coxa +61°/+8°, cotovelo ~45°, braço aberto ~26°
-   // coxa: vai ~60° à frente e só ~20° para trás (corrida real é assimétrica); joelho dobra no balanço
-   set('lL',lm-s*la);set('lR',lm+s*la);set('kL',.12+Math.max(0,c)*(.75+.35*u)*u+.2*u+dr*.3);set('kR',.12+Math.max(0,-c)*(.75+.35*u)*u+.2*u+dr*.3);
-   // braço: ±35° com centro um pouco atrás; cotovelo ~80° correndo, quase reto andando; mãos na altura do peito
-   set('aL',am+s*aa);set('aR',am-s*aa);set('eL',-.3-.5*u+Math.max(0,s)*.1*u);set('eR',-.3-.5*u+Math.max(0,-s)*.1*u);set('zL',.3+dr*.25);set('zR',.3+dr*.25);if(dr){tgt[IX.aL]-=.25;tgt[IX.aR]-=.25}set('pitch',.07+.17*u+dr*.14);set('py',Math.abs(c)*.05*sp);set('ty',-s*.24*sp);if(Math.abs(sd)>.3){const q=Math.abs(Math.sin(p.ph||0))*.34*Math.abs(sd);set('wL',q);set('wR',q);set('sp',.22);set('pitch',.04)}
-   const yr=p.yaw-(p.y0??p.yaw);p.yr=(p.yr||0)*.8+cl(Math.atan2(Math.sin(yr),Math.cos(yr)),-.2,.2)*.2;set('roll',cl(-p.yr*3.4*sp,-.3,.3))}
+  p.gait=v>.2;if(p.gait){marcha(p,v,fw,sd,set);if(Math.abs(sd)>.3){const q=Math.abs(Math.sin(p.ph||0))*.34*Math.abs(sd);set('wL',q);set('wR',q);set('sp',.22);set('pitch',.04)}
+   const yr=p.yaw-(p.y0??p.yaw);p.yr=(p.yr||0)*.8+cl(Math.atan2(Math.sin(yr),Math.cos(yr)),-.2,.2)*.2;tgt[IX.roll]+=cl(-p.yr*3.4*sp,-.3,.3)}
   else{const b=Math.sin(performance.now()*.003+(p.i||0))*.03;set('zL',.16);set('zR',.16);set('eL',-.35);set('eR',-.35);set('sp',.06+b);set('kL',.12);set('kR',.12);set('lL',-.08);set('lR',-.04);}if(p.slot==='G'&&sp<.45&&!p.hold){const dg=hyp(M.b.x-px(p.s,0),M.b.y-34),al=p===M.bate&&(M.wait>0||M.own===p)||M.own===p||M.lastS===p.s&&!M.shot?0:cl((42-dg)/20,0,1);p.al=(p.al||0)+(al-(p.al||0))*.06;const a=p.al*(1-sp/.45),q=Math.sin(performance.now()*.0042+p.i)*a,add=(k,v)=>{tgt[IX[k]]+=v*a};add('sp',.2);add('lL',-.36);add('lR',-.36);add('kL',.46);add('kR',.46);add('wL',.13);add('wR',.13);add('aL',-.42);add('aR',-.42);add('eL',-.5);add('eR',-.5);add('zL',.16);add('zR',.16);tgt[IX.roll]+=q*.035;tgt[IX.kL]+=Math.max(0,q)*.14;tgt[IX.lL]-=Math.max(0,q)*.07;tgt[IX.kR]+=Math.max(0,-q)*.14;tgt[IX.lR]-=Math.max(0,-q)*.07}
   p.y0=p.yaw;{const h=Math.atan2(M.b.x-p.x,M.b.y-p.y)-(p.yaw||0);tgt[IX.hy]=cl(Math.atan2(Math.sin(h),Math.cos(h)),-1.05,1.05)*(Math.cos(h)<-.5?.4:.8);if(M.own===p&&!p.hold)set('hd',p.ph%13<6?.3:.02);if(p.nl>performance.now()){tgt[IX.hy]=tgt[IX.hy]>0?-1:1;set('hd',-.1)}}
   for(const s of['L','R']){const q=tgt[IX['l'+s]]+tgt[IX['k'+s]]+tgt[IX.pitch];tgt[IX['f'+s]]=q>.75?.35:cl(-q,-.5,.6)}
   if(!ref&&M.cel===p&&M.wait>0){const w=Math.sin(M.wait*9)*.15;set('aL',0);set('aR',0);set('eL',-.1);set('eR',-.1);set('zL',p.p.id%2?1.55+w:2.8);set('zR',p.p.id%2?1.55-w:2.8)}
   if(!ref&&M.own===p&&p.hold){set('zL',-.12);set('zR',-.12);set('aL',-.7);set('aR',-.7);set('eL',-1.5);set('eR',-1.5)}
-  const a=p.act;let kf=.4;if(a&&KF[a.k]){const K=KF[a.k];let i=0;while(i<K.length-2&&a.t>K[i+1][0])i++;const[t0,P0]=K[i],[t1,P1]=K[i+1],f=cl((a.t-t0)/(t1-t0),0,1),e=f*f*(3-2*f),w0=Object.keys(P0).length,w1=Object.keys(P1).length;
+  const a=p.act;let kf=p.gait?.8:.4;if(a&&KF[a.k]){const K=KF[a.k];let i=0;while(i<K.length-2&&a.t>K[i+1][0])i++;const[t0,P0]=K[i],[t1,P1]=K[i+1],f=cl((a.t-t0)/(t1-t0),0,1),e=f*f*(3-2*f),w0=Object.keys(P0).length,w1=Object.keys(P1).length;
    for(let n=0;n<NC;n++){const k=CH[n],x=w0?(P0[k]||0):tgt[n],y=w1?(P1[k]||0):tgt[n];tgt[n]=x+(y-x)*e}if(PEF[a.k]&&CT[a.k]){tgt[IX.sp]*=1.6;tgt[IX.roll]*=1.5}if(a.m===-1){for(const[A,B]of PAR){const z=tgt[A];tgt[A]=tgt[B];tgt[B]=z}tgt[IX.roll]*=-1;tgt[IX.ty]*=-1}if(a.k==='dive'){tgt[IX.roll]*=-a.side;tgt[IX.py]*=a.hi?1.5+hab(p.p,'ela')*.04:.1}kf=.75}
   // contatos: ombro a ombro, empurrão, puxão de camisa (camada por cima da corrida)
   if(p.ctt&&p.ctt.t>M.t&&!(p.act&&LOCK[p.act.k])){const c=p.ctt,u=cl((c.t-M.t)/.5,0,1),w=Math.sin(u*Math.PI),A=(k,v)=>tgt[IX[k]]+=v*w;
