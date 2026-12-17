@@ -107,7 +107,7 @@ function setPiece(k,s,x,y,quem){limpa();atende(1);M.rit=M.maoB=null;const b=M.b,
  if(o.off)o=mine[0];M.cena=null;if(!M.skip&&RITW[k]){w=RITW[k];M.rit={k,s,o,x,y,e:0,p2:G.get(o),bar:k==='falta'?closest(1-s,x,y).slice(0,4):null};if(k!=='lateral')G.set(o,[x-D*.6,y+(k==='escanteio'?(y<34?-.5:.5):.2)]);if(k==='penalti')escolha(o,k2)}M.bate=o;M.sv=0;M.wait=w;let esp=0;M.after=function pronto(){const g=G.get(o);if(g&&dist(o,g[0],g[1])>.7&&esp++<(M.rit?16:30)){M.wait=.1;M.after=pronto;return}for(const[p,[a,c]]of G)if(dist(p,a,c)>4||p===o&&k==='lateral'){p.x=a;p.y=c}M.go=null;M.rit=null;M.para=k==='falta'||k==='penalti';for(const t of[0,1])for(const p of act11(t)){p.act=null;p.cd=Math.max(p.cd,p===o?0:.1)}if(k!=='falta'&&k!=='penalti'||!o.off){M.own=o;M.lastT=s;M.think=9;M.tried=new Set();fn()}}}
 
 // cadência da passada (rad/s da fase; 1 ciclo = 2 passos): andar ~1,8 passo/s, corrida 2,6–3,3, sprint até ~4
-function cad(v){if(v<.15)return 0;const f=v<2?1.45+.32*v:v<6.5?2.1+.2*(v-2):3.0+.32*(v-6.5);return Math.PI*f}
+function cad(v){if(v<.15)return 0;const P=[[.3,1.1],[1.1,1.6],[1.5,1.88],[1.85,1.97],[2.2,2.3],[2.84,2.5],[3.57,3.0],[7,3.9],[12,4.6]];let i=0;while(i<P.length-2&&v>P[i+1][0])i++;const[a,b]=[P[i],P[i+1]],f=a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0])));return Math.PI*f}
 // os dois meias mais perto de quem tem a bola oferecem apoio: um na diagonal à frente, outro atrás
 function apoio(s,ow){const c=M.apo||(M.apo={});if(c.t===M.t&&c.s===s)return c.l;c.t=M.t;c.s=s;c.l=act11(s).filter(q=>q.slot==='M'&&q!==ow).sort((a,b)=>dist(a,ow.x,ow.y)-dist(b,ow.x,ow.y)).slice(0,2);return c.l}
 // ritmo de quem está longe do lance: parado, andando, trotando ou correndo conforme a distância até onde precisa estar
