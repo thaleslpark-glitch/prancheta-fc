@@ -1,11 +1,11 @@
 // ===== GESTOS NOVOS: contato, queda, drible, chute, cartão e briga =====
-Object.assign(DUR,{ombro:.6,cotov:.55,puxa:.6,pisao:.5,solada:.7,joelhada:.55,peitada:.6,protbola:.7,giracorpo:.6,pealto:.65,recua:.6,mergulha:.8,manca:1.1,perdido:.9,encolhe:.7,pernas:.95,olhaalto:1.25,cotoalto:.6,apoia:.65,joelhoalto:.65,cama:.6,
+Object.assign(DUR,{maca:999,ombro:.6,cotov:.55,puxa:.6,pisao:.5,solada:.7,joelhada:.55,peitada:.6,protbola:.7,giracorpo:.6,pealto:.65,recua:.6,mergulha:.8,manca:1.1,perdido:.9,encolhe:.7,pernas:.95,olhaalto:1.25,cotoalto:.6,apoia:.65,joelhoalto:.65,cama:.6,
  qcost:1.95,qfrente:1.8,qsent:1.6,rola:2.2,dor:6,toquinho:.4,coca:.6,chapeu:.6,carret:.75,elast:.6,croq:.5,sola:.65,cruyff:.75,ginga:.65,fchute:.7,foca:1.6,emba:2.3,mundo:2.3,pulaprot:.85,pulaaberto:.85,letra:.6,domcalc:.6,domcoxa:.5,samba:.95,chama:.95,bomba:.95,folha:.75,giro:.8,toqmao:.8,
  cartao:2.3,soco:.55,levasoco:.7,provoca:1.2,segura:1.1,agarra:1.3,reclama:1.5});
-Object.assign(LOCK,{qcost:1,qfrente:1,qsent:1,rola:1,dor:1,solada:1});Object.assign(CHAO,{qcost:1,qfrente:1,qsent:1,rola:1,dor:1});
+Object.assign(LOCK,{maca:1,qcost:1,qfrente:1,qsent:1,rola:1,dor:1,solada:1});Object.assign(CHAO,{qcost:1,qfrente:1,qsent:1,rola:1,dor:1});
 Object.assign(CT,{letra:.24,bomba:.32,folha:.26,giro:.4});
 {const G1={eL:-.6,eR:-.6},rola=(r,x={})=>({g:1,roll:r,sp:.4,aL:-.9,aR:-.9,eL:-1.4,eR:-1.4,lL:-.9,kL:1.4,lR:-.6,kR:1.1,...x});
-Object.assign(KF,{
+Object.assign(KF,{maca:[[0,{g:1,pitch:-1.5,sp:.05,hd:.25,aL:-.15,aR:-.25,zL:.35,zR:.3,eL:-.9,eR:-.4,lL:-.15,kL:.35,lR:-.05,kR:.12}],[3,{g:1,pitch:-1.48,sp:.08,hd:.3,aL:-.2,aR:-.25,zL:.35,zR:.3,eL:-1,eR:-.45,lL:-.18,kL:.42,lR:-.06,kR:.15}],[6,{g:1,pitch:-1.5,sp:.05,hd:.25,aL:-.15,aR:-.25,zL:.35,zR:.3,eL:-.9,eR:-.4,lL:-.15,kL:.35,lR:-.05,kR:.12}]],
  ombro:[[0,{}],[.14,{roll:-.3,sp:.2,ty:.35,zR:.1,eR:-1.7,aR:-.2,zL:.8,lR:.2,kR:.4,lL:-.4,kL:.5}],[.3,{roll:-.38,sp:.22,ty:.45,zR:.05,eR:-1.8,zL:1,lL:-.5,kL:.6}],[.6,{}]],
  cotov:[[0,{}],[.16,{zR:1.35,eR:-2.1,aR:.5,ty:-.35,sp:.1}],[.28,{zR:1.5,eR:-2.1,aR:-.2,ty:.4,sp:.15,roll:-.1}],[.55,{}]],
  puxa:[[0,{}],[.15,{aR:-1.45,zR:.1,eR:-.2,sp:.25,ty:.3,lL:-.4,kL:.4}],[.4,{aR:-1.1,zR:.15,eR:-1,sp:-.05,ty:-.2,lR:.3,kR:.5}],[.6,{}]],

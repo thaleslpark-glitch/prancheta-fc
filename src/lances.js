@@ -152,3 +152,20 @@ function brigaTorc(dt){if(M.dis||M.done)return;if(M.bt===undefined)M.bt=M.vit?[1
 // ===== PARTIDA VITRINE: o diretor procura o que ainda não apareceu =====
 function vitrine(){M.vit=1;M.bt=undefined;M.trp=undefined;say('🎬 Partida vitrine: dribles e lances de habilidade aparecem com muito mais frequência.')}
 const integ=()=>{const c=v=>v>65?'var(--ok)':v>35?'var(--ac)':'var(--bad)';return`<h2 style="margin-top:6px">Integridade física</h2><div id="itg">${M.sd.map(s=>`<div>${s.pl.filter(p=>!p.off).map(p=>{const v=Math.round(itg(p));return`<p title="${p.p.n}: ${v}%"><span>${p.i+1} ${p.p.n}</span><i><b style="width:${v}%;background:${c(v)}"></b></i></p>`}).join('')}</div>`).join('')}</div>`};
+// ===== SAÍDA E ENTRADA DE JOGADOR À VISTA =====
+// lesionado sai de maca, carregada por dois maqueiros; nas outras trocas o jogador sai andando.
+// o substituto entra pela linha do meio-campo só depois que o outro saiu
+function trocaVis(q,novo,lesao){if(M.skip||M.dis){q.p=novo;return}
+ const lado=q.y<34?-1:1;q.troca={novo,lesao:!!lesao,f:lesao?0:3,t:M.t,lado,mx:cl(q.x,4,W-4),my:lado<0?-3.6:H+3.6,ma:0};q.off=true;q.tk=null;limpa();if(M.own===q)loose(q.s,(R()-.5)*2,(R()-.5)*2);
+ if(lesao){go(q,'maca');q.vx=q.vy=0}}
+function trocaFim(q){const c=q.troca;if(!c)return;if(c.f<4){q.p=c.novo;q.act=null;q.alto=0;q.x=W/2+(q.s?2:-2);q.y=c.lado<0?-1.2:H+1.2;q.yc=0;c.f=4;c.t4=M.t;c.mv=1;if(R()<.6)say(`${c.novo.n} entra em campo.`)}}
+function trocas(dt){for(const s of[0,1])for(const q of M.sd[s].pl){const c=q.troca;if(!c)continue;
+  if(M.t-c.t>40&&c.f<4)trocaFim(q);
+  const vaiA=(x,y,v)=>{const dx=x-c.mx,dy=y-c.my,d=hyp(dx,dy);c.ma=Math.atan2(dx,dy);if(d<v*dt){c.mx=x;c.my=y;return true}c.mx+=dx/d*v*dt;c.my+=dy/d*v*dt;return false};
+  if(c.f===0){c.mv=1;if(vaiA(q.x+.85,q.y,3.2)){c.f=1;c.t1=M.t;c.mv=0}}
+  else if(c.f===1){q.vx=q.vy=0;if(M.t-c.t1>1.8){c.f=2;q.alto=1}}
+  else if(c.f===2){c.mv=1;const ok=vaiA(c.mx,c.lado<0?-4.2:H+4.2,2.1);q.x=c.mx+Math.sin(c.ma)*.45;q.y=c.my+Math.cos(c.ma)*.45;q.vx=q.vy=0;q.yaw=c.ma+Math.PI/2;if(ok){c.vazia={x:c.mx,y:c.my};trocaFim(q)}}
+  else if(c.f===3){move(q,cl(q.x,W/2-22,W/2+22),c.lado<0?-1:H+1,1.7,dt,false);if(q.y<0||q.y>H)trocaFim(q)}
+  else if(c.f===4){if(c.vazia){c.mx=c.vazia.x;c.my+=(c.lado)*dt*2;if(Math.abs(c.my-34)>42)c.vazia=null}
+   move(q,q.x,c.lado<0?2.5:H-2.5,4.2,dt,false);if(q.y>1.5&&q.y<H-1.5){q.off=false;q.troca=null;limpa()}}
+  if(c.lesao&&c.f<4&&M.wait>0)M.wait=Math.max(M.wait,.4)}}

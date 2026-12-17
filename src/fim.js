@@ -1,8 +1,8 @@
 // ===== COMISSÃO TÉCNICA DURANTE A PARTIDA =====
 const logNt=(sd,q)=>{sd.nts.push([q.p,q.nt??6]);q.nt=6},nota=(q,v)=>{q.nt=cl((q.nt??6)+v,2,10)};
 const cobr=(s,k)=>{const d=M.sd[s];return d.me&&S.cob[k]!=null?act11(s).find(p=>p.p.id===S.cob[k]):null};
-function bench(sd){return sd.t.ps.filter(p=>avail(p)&&!sd.out.includes(p.id)&&!sd.pl.some(q=>q.p===p))}
-function autosub(q){const sd=M.sd[q.s],b=sd.subs<5?bench(sd).filter(p=>(p.pos==='G')===(q.slot==='G')).sort((a,c)=>eff(c,q.slot)-eff(a,q.slot))[0]:null;if(!b){if(q.p.inj&&q.slot!=='G'){q.off=true;say(`${q.p.n} não tem condições e o ${sd.t.n} fica com um a menos.`)}return}logNt(sd,q);sd.out.push(q.p.id);say(`Troca no ${sd.t.n}: sai ${q.p.n}, entra ${b.n}.`);q.p=b;q.yc=0;sd.subs++}
+function bench(sd){return sd.t.ps.filter(p=>avail(p)&&!sd.out.includes(p.id)&&!sd.pl.some(q=>q.p===p||q.troca&&q.troca.novo===p))}
+function autosub(q){const sd=M.sd[q.s],b=sd.subs<5?bench(sd).filter(p=>(p.pos==='G')===(q.slot==='G')).sort((a,c)=>eff(c,q.slot)-eff(a,q.slot))[0]:null;if(!b){if(q.p.inj&&q.slot!=='G'){q.off=true;say(`${q.p.n} não tem condições e o ${sd.t.n} fica com um a menos.`)}return}logNt(sd,q);sd.out.push(q.p.id);say(`Troca no ${sd.t.n}: sai ${q.p.n}, entra ${b.n}.`);trocaVis(q,b,!!q.p.inj);q.yc=0;sd.subs++}
 // técnico adversário: cansaço e placar
 function coach(dt){M.ct=(M.ct||0)-dt;if(M.ct>0)return;M.ct=12;const m=mn();for(const sd of M.sd){const d=M.sc[sd.s]-M.sc[1-sd.s];if(sd.me&&!M.skip&&!M.auto)continue;if(!sd.me){sd.tac=m>60?(d<0?1:d>0?-1:0):0;if(m>75&&d<0)sd.press=2}if(m>=58&&sd.subs<(m>75?5:3)){const q=sd.pl.filter(p=>!p.off&&p.slot!=='G').sort((a,b)=>a.p.e-b.p.e)[0];if(q&&q.p.e<78)autosub(q)}}}
 function talk(){const sd=M.sd.find(x=>x.me),d=M.sc[sd.s]-M.sc[1-sd.s];if(M.skip||!$('#sb'))return;const was=M.pause;M.pause=true;const f=(v,e,t)=>()=>{if(!M)return;sd.pl.forEach(q=>{q.p.mo=cl(q.p.mo+v+R()*2-1,10,100);q.p.e=Math.min(100,q.p.e+e)});say(t);if(M){M.pause=was;hud()}};

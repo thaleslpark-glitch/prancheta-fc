@@ -17,6 +17,11 @@ function ATL_clona(a){const T=THREE,raiz=a.raiz.clone(true),por={},ossos={},malh
  return{raiz,ossos,malhas,g:a.g}}
 // pose neutra de braços para baixo, igual à pose de repouso do esqueleto do jogo
 function ATL_prepara(R){const T=THREE;R.aplica({upperarm_l:[0,0,-.52],upperarm_r:[0,0,.52]});R.obj.updateMatrixWorld(true);
+ // o antebraço do modelo vem dobrado ~45° para frente: deixa reto (só 8° à frente), como o braço de repouso do jogo
+ for(const sd of['l','r']){const lo=R.ossos['lowerarm_'+sd],up=R.ossos['upperarm_'+sd],ha=R.ossos['hand_'+sd],P=o=>o.getWorldPosition(new T.Vector3());
+  const cur=P(ha).sub(P(lo)).normalize(),want=P(lo).sub(P(up)).normalize();want.z+=.14;want.normalize();
+  const q=new T.Quaternion().setFromUnitVectors(cur,want),wq=lo.getWorldQuaternion(new T.Quaternion()),pq=lo.parent.getWorldQuaternion(new T.Quaternion());
+  lo.quaternion.copy(pq.invert().multiply(q.multiply(wq)));R.obj.updateMatrixWorld(true)}
  const inv=new T.Quaternion(),objQ=R.obj.getWorldQuaternion(new T.Quaternion()).invert();
  R.neu={};for(const b of R.lista){const w=b.getWorldQuaternion(new T.Quaternion());R.neu[b.name]={loc:b.quaternion.clone(),rel:objQ.clone().multiply(w)}}
  // pais que não são ossos (grupos do arquivo) ficam parados: guarda a orientação e a matriz em relação ao atleta
@@ -43,8 +48,9 @@ ATL.veste=function(i,p,o){if(!ATL.ok||!ATL.sc)return;const id=p?p.p.id:5,mod=o.r
  A.alt=(o.ref?1.06:1.03+hsh(id,5)*.11+(o.g?.04:0))};
 let _aq,_aq2,_av;
 // copia a pose do esqueleto do jogo para os atletas (chamado antes de cada desenho)
-ATL.sync=function(rigs){if(!ATL.ok)return;if(!_aq){_aq=new THREE.Quaternion();_aq2=new THREE.Quaternion();_av=new THREE.Vector3()}for(let i=0;i<rigs.length;i++){const A=ATL.lista[i],r=rigs[i];if(!A)continue;
-  const vis=r.sk?r.sk.visible:r.tm.visible;A.obj.visible=vis;if(r.sk)r.sk.layers.set(31);if(!vis)continue;
+ATL.sync=function(rigs){if(!ATL.ok)return;for(let i=0;i<rigs.length;i++)ATL.syncUm(i,rigs[i])};
+ATL.syncUm=function(i,r){if(!_aq){_aq=new THREE.Quaternion();_aq2=new THREE.Quaternion();_av=new THREE.Vector3()}{const A=ATL.lista[i];if(!A)return;
+  const vis=r.sk?r.sk.visible:r.tm.visible;A.obj.visible=vis;if(r.sk)r.sk.layers.set(31);if(!vis)return;
   const j=r.j,root=j.root;root.updateMatrixWorld(true);const R=A.R,S=root.scale.x;
   A.obj.position.copy(root.position);A.obj.quaternion.copy(root.quaternion);A.obj.scale.setScalar(S*.92/R.pY);
   const rootI=_aq2.copy(root.quaternion).invert();
@@ -54,4 +60,8 @@ ATL.sync=function(rigs){if(!ATL.ok)return;if(!_aq){_aq=new THREE.Quaternion();_a
    else{b.quaternion.copy(ne.loc);rel.copy(pq).multiply(b.quaternion)}}
   // quadril: segue a altura e o deslocamento do quadril do jogo
   const pv=R.ossos.pelvis,h=j.hip.position,f=R.pY/.92;_av.set(R.pelvRel.x+h.x*f,R.pelvRel.y+(h.y-.92)*f,R.pelvRel.z+h.z*f);
-  const pf=R.paiFixo.get(pv.parent);if(pf)pv.position.copy(_av.applyMatrix4(pf.mi))}}
+  const pf=R.paiFixo.get(pv.parent);if(pf)pv.position.copy(_av.applyMatrix4(pf.mi));A.obj.updateMatrixWorld(true)}};
+// onde a bola fica quando está nas mãos (goleiro, lateral): entre as duas mãos do atleta, na altura dos dedos
+ATL.maos=function(i,r,uma,out){const A=ATL.ok&&ATL.lista[i];if(!A||!A.obj.visible)return null;ATL.syncUm(i,r);const O=A.R.ossos,P=(n,v)=>O[n]?O[n].getWorldPosition(v):null;
+ const a=P('middle_01_r',new THREE.Vector3())||P('hand_r',new THREE.Vector3());if(uma){const h=P('hand_r',new THREE.Vector3());return out.copy(a).multiplyScalar(2).sub(h).add(new THREE.Vector3(0,.05,0))}
+ const b=P('middle_01_l',new THREE.Vector3())||P('hand_l',new THREE.Vector3());return out.copy(a).add(b).multiplyScalar(.5)};
