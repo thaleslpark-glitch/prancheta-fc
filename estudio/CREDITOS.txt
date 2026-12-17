@@ -1,0 +1,3 @@
+Atletas 3D gerados com MakeHuman 1.3 (exportações CC0, domínio público).
+Convertidos com FBX2glTF; texturas em WebP.
+Uniformes, dribles, animação e cena: código próprio do Prancheta FC.

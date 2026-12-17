@@ -5,7 +5,8 @@ const val=(s,x,y)=>{const g=prog(s,x),d=toGoal(s,x,y);return .015+.09*g*g+.5*Mat
 // chance de a bola passar sem ser cortada: compara o tempo da bola com o de cada marcador
 function lane(s,x0,y0,x1,y1,v=14,hi=0){const dx=x1-x0,dy=y1-y0,L=hyp(dx,dy)||1;let m=-9;for(const q of act11(1-s)){const u=cl(((q.x-x0)*dx+(q.y-y0)*dy)/(L*L),hi?.88:.08,1),d=hyp(x0+dx*u-q.x,y0+dy*u-q.y);m=Math.max(m,u*L/v-Math.max(0,d-1.1)/6.6-.22)}return 1/(1+Math.exp(m*5+.3))}
 function xgOf(o,kind='chute'){const s=o.s,b=M.b,dg=toGoal(s,b.x,b.y),k=keeper(1-s),gk=gkN(k,kind,dg),at=(kind==='penalti'?atr(o,'fin')*.3+ha(o,'fri')*.4+ha(o,'par')*.3:kind==='falta'?ha(o,'par'):atr(o,kind==='cabeca'||kind==='peixinho'?'cab':'fin')+hab(o.p,'fri')*.15)+2;
- return kind==='penalti'?cl(.77+(at-gk)*.008,.55,.9):kind==='falta'?cl(.09+(at-gk)*.005,.03,.2):cl((1*Math.exp(-dg/13)-.012)*KIND[kind][0]*(1-Math.abs(b.y-34)/52)*(1+(at-gk)*.012)*(free(o.x,o.y,s)<2?.75:1.15),.015,.6)}
+ const fz=HUM.on&&o.s===HUM.s&&kind==='chute'?1-iaAjuste().fecha*.35:1;
+ return kind==='penalti'?cl(.77+(at-gk)*.008,.55,.9):kind==='falta'?cl(.09+(at-gk)*.005,.03,.2):cl((1*Math.exp(-dg/13)-.012)*KIND[kind][0]*(1-Math.abs(b.y-34)/52)*(1+(at-gk)*.012)*(free(o.x,o.y,s)<2?.75:1.15)*fz,.015,.6)}
 function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op=act11(1-s),pa=atr(o,'pas'),g0=prog(s,o.x);
  for(const q of act11(s)){if(q===o||(q.slot==='G'&&(o.slot!=='D'||g0>.35)))continue;const d=dist(q,o.x,o.y);if(d<3.5||d>60)continue;const of=!opt.free&&prog(s,q.x)>ln+.006;
   const add=(x,y,hi,sp)=>{x=cl(x,1.5,W-1.5);y=cl(y,1.5,H-1.5);const l=hyp(x-b.x,y-b.y);let P=lane(s,b.x,b.y,x,y,hi?13:14,hi);
