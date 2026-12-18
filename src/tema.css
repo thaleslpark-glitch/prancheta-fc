@@ -51,3 +51,18 @@ tr.pG td{background:#fbf2cf}tr.pD td{background:#e3edf4}tr.pM td{background:#e4f
 #cartao{position:absolute;right:5%;top:22%;opacity:0;transform:translateX(30px);transition:.2s;pointer-events:none;z-index:3;background:#0b2a17ee;border:2px solid #d9b356;border-radius:12px;color:#fff;padding:10px 16px 10px 58px;min-width:150px}#cartao.on{opacity:1;transform:none}#cartao i{position:absolute;left:16px;top:9px;width:28px;height:40px;border-radius:4px;background:#ffd400;transform:rotate(8deg)}#cartao.c2 i{background:#e01020}#cartao b{display:block;font-size:16px}#cartao small{font-size:12px}
 #ovp u.it{margin-top:2px}#ovp u.it s{background:#e8b23c}#itg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;font-size:11px}#itg p{margin:1px 0;display:flex;align-items:center;gap:4px}#itg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#itg i{width:38px;height:6px;background:#0003;border-radius:3px;overflow:hidden;flex:none}#itg b{display:block;height:100%}
 @media(max-width:700px){#lance b{font-size:14px}#cartao{transform:scale(.8)}}
+
+/* ===== ABERTURA ===== */
+.abre{position:relative;min-height:calc(100vh - 20px);display:grid;place-items:center;overflow:hidden;border-radius:22px;box-shadow:0 12px 30px #0009}
+.abre canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(.8)}
+.abt{position:relative;text-align:center;color:#fbf8ec;background:radial-gradient(#0f3d22e6,#0f3d2299 70%,transparent);padding:34px 48px;border-radius:30px;animation:abIn .8s ease-out}
+.abt small{letter-spacing:.3em;color:#f3dc92;font-size:13px}
+.abt h1{font:900 clamp(40px,8vw,88px)/1 "Trebuchet MS",Tahoma,sans-serif;margin:6px 0;letter-spacing:.04em;background:var(--ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2e1f06) drop-shadow(0 8px 14px #000a)}
+.abt h1 b{-webkit-text-fill-color:#fbf8ec;color:#fbf8ec}
+.abt p{margin:6px 0 16px;font-size:15px}
+.abb{display:flex;flex-direction:column;gap:10px;align-items:center}
+.abb button{min-width:260px;font-size:17px;padding:10px 22px;border-radius:14px;cursor:pointer;transition:transform .12s}
+.abb button:hover{transform:scale(1.05)}
+.abb button small{display:block;font-size:11px;opacity:.85}
+.abd{font-size:13px!important;opacity:.9;max-width:420px;margin:18px auto 0!important}
+@keyframes abIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
