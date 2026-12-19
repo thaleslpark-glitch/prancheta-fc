@@ -61,3 +61,9 @@ Testes: `node src/comandos.cjs`, `PARTE=1..4 node src/comandos2.cjs` (novidades)
 
 ## v24.1 (19/12/2026): instruções na primeira tela
 ✅ manual completo na abertura e em Ajuda > Como jogar (`src/manual.js`): começar, teclas, goleiro, cobranças, dirigir o time, celular, como funciona, como foi feito e link do GitHub.
+
+## v25 (19/12/2026): goleiro e posições
+✅ goleiro defende toda bola que vai para o gol, inclusive passe e desvio (`src/posicoes.js`, teste `src/comandos4.cjs`).
+✅ bola em cima dele: dá o passo e encaixa; ponte só quando não dá tempo de chegar (10,7 → 5,7 pontes por jogo).
+✅ cada função tem lugar e gosto próprios (zagueiro, lateral, volante, armador, ponta, centroavante).
+⚠️ treino: 451 partidas sorteadas e 210 de prova; empate técnico contra o time sem regras de posição (+0,03 gol esperado, margem ±0,08).
