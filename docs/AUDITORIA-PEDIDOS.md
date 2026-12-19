@@ -58,3 +58,6 @@ Testes: `node src/comandos.cjs` (teclas) e `node src/sonda-bola.cjs` (bola e ten
 ✅ goleiro mirado (A lançamento, C com a mão na direção exata, S curto, D chutão); cobranças com mira, força e efeito (falta, pênalti, escanteio, lateral, tiro de meta, tiro livre; sem tecla em 12 s o time cobra sozinho); S sem a bola troca de jogador e o desarme em pé passou para o D; +15% de velocidade no controlado; carrinho de 2,89 m para 3,64 m; estrela dourada; corrida rápida com joelho mais alto, perna de trás menos esticada e braços mais dobrados; replay pulável; torcida no gol só com 3x0/3x1 sempre e 2+ de vantagem às vezes, depois dos 25 minutos.
 ✅ torcida com pernas, braços, mãos, copo, cachecol, bandeira e sinalizador na mão, sentados e em pé, bandeirão seguro por quem está embaixo.
 Testes: `node src/comandos.cjs`, `PARTE=1..4 node src/comandos2.cjs` (novidades), `node src/comandos3.cjs` (partidas inteiras com teclas aleatórias).
+
+## v24.1 (19/12/2026): instruções na primeira tela
+✅ manual completo na abertura e em Ajuda > Como jogar (`src/manual.js`): começar, teclas, goleiro, cobranças, dirigir o time, celular, como funciona, como foi feito e link do GitHub.

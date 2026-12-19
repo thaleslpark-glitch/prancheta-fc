@@ -119,15 +119,24 @@ tr.pG td{background:#fbf2cf}tr.pD td{background:#e3edf4}tr.pM td{background:#e4f
 @media(max-width:700px){#lance b{font-size:14px}#cartao{transform:scale(.8)}}
 
 /* ===== ABERTURA ===== */
-.abre{position:relative;min-height:calc(100vh - 20px);display:grid;place-items:center;overflow:hidden;border-radius:22px;box-shadow:0 12px 30px #0009}
+.abre{display:grid;grid-template-columns:minmax(330px,2fr) minmax(0,5fr);gap:12px;align-items:start}
+.abh{position:sticky;top:10px;height:calc(100vh - 20px);min-height:430px;display:grid;place-items:center;overflow:hidden;border-radius:22px;box-shadow:0 12px 30px #0009}
+.man{background:var(--cre);border:2px solid var(--b);border-radius:22px;padding:16px 18px;font-size:15px;line-height:1.45;display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;text-align:left}
+.man section{min-width:0}.man .lg{grid-column:1/-1}.man h2{font-size:16px;margin:0 0 8px}.man p{margin:8px 0;max-width:75ch}.man ol,.man ul{margin:0;padding-left:22px}.man li{margin:4px 0}.man a{color:#12552b;font-weight:bold}
+.man .rol{overflow-x:auto}.man table{width:100%;border-collapse:collapse}.man th,.man td{text-align:left;padding:5px 9px;white-space:normal;vertical-align:top}.man td:first-child{white-space:nowrap}
+.man kbd{display:inline-block;min-width:24px;text-align:center;font:bold 13px Tahoma,sans-serif;background:#fff;border:1px solid #8c631b;border-bottom-width:3px;border-radius:6px;padding:1px 6px}
+.man dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:0}.man dt{font-weight:bold}.man dd{margin:0}
+#dlg .man{border:0;padding:0;background:none}
+@media(max-width:1000px){.abre{grid-template-columns:minmax(0,1fr)}.abh{position:relative;top:0;height:auto;min-height:min(430px,70vh)}}
+@media(max-width:700px){.man{grid-template-columns:minmax(0,1fr);padding:12px}.man dl{grid-template-columns:minmax(0,1fr)}.man table{min-width:0}.man th:nth-child(4),.man td:nth-child(4){display:none}.man td:first-child{white-space:normal}}
 .abre canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(.8)}
-.abt{position:relative;text-align:center;color:#fbf8ec;background:radial-gradient(#0f3d22e6,#0f3d2299 70%,transparent);padding:34px 48px;border-radius:30px;animation:abIn .8s ease-out}
+.abt{position:relative;text-align:center;color:#fbf8ec;background:radial-gradient(#0f3d22e6,#0f3d2299 70%,transparent);max-width:100%;padding:26px 12px;border-radius:30px;animation:abIn .8s ease-out}
 .abt small{letter-spacing:.3em;color:#f3dc92;font-size:13px}
-.abt h1{font:900 clamp(40px,8vw,88px)/1 "Trebuchet MS",Tahoma,sans-serif;margin:6px 0;letter-spacing:.04em;background:var(--ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2e1f06) drop-shadow(0 8px 14px #000a)}
+.abt h1{font:900 46px/1 "Trebuchet MS",Tahoma,sans-serif;margin:6px 0;letter-spacing:.01em;background:var(--ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2e1f06) drop-shadow(0 8px 14px #000a)}
 .abt h1 b{-webkit-text-fill-color:#fbf8ec;color:#fbf8ec}
 .abt p{margin:6px 0 16px;font-size:15px}
 .abb{display:flex;flex-direction:column;gap:10px;align-items:center}
-.abb button{min-width:260px;font-size:17px;padding:10px 22px;border-radius:14px;cursor:pointer;transition:transform .12s}
+.abb button{min-width:min(250px,100%);font-size:17px;padding:10px 22px;border-radius:14px;cursor:pointer;transition:transform .12s}
 .abb button:hover{transform:scale(1.05)}
 .abb button small{display:block;font-size:11px;opacity:.85}
 .abd{font-size:13px!important;opacity:.9;max-width:420px;margin:18px auto 0!important}
@@ -174,6 +183,19 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const money=v=>'R$ '+v.toFixed(1).replace('.',',')+' mi';
 const price=p=>Math.max(.5,Math.round(Math.pow(Math.max(1,p.r-60),2)*.6)/10);
 
+// ===== MANUAL: instruções completas, mostradas na primeira tela e em Ajuda > Como jogar =====
+const REPO='https://github.com/thaleslpark-glitch/prancheta-fc';
+const kb=s=>s.split(' ').map(k=>k==='+'||k==='ou'?k:`<kbd>${k.replace('_',' ')}</kbd>`).join(' ');
+const TECLAS=[['← ↑ ↓ →','Corre','Corre','Analógico'],['X','Segurado: disparada. 3 toques rápidos: pedalada, e mais uma a cada toque','Segurado: disparada','X'],['S','Passe. Continue segurando para fazer a tabela','Troca para o jogador mais perto da bola','A'],['A','Lançamento ou cruzamento. Com marcador colado: chapéu','Carrinho, na direção da seta','Y'],['D','Chute. Quanto mais segura, mais forte','Desarme em pé','B'],['W','Enfiada para quem corre','',''],['C','Rabo de vaca','','RB'],['Z','Drible conforme a seta: frente caneta, lado elástico, trás Cruyff, parado meia-lua','','RT'],['A + S','Coca-cola. Com a bola no ar: bicicleta','',''],['Q','Troca de jogador','Troca de jogador','LB']];
+const COBR=[['Goleiro com a bola','As setas giram a mira. A lança longo procurando um companheiro, C joga com a mão na direção exata, S sai curto e D dá chutão.'],['Falta','As setas miram no gol. Segure Z ou C para dar efeito, segure D para a força e solte. A levanta na área e S toca curto.'],['Pênalti a favor','As setas miram no gol. Segure D e solte; força demais manda por cima.'],['Pênalti contra','Seta para cima ou para baixo escolhe o lado do goleiro, e S deixa no meio.'],['Escanteio','As setas levam o alvo. A cruza alto, D cruza rasante e S toca curto.'],['Lateral','As setas levam o alvo. S joga no pé e A joga longe.'],['Tiro de meta','As setas giram a mira. A lança, S sai curto e D dá chutão.']];
+function manual(){return `<div class="man">
+<section><h2>Para começar</h2><ol><li>Clique em <b>Nova campanha</b> ou <b>Começar campanha</b> e escolha um dos 40 clubes.</li><li>Em <b>Elenco</b>, clique em dois jogadores para trocá-los. Em <b>Tática</b>, escolha a formação.</li><li>Clique em <b>JOGAR</b> para entrar na partida.</li><li>Na partida, clique em <b>🎮 Jogar</b>, embaixo do campo, para controlar os jogadores. Sem esse clique você só dirige o time, e ele joga sozinho.</li></ol><p>Seu jogador é o que tem a <b>estrela dourada</b> embaixo.</p></section>
+<section><h2>Como se ganha</h2><ul><li>Os 4 primeiros da Série B sobem e os 4 últimos da Série A caem. Há também uma copa.</li><li>Se a confiança da diretoria chegar a zero, você é demitido.</li><li>A campanha fica salva neste navegador. Se limpar os dados dele, ela se perde.</li></ul></section>
+<section class="lg"><h2>Teclas na partida</h2><div class="rol"><table><thead><tr><th>Tecla</th><th>Com a bola</th><th>Sem a bola</th><th>Controle</th></tr></thead><tbody>${TECLAS.map(([k,c,s,g])=>`<tr><td>${kb(k)}</td><td>${c}</td><td>${s||'–'}</td><td>${g||'–'}</td></tr>`).join('')}</tbody></table></div><p>${kb('1')} a ${kb('8')} fazem um drible direto: pedalada, coca-cola, rabo de vaca, elástico, caneta, lençol, Cruyff e meia-lua. ${kb('Espaço')} pausa a partida e pula o replay. ${kb('Shift')} também dispara.</p></section>
+<section class="lg"><h2>Goleiro e bola parada</h2><p>O jogo mostra o caminho da bola. Segure a tecla para dar força e solte para bater. Se você não bater, o time cobra sozinho em alguns segundos.</p><dl>${COBR.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
+<section><h2>Dirigindo o time</h2><ul><li>Embaixo do campo: postura do time, até 5 substituições, câmera, som e gráfico.</li><li>Velocidade de 1x a 8x, ou <b>Ir ao fim</b> para ver só o resultado.</li><li>Entre as rodadas: treino, mercado, base, finanças e estádio.</li></ul></section>
+<section><h2>Celular e PC lento</h2><p>Dá para dirigir o time pelos botões. Para controlar os jogadores é preciso teclado ou controle de videogame.</p><p>Se a partida estiver lenta, troque o gráfico de <b>Atual</b> para <b>Play 2</b>, <b>Play 1</b> ou <b>2D</b>, e feche outras abas.</p></section>
+<section class="lg"><h2>Como o jogo funciona e como foi feito</h2><p>A partida é simulada 25 vezes por segundo: cada jogador decide sozinho com base na posição, na habilidade e no cansaço, e a bola tem peso, quique e atrito. O 3D só desenha o que a simulação calculou. Tudo roda no seu navegador.</p><p>Foi escrito em JavaScript puro, com o <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> para o 3D, em conversa com o Claude, uma IA. A passada usa capturas de movimento reais da CMU. O posicionamento foi ajustado com dados de rastreamento de partidas da Metrica Sports.</p><p><a href="${REPO}" target="_blank" rel="noopener">Ver o código no GitHub</a> e <a href="${REPO}/commits/main" target="_blank" rel="noopener">todas as versões</a></p></section></div>`}
 // ===== DADOS DA CAMPANHA =====
 const CUPR=[4,12,20,29],CUPN=['Oitavas','Quartas','Semifinal','Final'],CUPP=[1,2,4,12];
 const STY={toque:'Toque de bola',longo:'Lançamentos',alas:'Jogo pelas pontas',contra:'Contra-ataque'},PRS=['Esperar atrás','Pressão normal','Pressão alta'],HRD=['Leal','Normal','Dura'];
@@ -475,7 +497,7 @@ function bindWin(){$('#mx').onclick=()=>document.fullscreenElement?document.exit
  const t=S&&S.teams[S.my],A={nova:()=>ask('Nova campanha','Voltar à escolha de clube? A campanha salva só é trocada quando você escolher outro clube.',[['Voltar',start],['Cancelar',null]]),salvar(){save();msg('Salvar','Campanha salva neste navegador.')},som(){mute=!mute;msg('Som',mute?'Som desligado.':'Som ligado.')},auto(){S.lu=auto(t,S.form);save();gT('time')},desc(){const k=t.ps.map(p=>p.r);t.ps.forEach(p=>p.r-=(100-p.e)*.5);S.lu=auto(t,S.form);t.ps.forEach((p,i)=>p.r=k[i]);save();gT('time')},
   esc(){variosEsc()},hcl(){histo(S.my)},pen(){treinoPen()},dir(){msg('Diretoria',`Confiança no seu trabalho: <b>${Math.round(S.conf)}%</b>.<br>Apoio da torcida: <b>${Math.round(S.torc)}%</b>.<br><br>${S.conf>70?'Estamos muito satisfeitos. Continue assim.':S.conf>40?'Esperamos '+meta()+'.':S.conf>18?'Os resultados preocupam. Precisamos de vitórias.':'Mais um tropeço e teremos de trocar de técnico.'}`)},
   hist(){msg('Galeria de campanhas',S.hist.length?S.hist.map(h=>`${h[0]}: ${h[1]}, ${h[2]}º lugar${h[3]?', campeão da Copa':''}`).join('<br>'):'Termine uma temporada para ela aparecer aqui.')},
-  sobre(){msg('Como jogar','Monte o time em <b>Tática</b>, escolha o <b>Treino</b> e cuide das <b>Finanças</b>. Clique em JOGAR. No pênalti, escolha o canto da cobrança ou o lado do goleiro; para praticar, use Time, Treinar pênaltis. Em Clube, História e hino, dá para ouvir o hino com um arquivo seu. Na partida dá para mudar a tática, substituir, trocar a câmera e o gráfico. Os 4 últimos da Série A caem e os 4 primeiros da Série B sobem. Se a confiança da diretoria chegar a zero, você é demitido.<br><br>Jogo independente, sem vínculo com clubes, atletas, ligas ou outros jogos. Atributos e valores são inventados.')},
+  sobre(){msg('Como jogar',manual()+'<p class="mut">Jogo independente, sem vínculo com clubes, atletas, ligas ou outros jogos. Atributos e valores são inventados.</p>');const d=$('#dlg');d.tabIndex=-1;d.focus();d.scrollTop=0;d.querySelector('.dc').scrollTop=0},
   tec(){msg('Teclas de atalho',TL.slice(0,9).map(([,n],i)=>`Alt+${i+1}: ${n}`).join('<br>')+'<br>Espaço: pausar a partida')}};
  on('[data-m]',b=>{const k=b.dataset.m;k.startsWith('t:')?gT(k.slice(2)):A[k]()})}
 document.addEventListener('click',()=>app.querySelectorAll('.op').forEach(x=>x.classList.remove('op')));
@@ -484,9 +506,9 @@ document.addEventListener('keydown',e=>{if($('#dlg')?.open||/INPUT|SELECT/.test(
 // ===== ABERTURA (early game): primeira tela com título, campinho vivo e atalhos =====
 const DICAS=['O jogador já corre com as setas. Segure X para a disparada: a bola vai mais longe do pé.','Toque X 3 vezes rápido para pedalar; cada X a mais corta outro marcador. Segure X para sair em disparada.','Carrinho (A) vai para onde a seta aponta, até na diagonal.','Passe (S) e segure S: quem passou dispara para a tabela e recebe de volta.','Cruzamento (A) da ponta: o goleiro pode sair do gol e socar.','Na tática, "Postura" muda o time inteiro em um clique.','Ombrada: encoste no adversário que conduz a bola para tirá-la no corpo.','Em dia de clássico a torcida pesa mais.'];
 function abertura(){let sv=null;try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j),t=o.teams[o.my];sv={n:t.n,rd:(o.rd||0)+1}}}catch(e){}
- app.innerHTML=`<div class="abre"><canvas id="abc" width="630" height="408" aria-hidden="true"></canvas><div class="abt"><small>TEMPORADA 2026</small><h1>PRANCHETA <b>FC</b></h1><p>Monte o time, arme a tática e jogue a partida em 3D.</p>
- <div class="abb">${sv?`<button class="pri" id="abC">▶ Continuar: ${sv.n}<small>rodada ${sv.rd}</small></button>`:''}<button class="${sv?'':'pri'}" id="abN">${sv?'Nova campanha':'▶ Começar campanha'}</button><button id="abA">Como jogar</button></div>
- <p class="abd">💡 ${DICAS[Math.floor(Math.random()*DICAS.length)]}</p></div></div>`;
+ app.innerHTML=`<div class="abre"><div class="abh"><canvas id="abc" width="630" height="408" aria-hidden="true"></canvas><div class="abt"><small>TEMPORADA 2026</small><h1>PRANCHETA <b>FC</b></h1><p>Monte o time, arme a tática e jogue a partida em 3D.</p>
+ <div class="abb">${sv?`<button class="pri" id="abC">▶ Continuar: ${sv.n}<small>rodada ${sv.rd}</small></button>`:''}<button class="${sv?'':'pri'}" id="abN">${sv?'Nova campanha':'▶ Começar campanha'}</button></div>
+ <p class="abd">💡 ${DICAS[Math.floor(Math.random()*DICAS.length)]}</p></div></div>${manual()}</div>`;
  const cv=$('#abc'),g=cv.getContext('2d'),E=6,F=[[5,34],[20,12],[18,27],[18,41],[20,56],[36,14],[34,28],[34,40],[36,54],[48,26],[48,42]],pl=[];
  for(const s of[0,1])for(const[x,y]of F)pl.push({s,hx:s?105-x:x,hy:y,x:s?105-x:x,y,ph:Math.random()*6});
  let bo=pl[6],bx=bo.x,by=bo.y,bt=0,dst=pl[9];const t0=performance.now();
@@ -501,7 +523,7 @@ function abertura(){let sv=null;try{const j=localStorage.getItem(KEY);if(j){cons
  requestAnimationFrame(fr);
  if(sv)$('#abC').onclick=()=>{try{S=JSON.parse(localStorage.getItem(KEY));mig();home()}catch(e){console.error(e);start()}};
  $('#abN').onclick=()=>start();
- $('#abA').onclick=()=>msg('Como jogar','<b>No escritório:</b> escolha o clube, escale em Time, ajuste a tática e clique JOGAR.<br><b>Na partida (teclado):</b> setas já correm · X segurado: disparada · X 3 vezes rápido: pedalada, e mais uma a cada X · S passe · A lançamento/cruzamento · D chute (segure para mais força) · A+S chapéu · W enfiada · C e Z dribles.<br><b>Sem a bola:</b> S troca para o jogador mais perto da bola (de novo: o seguinte) · D desarme em pé · A carrinho.<br><b>Goleiro:</b> setas giram a mira · A lançamento longo · C com a mão, na direção exata · S saída curta · D chutão.<br><b>Bola parada:</b> setas miram; segure a tecla para dar força e solte. Falta e pênalti: D chuta, Z e C dão efeito na falta, A cruza. Lateral e escanteio: A manda no alvo, S curto.<br><b>Replay:</b> Espaço, Enter ou clique para pular.<br><b>Controle:</b> A passe · Y lançamento · B chute · X corre · LB troca.')}
+}
 function start(){if(!start.vi){start.vi=1;return abertura()}let has=false;try{has=!!localStorage.getItem(KEY)}catch(e){}
  app.innerHTML=win('Prancheta FC 2026 - Nova campanha','',`<div class="row" style="padding:8px 8px 0"><span>Escolha o clube que você vai dirigir.</span><label>Dificuldade: <select id="df">${opt(DIF,difS)}</select></label><span class="sp"></span>${has?'<button class="pri" id="cont">Continuar campanha</button>':''}</div>${[0,1].map(d=>`<div style="padding:8px 8px 0"><h2>${SN[d]}${d?' (jogadores fictícios)':''}</h2></div><div class="clubs">${DB.slice(d*20,d*20+20).map((x,j)=>`<button class="club" data-i="${d*20+j}">${shirt({i:d*20+j,n:x[0],ab:x[1],c1:x[2],c2:x[3]})}<span><b>${x[0]}</b><br>Força ${x[4]}</span></button>`).join('')}</div>`).join('')}`,['Pronto','40 clubes em 2 divisões','Temporada 2026']);bindWin();
  $('#df').onchange=e=>difS=+e.target.value;
