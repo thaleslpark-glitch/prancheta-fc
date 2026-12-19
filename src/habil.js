@@ -27,7 +27,7 @@ function ritual(dt){const r=M.rit,b=M.b,o=r.o,G=M.go;if(!G||!o||o.off)return;
  um('ap',M.wait<.45,()=>snd('apito'))}
 function fimEsc(){$('#cto')?.remove?.();M.esc=null}
 // cobrança de pênalti do usuário: escolhe o canto do chute ou do goleiro
-function escolha(o,k){fimEsc();M.cto=null;if(M.skip||simu||!$('#stage'))return;const t=M.sd[o.s].me,g=M.sd[k.s].me,D=dir(o.s),d=document.createElement('div');d.id='cto';
+function escolha(o,k){fimEsc();M.cto=null;if(M.skip||simu||!$('#stage')||humCobra(o.s,'penalti'))return;const t=M.sd[o.s].me,g=M.sd[k.s].me,D=dir(o.s),d=document.createElement('div');d.id='cto';
  d.innerHTML=`<p><b>${o.p.n}</b> <small>frieza ${cl(o.p.r+hab(o.p,'fri'),5,99)}</small> x <b>${k.p.n}</b> <small>pega-pênalti ${cl(k.p.r+hab(k.p,'pen'),5,99)}</small></p>`+(t||g?`<p>${t?'Onde bater?':'Para que lado o goleiro pula?'}</p><div class="g${t?' t':''}">${(t?[[-1,1,'↖ Alto'],[0,1,'↑ Cavada'],[1,1,'Alto ↗'],[-1,0,'← Rasteiro'],[0,0,'Meio'],[1,0,'Rasteiro →']]:[[-1,0,'← Esquerda'],[0,0,'Fica no meio'],[1,0,'Direita →']]).map(([x,h,n])=>`<button data-x="${x}" data-h="${h}">${n}</button>`).join('')}</div>`:'');
  d.onclick=e=>{e.stopPropagation();const q=e.target.closest('button');if(!q||!M)return;const x=+q.dataset.x*D;M.cto=t?{t:x,h:+q.dataset.h}:{g:x};if(M.esc)M.esc.v=1;d.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===q))};
  $('#stage').append(d);M.esc={t:0,v:t||g?0:1}}

@@ -8,7 +8,7 @@ const velRol=(d,T)=>{const{k,a}=ROL();return Math.max(0,(d+a*T/k)*k/(1-Math.exp(
 // ===== CONDUÇÃO: toquinhos para a frente; quanto mais rápido, mais longe a bola vai e mais tempo fica exposta =====
 const ALC=.88; // alcance do pé
 // tempo entre um toque e o próximo: andando 0,45 s · correndo 0,8 s · em disparada 1,2 s (quem dribla bem toca mais curto)
-function tempoToque(o,v){const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(!(HUM.on&&o===HUM.p)&&free(o.x,o.y,o.s)<3)T*=.8;return T}
+function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(!(HUM.on&&o===HUM.p)&&free(o.x,o.y,o.s)<3)T*=.8;return T}
 const rumoDe=o=>o.rumo||{x:Math.sin(o.yaw||0),y:Math.cos(o.yaw||0),v:hyp(o.vx,o.vy)};
 // para onde o dono da bola corre: segue o rumo com a bola no pé; com ela adiantada, vai buscá-la
 function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r.x+dy*r.y;
@@ -24,6 +24,8 @@ function conduz(o,dt){const b=M.b,hu=HUM.on&&o===HUM.p;
  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.z<.02&&!b.tv)rola(b,dt);
  if(!hu){if(b.x<.2||b.x>W-.2){b.x=cl(b.x,.2,W-.2);b.vx=0}if(b.y<.2||b.y>H-.2){b.y=cl(b.y,.2,H-.2);b.vy=0}}
  const r=rumoDe(o),dx=b.x-o.x,dy=b.y-o.y,d=hyp(dx,dy);
+ // o técnico soltou as setas com a bola adiantada: ela amacia, para o jogador alcançar e parar logo
+ if(hu&&r.v<.5&&d>ALC&&b.z<.02){const q=1-Math.min(1,dt*2.6);b.vx*=q;b.vy*=q}
  // saiu de campo ou fugiu do controle: vira bola solta, com a velocidade que tinha
  if(hu&&(b.x<0||b.x>W||b.y<0||b.y>H)||d>3.4){const vx=b.vx,vy=b.vy;M.prox=M.ped=null;loose(o.s,vx,vy,0);M.lastT=o.s;M.ult=o;M.fd=0;if(d>3.4)lance('Adiantou demais',o);return}
  o.tq=(o.tq||0)-dt;
@@ -34,7 +36,7 @@ function conduz(o,dt){const b=M.b,hu=HUM.on&&o===HUM.p;
  if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:ALC))return;
  if(r.v<.5){if(vb>.5||d>.62||d<.25){const T=Math.max(.3,v/15),tx=o.x+o.vx*T*.5+Math.sin(o.yaw||0)*.45,ty=o.y+o.vy*T*.5+Math.cos(o.yaw||0)*.45;b.tv={o,x:cl((tx-b.x)/T,-6,6),y:cl((ty-b.y)/T,-6,6),t:.12};o.tq=.3;o.tqT=M.t}return}
  const L=.42+Math.min(v,9)*.02,fr=dx*r.x+dy*r.y,la=Math.abs(dx*r.y-dy*r.x),fecha=(o.vx-b.vx)*r.x+(o.vy-b.vy)*r.y>-.15||r.v<5&&vb>r.v+2;
- if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(13,velRol(l,T));
+ if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(hu?16:13,velRol(l,T));
   b.tv={o,x:tx/l*s,y:ty/l*s,t:.12};o.tq=.2;o.tqT=M.t;o.nt=(o.nt||0)+1}}
 // bola longe do pé: quem chegar antes leva, sem falta
 function exposta(o){const b=M.b,da=dist(o,b.x,b.y);if(o.slot==='G'||da<1.02||b.z>.6||M.ped)return false;
@@ -58,7 +60,7 @@ function corta(o,P){const r=rumoDe(o),f=act11(1-o.s).filter(q=>q.slot!=='G'&&!q.
 
 // ===== CARRINHO DO TÉCNICO: vai para onde a seta aponta, inclusive na diagonal =====
 function carrinho(p){const b=M.b,m=hyp(HUM.dx,HUM.dy),dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy)||1;let x,y;if(m>.3){x=HUM.dx/m;y=HUM.dy/m;if(d<3&&(dx*x+dy*y)/d>.9){x=dx/d;y=dy/d}}else if(d<6){x=dx/d;y=dy/d}else{x=Math.sin(p.yaw||0);y=Math.cos(p.yaw||0)}
- go(p,'slide',{face:Math.atan2(x,y)});p.yaw=Math.atan2(x,y);p.vx=x*8.5;p.vy=y*8.5;p.cd=1.5;p.tk={t:.85,o:M.own,sl:true,livre:1};perfil('carrinho')}
+ go(p,'slide',{face:Math.atan2(x,y)});p.yaw=Math.atan2(x,y);p.vx=x*10.7;p.vy=y*10.7;p.cd=1.5;p.tk={t:.85,o:M.own,sl:true,livre:1};perfil('carrinho')}
 function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)<=0){p.tk=null;return}if(M.pend||M.shot)return;
  if(o&&o.s!==p.s){if(d<1.1&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
  else if(!o&&d<1.1&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}

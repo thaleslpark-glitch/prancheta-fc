@@ -1,0 +1,39 @@
+// testa as novidades da v24: goleiro mirado, cobranças, troca no S, carrinho, pular replay e regra da torcida
+const fs=require('fs'),T0=fs.readFileSync(__dirname+'/comandos.cjs','utf8'),i=T0.indexOf('// 1. corrida padrão'),cab=T0.slice(0,i);
+const testes=`
+const vivo=(p)=>{M.skip=false;return p};
+// goleiro: a bola sai no ângulo escolhido
+const gol=(seta,k,seg=80)=>{cena();M.skip=false;const g=M.sd[0].pl[0],D=dir(0);g.x=px(0,.06);g.y=34;g.act=null;g.hold=true;M.own=null;Object.assign(M.b,{x:g.x+.4,y:34,z:1,vx:0,vy:0,vz:0,tv:null});give(g);g.hold=true;M.think=1.4;anda(.1);const abriu=M.mira&&M.mira.k==='goleiro'&&HUM.p===g;if(seta)tecla(seta,1);anda(.32);if(seta)tecla(seta,0);const a=M.mira&&M.mira.a;tecla(k,1);anda(seg/1000);tecla(k,0);let n=0;while(M.own===g&&n++<60)anda(.04);const b=M.b,v=Math.hypot(b.vx,b.vy),e=Math.abs(ang(Math.atan2(b.vx,b.vy)-a)),al=M.land||{x:b.x,y:b.y};return{abriu,a,e:e*180/Math.PI,v,vz:b.vz,tg:M.tgt,d:Math.hypot(al.x-g.x,al.y-g.y),solto:M.own!==g}};
+{const r=gol('','KeyC');ok('goleiro: abre a mira e é controlado pelo técnico',r.abriu);ok('C: com a mão, na direção exata',r.solto&&r.e<4,r.e.toFixed(1)+'° de erro, '+r.d.toFixed(0)+' m')}
+{const a=gol('ArrowUp','KeyC'),b=gol('ArrowDown','KeyC');ok('setas mudam o ângulo do goleiro',a.solto&&b.solto&&a.e<4&&b.e<4&&Math.abs(ang(a.a-b.a))>.8,(Math.abs(ang(a.a-b.a))*57.3).toFixed(0)+'° entre cima e baixo')}
+{const c=gol('','KeyC',60),l=gol('','KeyC',900);ok('C segurado joga mais longe',l.d>c.d+8,c.d.toFixed(0)+' m e '+l.d.toFixed(0)+' m')}
+{cena();M.skip=false;const g=M.sd[0].pl[0],q=M.sd[0].pl[9],D=dir(0);g.x=px(0,.06);g.y=34;q.x=g.x+D*44;q.y=44;q.vx=q.vy=0;M.own=null;Object.assign(M.b,{x:g.x,y:34,z:1,vx:0,vy:0,tv:null});give(g);g.hold=true;M.think=1.4;anda(.1);q.x=g.x+D*44;q.y=44;tecla('KeyA',1);anda(.5);tecla('KeyA',0);let n=0;while(M.own===g&&n++<60)anda(.04);const L=M.land;ok('A segurado: lançamento longo que procura companheiro',M.tgt&&L&&Math.hypot(L.x-g.x,L.y-g.y)>24&&M.tgt.s===0&&Math.hypot(L.x-M.tgt.x,L.y-M.tgt.y)<9,L&&Math.hypot(L.x-g.x,L.y-g.y).toFixed(0)+' m, a '+(M.tgt?Math.hypot(L.x-M.tgt.x,L.y-M.tgt.y).toFixed(1):'?')+' m do companheiro')}
+{cena();M.skip=false;const g=M.sd[0].pl[0];g.x=px(0,.06);g.y=34;M.own=null;Object.assign(M.b,{x:g.x,y:34,z:1,vx:0,vy:0,tv:null});give(g);g.hold=true;anda(5);const seg=M.own===g;anda(5);ok('goleiro espera o técnico, mas não trava o jogo',seg&&M.own!==g)}
+// S sem a bola
+{cena();const A=M.sd[0].pl,R1=M.sd[1].pl[5];[[1,60],[2,64],[3,70],[4,80]].forEach(([i,x])=>{A[i].x=x;A[i].y=34});R1.x=57;R1.y=34;M.own=null;Object.assign(M.b,{x:56.6,y:34,z:0,vx:0,vy:0,tv:null});give(R1);R1.act=null;M.think=99;HUM.p=A[9];A[9].x=20;HUM.manual=9;
+ const ordem=[];for(let k=0;k<4;k++){tecla('KeyS',1);anda(.04);REL+=160;anda(.04);tecla('KeyS',0);ordem.push(HUM.p.i);}ok('S sem a bola troca para o mais perto, e depois para os seguintes',ordem[0]===1&&new Set(ordem).size===4,'camisas '+ordem.map(x=>x+1).join(', '));solta()}
+{let n=0;for(let i=0;i<40;i++){const p=cena([[1.6,0]],40),q=M.sd[1].pl[2];M.own=null;Object.assign(M.b,{x:q.x-.3,y:q.y,z:0,vx:0,vy:0,tv:null});give(q);q.act=null;M.think=99;HUM.p=p;HUM.manual=9;p.cd=0;tecla('KeyD',1);let f=0;anda(.12,()=>{if(p.act?.k==='stand')f=1});tecla('KeyD',0);n+=f;solta()}ok('D sem a bola: desarme em pé',n>30,n+' de 40')}
+//@@
+// carrinho 25% mais longe (v23: 8,5 m/s)
+{const D1=[];for(let i=0;i<10;i++){const p=cena([],40);M.own=null;Object.assign(M.b,{x:95,y:60,vx:0,vy:0,tv:null});M.t+=1;HUM.manual=9;p.yaw=Math.PI/2;tecla('ArrowRight',1);anda(.05);tecla('KeyA',1);anda(.04);tecla('KeyA',0);let x0=null,x1=0,v=0;anda(1.3,()=>{if(p.act?.k==='slide'){x0??=p.x;x1=p.x;v=Math.max(v,val(p))}});D1.push(x1-x0);solta()}D1.sort((a,b)=>a-b);ok('carrinho vai 25% mais longe que os 2,9 m da v23',D1[5]>3.4&&D1[5]<4.1,D1[5].toFixed(2)+' m')}
+//@@0
+// cobranças: abre a mira, espera, executa
+const cob=(k,x,y,fz,tec,seg=400,s=0)=>{cena();M.skip=false;M.t=40;const D=dir(0);setPiece(k,s,x,y);if(fz){for(const[p,q]of M.go){p.x=q[0];p.y=q[1]}M.rit=null;M.wait=.05}let n=0;while(!M.mira&&n++<400)anda(.04);if(!M.mira)return{n,abriu:0};const mi=M.mira,o=mi.o;fz&&fz(mi);const t0=n;tecla(tec,1);anda(seg/1000);tecla(tec,0);n=0;let sh=null;const b0={...M.b};while(n++<90&&!(M.b.vx||M.b.vy))anda(.04);sh=M.shot;return{abriu:1,o,mi,tiro:sh,tgt:M.tgt,land:M.land,b:{...M.b},saiu:hyp(M.b.vx,M.b.vy)>1,n}};
+{const D=0;for(const[k,f,tec]of[['falta',()=>[px(0,.79),30],'KeyD'],['penalti',()=>[px(0,1)-dir(0)*11,34],'KeyD'],['escanteio',()=>[px(0,1)-dir(0)*.3,.3],'KeyA'],['lateral',()=>[60,.2],'KeyA'],['meta',()=>[px(0,.05),30],'KeyA'],['livre',()=>[45,30],'KeyS']]){cena();const[x,y]=f(),r=cob(k,x,y,0,tec);ok(k+': o técnico mira e cobra',r.abriu&&r.saiu,r.abriu?(r.tiro?'chute a '+hyp(r.b.vx,r.b.vy).toFixed(0)+' m/s':r.land?'cai a '+Math.hypot(r.land.x-x,r.land.y-y).toFixed(0)+' m':'saiu'):'não abriu a mira')}}
+{cena();const r=cob('lateral',60,.2,m=>{m.x=70;m.y=12},'KeyA');ok('lateral cai no alvo',r.land&&Math.hypot(r.land.x-70,r.land.y-12)<2,r.land&&Math.hypot(r.land.x-70,r.land.y-12).toFixed(1)+' m do alvo')}
+{cena();const gx=px(0,1),r=cob('escanteio',gx-dir(0)*.3,.3,m=>{m.x=gx-dir(0)*9;m.y=37},'KeyA');ok('escanteio cai perto do alvo',r.land&&Math.hypot(r.land.x-(gx-dir(0)*9),r.land.y-37)<4,r.land&&Math.hypot(r.land.x-(gx-dir(0)*9),r.land.y-37).toFixed(1)+' m do alvo')}
+//@@
+{let g=0,mu=0,fo=0,df=0,N=80;for(let i=0;i<N;i++){cena();const r=cob('falta',px(0,.79),30,m=>{m.y=i%2?37:31;m.z=2;m.c=0},'KeyD',330);if(!r.saiu)continue;if(M.pend&&M.pend.air&&!M.shot)mu++;else if(M.shot){if(M.shot.res==='gol')g++;else if(M.shot.res==='def')df++;else fo++}}ok('falta bem batida: gol possível, sem ser certo',g/N>.04&&g/N<.5,Math.round(g/N*100)+'% gol, '+Math.round(df/N*100)+'% defesa, '+Math.round(mu/N*100)+'% barreira, '+Math.round(fo/N*100)+'% fora')}
+{const pen=(y,z,f)=>{let g=0,N=60;for(let i=0;i<N;i++){cena();const r=cob('penalti',px(0,1)-dir(0)*11,34,m=>{m.y=y;m.z=z},'KeyD',f*950);if(M.shot&&M.shot.res==='gol')g++}return Math.round(g/N*100)};const a=pen(36.7,.5,.55),b=pen(34,.5,.4),c=pen(37.2,2.1,1);ok('pênalti no canto, força média: melhor que força máxima no ângulo',a>62&&a<=97&&a>c,a+'% no canto, '+b+'% no meio, '+c+'% força máxima no ângulo')}
+//@@
+{cena();M.skip=false;setPiece('falta',0,px(0,.79),30);let n=0;while(M.own===null&&n++<900)anda(.04);while(n++<1200&&!M.shot&&!(M.b.vx||M.b.vy))anda(.04);ok('sem apertar nada, o time cobra sozinho',n<1100,(n*.04).toFixed(0)+' s')}
+// pular replay
+{cena();M.skip=false;M.cel=M.sd[0].pl[9];M.inNet=true;M.wait=4.4;M.want=1.9;M.after=()=>{};let pul=pula();ok('pular encurta a comemoração e cancela o replay',pul&&M.wait<=.5&&!M.want);cena();ok('pular não faz nada com a bola rolando',pula()===false)}
+// regra da torcida
+{const pr=(a,b,min)=>{let n=0;cena();M.sc=[a,b];M.half=min>45?2:1;M.t=min>45?(min-45)/45*HALF:min/45*HALF;for(let i=0;i<400;i++)if(mostraTorc(0))n++;return n/4};const v=[[1,0,10],[1,0,80],[2,1,60],[2,0,10],[2,0,60],[3,0,60],[3,1,60],[3,2,60],[5,1,80]].map(q=>[q,pr(...q)]);ok('torcida: nunca nos primeiros gols, sempre no 3x0 e 3x1, às vezes com 2 de vantagem',v[0][1]===0&&v[1][1]===0&&v[2][1]===0&&v[3][1]===0&&v[4][1]>25&&v[4][1]<65&&v[5][1]===100&&v[6][1]===100&&v[7][1]>25&&v[8][1]>40,v.map(([q,n])=>q[0]+'x'+q[1]+' aos '+q[2]+': '+n.toFixed(0)+'%').join(' · '))}
+//@@0
+console.log(falhas?falhas+' FALHA(S)':'NOVIDADES DA V24 OK');process.exitCode=falhas?1:0;}\`;
+eval(body);`;
+// node comandos2.cjs [html] com PARTE=1..4 roda só um pedaço
+const pt=testes.split(/^\/\/@@/m),Q=+process.env.PARTE||0;const CORPO_T=pt.map((x,i)=>{if(i===0)return !Q||Q===1?x:x.slice(0,x.indexOf('// goleiro:'));if(x[0]==='0'){const c=x.indexOf('{const D=0'),u=x.startsWith('0\nconsole');return u?x.slice(1):!Q||Q===2?x.slice(1):x.slice(1,c)}return !Q||Q===(i===1?1:i===3?3:4)?x:''}).join('\n');
+eval(cab.replace(/__dirname/g,JSON.stringify(__dirname))+CORPO_T);
