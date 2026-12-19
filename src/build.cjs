@@ -36,4 +36,5 @@ let t=r('../vendor/three.module.min.js').replace(/<\/script/g,'<\\/script');cons
 t=t.slice(0,m.index)+'window.THREE={'+m[1].split(',').map(x=>{const[a,b]=x.trim().split(' as ');return(b||a)+':'+a}).join(',')+'};';
 h=h.replace('X corre (3× rápido: pedalada)','setas já correm · X segurado: disparada · X 3× rápido: pedalada, e mais uma a cada X');
 const js=h.split('<script>')[1].split('</script>')[0];new Function(js);new Function(t);
+rep('</head>','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000080"><link rel="apple-touch-icon" href="icones/icone-192.png"><meta name="mobile-web-app-capable" content="yes"></head>');rep('</body>','<script>'+r('celular.js')+'</script></body>');new Function(r('celular.js'));
 h=h.replace('<script>',()=>'<script>/* Three.js r170, (c) Three.js Authors, licença MIT */\n(()=>{'+t+'})();</script>\n<script>');fs.writeFileSync('../prancheta-fc.html',h);if(fs.existsSync('../index.html'))fs.writeFileSync('../index.html',h);console.log('ok',h.length);

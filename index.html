@@ -134,7 +134,7 @@ tr.pG td{background:#fbf2cf}tr.pD td{background:#e3edf4}tr.pM td{background:#e4f
 @keyframes abIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 
 #ovs .ten{position:absolute;left:0;right:0;top:30px;display:flex;align-items:center;gap:6px;background:#0c1626d9;border-radius:6px;padding:3px 8px}#ovs .ten small{font:bold 9px Tahoma;letter-spacing:.08em;color:#c9d4e6}#ovs .ten s{flex:1;height:5px;background:#ffffff30;border-radius:3px;overflow:hidden}#ovs .ten s:first-child{transform:scaleX(-1)}#ovs .ten u{display:block;height:100%;transition:width .4s}#rep{top:62px!important}
-</style></head><body><div id="app"></div><dialog id="dlg"></dialog>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000080"><link rel="apple-touch-icon" href="icones/icone-192.png"><meta name="mobile-web-app-capable" content="yes"></head><body><div id="app"></div><dialog id="dlg"></dialog>
 <script>/* Three.js r170, (c) Three.js Authors, licença MIT */
 (()=>{/**
  * @license
@@ -2242,4 +2242,42 @@ function finish(){if(M.treino){M=null;return home()}const cup=M.cup,me=S.teams[S
  if(S.conf<=0){S.dem=true;news(`Você foi demitido do ${me.n}.`)}
  const champ=S.rd===38&&!cup&&rank()[0]===me;M=null;tab='rel';rv=null;fixLu();save();home();if(!simu&&!S.dem){if(cr&&(cr.pk||cr.ph===3||!cr.ok))msg('Copa Prancheta',(cr.pk?'Decisão nos pênaltis. ':'')+(cr.ok?(cr.ph===3?'Seu time é CAMPEÃO DA COPA!':'Seu time avançou.'):'Seu time foi eliminado.'));else if(champ)msg('Fim do campeonato',`O ${me.n} é CAMPEÃO da ${SN[me.dv]} de ${S.ano}!`)}}
 start();
+</script><script>// ===== CELULAR: PWA + controle de toque (gerado pela Frente Apps de celular) =====
+// No celular, quando você aperta "🎮 Jogar", aparece um analógico à esquerda e os botões à direita.
+// Eles só imitam o teclado (setas, X, S, A, D, Z, C, W, Q), então a jogabilidade é a mesma do PC.
+(()=>{
+ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ const toque=()=>matchMedia('(pointer:coarse)').matches||/[?&]toque=1/.test(location.search);
+ const css=`#tq{position:fixed;inset:auto 0 0 0;height:46vh;z-index:50;pointer-events:none;display:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#tq.on{display:block}#tq *{pointer-events:auto;touch-action:none}
+#tqa{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66}
+#tqb{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#ffffffaa;transition:transform .05s}
+#tqd{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,64px);gap:8px}
+#tqd button{width:64px;height:64px;border-radius:50%;border:2px solid #fff8;background:#0c1626cc;color:#fff;font:bold 15px Tahoma;box-shadow:none;padding:0;line-height:1.05}
+#tqd button small{display:block;font:10px Tahoma;opacity:.8}#tqd button.ap{background:#f2c230;color:#111}
+#tqx{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 160px);bottom:max(14px,env(safe-area-inset-bottom));width:34px;height:34px;border-radius:50%;border:1px solid #fff8;background:#0008;color:#fff;font:14px Tahoma;padding:0;box-shadow:none}`;
+ const B=[['KeyZ','Z','drible'],['KeyW','W','enfia'],['KeyQ','Q','troca'],['KeyC','C','vaca'],['KeyA','A','lança'],['KeyD','D','chute'],['KeyX','X','corre'],['KeyS','S','passe'],['Space','II','pausa']];
+ const ev=(t,code)=>document.dispatchEvent(new KeyboardEvent(t,{code,key:code,bubbles:true,cancelable:true}));
+ const preso=new Set(),baixa=c=>{if(!preso.has(c)){preso.add(c);ev('keydown',c)}},solta=c=>{if(preso.has(c)){preso.delete(c);ev('keyup',c)}};
+ const SET={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ // analógico: zona morta 0.3; diagonais a partir de ~22° do eixo
+ function direcao(dx,dy){const r=Math.hypot(dx,dy),q=new Set();if(r<.3)return q;const ux=dx/r,uy=dy/r;
+  if(ux>.38)q.add('ArrowRight');if(ux<-.38)q.add('ArrowLeft');if(uy<-.38)q.add('ArrowUp');if(uy>.38)q.add('ArrowDown');return q}
+ function monta(){if(document.getElementById('tq'))return;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+  const d=document.createElement('div');d.id='tq';d.innerHTML='<div id="tqa"><div id="tqb"></div></div><div id="tqd">'+B.map(([c,l,n])=>`<button data-c="${c}">${l}<small>${n}</small></button>`).join('')+'</div><button id="tqx" title="Esconder controles">✕</button>';
+  document.body.appendChild(d);const a=d.querySelector('#tqa'),bo=d.querySelector('#tqb');let id=null;
+  const mexe=e=>{const r=a.getBoundingClientRect(),R=r.width/2;let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+   bo.style.transform=`translate(${dx*44}px,${dy*44}px)`;const q=direcao(dx,dy);for(const k in SET)q.has(k)?baixa(k):solta(k)};
+  const fim=()=>{id=null;bo.style.transform='';for(const k in SET)solta(k)};
+  a.addEventListener('pointerdown',e=>{id=e.pointerId;a.setPointerCapture(id);mexe(e);e.preventDefault()});
+  a.addEventListener('pointermove',e=>{if(e.pointerId===id)mexe(e)});a.addEventListener('pointerup',fim);a.addEventListener('pointercancel',fim);
+  d.querySelectorAll('#tqd button').forEach(b=>{const c=b.dataset.c,on=e=>{e.preventDefault();b.classList.add('ap');baixa(c);navigator.vibrate?.(12)},off=()=>{b.classList.remove('ap');solta(c)};
+   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
+  d.querySelector('#tqx').onclick=()=>{CEL.oculto=true;atualiza()}}
+ const CEL=window.CEL_TOQUE={oculto:false,direcao};
+ function ativo(){try{return toque()&&!CEL.oculto&&typeof HUM!=='undefined'&&HUM.on&&typeof M!=='undefined'&&M&&!M.done}catch(e){return false}}
+ let antes=false;function atualiza(){try{if(!HUM.on)CEL.oculto=false}catch(e){}const v=ativo();if(v)monta();const d=document.getElementById('tq');if(d)d.classList.toggle('on',v);
+  if(antes&&!v){[...preso].forEach(solta)}if(!antes&&v)document.getElementById('stage')?.scrollIntoView({block:'start',behavior:'smooth'});antes=v}
+ setInterval(atualiza,250);document.addEventListener('visibilitychange',()=>{if(document.hidden)[...preso].forEach(solta)});
+})();
 </script></body></html>
