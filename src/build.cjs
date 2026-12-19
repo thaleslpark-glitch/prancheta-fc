@@ -1,7 +1,7 @@
 const fs=require('fs');process.chdir(__dirname);const r=f=>fs.readFileSync(f,'utf8');let h=r('v2.html');
 const cut=(a,b,n)=>{const i=h.indexOf(a),j=h.indexOf(b,i+a.length);if(i<0||j<0)throw a;h=h.slice(0,i)+n+h.slice(j)};
 const rep=(a,b)=>{if(h.split(a).length!==2)throw 'rep '+(h.split(a).length-1)+' '+a;h=h.replace(a,()=>b)};
-cut('function kick(s)','const ctx=',r('engine.js')+r('choque.js')+r('lances.js')+r('rua.js')+r('cerebro.js')+r('controle.js')+r('habil.js')+r('corpo.js'));rep('// ===== FIM DA RODADA =====',r('visual.js')+r('rede.js')+r('torcida.js')+'function ATL_fabrica(){'+r('../estudio/glb.js')+'\n'+r('../estudio/rig.js')+'\n'+r('../estudio/kit.js')+'\nreturn{lerGLB,Rig,UNIF,vestir}}\n'+r('atletas3d.js')+'\n'+r('g3.js')+'\n'+r('gestos.js')+'\n// ===== FIM DA RODADA =====');
+cut('function kick(s)','const ctx=',r('engine.js')+r('bola.js')+r('choque.js')+r('lances.js')+r('rua.js')+r('cerebro.js')+r('controle.js')+r('habil.js')+r('corpo.js'));rep('// ===== FIM DA RODADA =====',r('visual.js')+r('rede.js')+r('torcida.js')+'function ATL_fabrica(){'+r('../estudio/glb.js')+'\n'+r('../estudio/rig.js')+'\n'+r('../estudio/kit.js')+'\nreturn{lerGLB,Rig,UNIF,vestir}}\n'+r('atletas3d.js')+'\n'+r('g3.js')+'\n'+r('gestos.js')+'\n// ===== FIM DA RODADA =====');
 rep(`$('#clk').textContent=M.done?'Fim':mn()+"'"`,`$('#clk').textContent=M.done?'Fim':relo()`);rep('b:{x:52.5,y:34,z:0,vx:0,vy:0},own','b:{x:52.5,y:34,z:0,vx:0,vy:0,vz:0},own');rep("layout(sd);return sd}","layout(sd);funcoes(sd);return sd}");rep("sh:0,pos:0,pl:[]}","sh:0,pos:0,pl:[],st:{}}");
 rep("Math.floor(M.t/2)+","Math.floor(M.t/HALF*45)+");
 rep('<div id="big"></div></div>','<div id="host3"></div><div id="ov"><div id="ovs"></div><div id="ovp"></div><canvas id="ovr" width="210" height="136" aria-label="Radar"></canvas></div><div id="lance"></div><div id="cartao"></div><div id="rep">REPLAY<small>clique para pular</small></div><div id="big"></div></div>');
@@ -34,5 +34,6 @@ rep("['#sb','#pa','#sk']","['#sb','#pa','#sk','#td']");
 rep("join('')}</table>`+(M.done?","join('')}</table>`+integ()+(M.done?");rep('</style>',r('fase4.css')+r('tema.css')+'</style>');
 let t=r('../vendor/three.module.min.js').replace(/<\/script/g,'<\\/script');const m=t.match(/export\s*\{([^}]*)\};?\s*(\/\/#.*)?\s*$/);if(!m)throw 'export';
 t=t.slice(0,m.index)+'window.THREE={'+m[1].split(',').map(x=>{const[a,b]=x.trim().split(' as ');return(b||a)+':'+a}).join(',')+'};';
+h=h.replace('X corre (3× rápido: pedalada)','setas já correm · X segurado: disparada · X 3× rápido: pedalada, e mais uma a cada X');
 const js=h.split('<script>')[1].split('</script>')[0];new Function(js);new Function(t);
 h=h.replace('<script>',()=>'<script>/* Three.js r170, (c) Three.js Authors, licença MIT */\n(()=>{'+t+'})();</script>\n<script>');fs.writeFileSync('../prancheta-fc.html',h);if(fs.existsSync('../index.html'))fs.writeFileSync('../index.html',h);console.log('ok',h.length);

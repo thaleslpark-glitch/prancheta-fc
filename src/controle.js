@@ -1,33 +1,39 @@
 // ===== CONTROLE ESTILO WINNING ELEVEN: o técnico assume o jogador mais perto da bola =====
-// Setas movem · X (segurado) corre · X 3× rápido: pedalada (para frente; com seta de lado, para o lado)
+// Setas: já corre · X segurado: disparada · X 3× rápido: pedalada; cada X a mais, outra pedalada; segurar X sai em disparada
 // S: passe · sem a bola, desarme em quem está perto (segure S para pressionar)
 // A: lançamento/cruzamento; com marcador colado na frente, chapéu (bola alta) · sem a bola, carrinho
 // D: chuta a gol (segure para mais força) · A+S juntos: chapéuzinho coca-cola; com a bola no ar, bicicleta
 // C: rabo de vaca · Z: outros dribles conforme a seta (frente caneta, lado elástico, trás cruyff, parado meia-lua)
 // W enfiada · Q troca de jogador · 1–8 dribles direto
 // Controle: analógico move · A(0)=S · Y(3)=A · B(1)=D · X(2) corre/pedala · RB=C · RT=Z · LB troca
-const HUM={on:false,s:0,p:null,dx:0,dy:0,corre:false,fila:[],forca:0,segura:null,troca:0,manual:0,perfil:null,pc:null,tapX:[],carr:null,ladoDr:null,bike:-9,arr:-9,ux:0,uy:0};
+const HUM={on:false,s:0,p:null,dx:0,dy:0,corre:false,fila:[],forca:0,segura:null,troca:0,manual:0,perfil:null,pc:null,x:{ini:-9999,dur:9999,n:0,b:0},carr:null,ladoDr:null,bike:-9,arr:-9,ux:0,uy:0};
 const DRK=['pedalada','coca','vaca','elastico','caneta','lencol','cruyff','meialua'];
 const teclas=new Set(),agora=()=>performance.now();
 // S e A esperam 150 ms: se o outro vier junto, vira o combo A+S
 function humAS(k){const t=agora();if(HUM.pc&&HUM.pc.k!==k&&t-HUM.pc.t<150){HUM.pc=null;HUM.fila.push('combo')}else HUM.pc={k,t}}
-function humX(){const t=agora();HUM.tapX=HUM.tapX.filter(v=>t-v<900);HUM.tapX.push(t);if(HUM.tapX.length>=3){HUM.tapX=[];HUM.fila.push('pedala')}}
+// X tem duas funções, separadas pelo tempo (ms): toque curto = pedalada; segurado = disparada
+// toque: solta antes de 180 · sequência: até 320 entre um toque e outro · corre: segurado por 120 · sai: no meio das pedaladas, segurado por 200
+const XT={toque:180,gap:320,corre:120,sai:200};
+function humX(baixo,t=agora()){const x=HUM.x;if(baixo){x.n=t-x.ini<=XT.gap&&x.dur<XT.toque?x.n+1:1;x.ini=t;x.dur=9999;x.b=1;if(x.n>=3)HUM.fila.push('pedala')}else if(x.b){x.b=0;x.dur=t-x.ini}}
+function humCorre(t=agora()){const x=HUM.x;if(!x.b||t-x.ini<(x.n>=3?XT.sai:XT.corre))return false;if(M.ped&&M.ped.o===HUM.p){HUM.fila=HUM.fila.filter(a=>a!=='pedala');fimPed(true)}if(t-x.ini>=XT.toque)x.n=0;return true}
 function humTeclado(e,baixo){if(!HUM.on||!M||M.done)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  const k=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k)||/^Key[XSADCZWQ]$/.test(k))e.preventDefault();
  if(baixo){if(teclas.has(k))return;teclas.add(k);
-  if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX();else if(k==='KeyD')HUM.segura={a:'chute',t:agora()};
+  if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX(1,e.timeStamp||agora());else if(k==='KeyD')HUM.segura={a:'chute',t:agora()};
   else if(k==='KeyC')HUM.fila.push('vaca');else if(k==='KeyZ')HUM.fila.push('z');else if(k==='KeyW')HUM.fila.push('enfia');else if(k==='KeyQ')HUM.fila.push('troca');
   else if(/^Digit[1-8]$/.test(k))HUM.fila.push('dr:'+DRK[+k.slice(5)-1])}
- else{teclas.delete(k);if(k==='KeyD'&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}}}
+ else{teclas.delete(k);if(k==='KeyX')humX(0,e.timeStamp||agora());if(k==='KeyD'&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}}}
 document.addEventListener('keydown',e=>humTeclado(e,1),true);document.addEventListener('keyup',e=>humTeclado(e,0),true);
+if(window.addEventListener)window.addEventListener('blur',()=>{teclas.clear();HUM.x.b=0});
 let gpAnt=[];
 function lerEntrada(){let x=0,y=0;const t=c=>teclas.has(c);if(t('ArrowRight'))x+=1;if(t('ArrowLeft'))x-=1;if(t('ArrowUp'))y+=1;if(t('ArrowDown'))y-=1;
- HUM.corre=t('KeyX')||t('ShiftLeft')||t('ShiftRight');
+ let cr=t('ShiftLeft')||t('ShiftRight');
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
- if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.25){x=ax;y=-ay}const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,nv=i=>b(i)&&!gpAnt[i];if(b(2))HUM.corre=true;
-  if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(2))humX();if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
+ if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.25){x=ax;y=-ay}const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,nv=i=>b(i)&&!gpAnt[i];if(nv(2))humX(1);if(!b(2)&&gpAnt[2])humX(0);
+  if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
   if(nv(1))HUM.segura={a:'chute',t:agora()};if(!b(1)&&gpAnt[1]&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}
   [12,13,14,15].forEach((i,j)=>{if(nv(i))HUM.fila.push('dr:'+DRK[j])});gpAnt=gp.buttons.map(q=>q.pressed)}
+ HUM.corre=humCorre()||cr;
  if(HUM.pc&&agora()-HUM.pc.t>=150){HUM.fila.push(HUM.pc.k==='KeyS'?'s':'a');HUM.pc=null}
  // direção da tela -> campo, conforme a câmera
  let fx=0,fy=-1,rx=1,ry=0;const C3=window.CAM3;if(C3&&typeof G3!=='undefined'&&G3&&gfx!=='2d'){const e=C3.matrixWorld.elements,v={x:-e[8],z:-e[10]};const l=Math.hypot(v.x,v.z)||1;fx=v.x/l;fy=v.z/l;rx=-fy;ry=fx}
@@ -41,9 +47,13 @@ function humEscolhe(){const s=HUM.s,b=M.b,own=M.own;HUM.troca-=.04;
  if(!HUM.p||HUM.p.off||HUM.p.s!==s||HUM.troca<=0&&dist(HUM.p,b.x,b.y)>dist(L[0],b.x,b.y)+2.5){HUM.p=L[0];HUM.troca=.6}}
 function humTrocaManual(){const s=HUM.s,b=M.b,L=act11(s).filter(p=>p.slot!=='G'&&p!==HUM.p).sort((a,c)=>dist(a,b.x,b.y)-dist(c,b.x,b.y));if(L[0]){HUM.p=L[0];HUM.manual=1.2}}
 // alvo de movimento do jogador controlado (chamado antes do move de cada jogador)
-function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit)return[tx,ty,sp,look];
- const m=Math.hypot(HUM.dx,HUM.dy);if(m<.15){if(M.own===p)return[p.x+Math.sin(p.yaw||0)*.6,p.y+Math.cos(p.yaw||0)*.6,1.2,look];return[p.x,p.y,0,true]}
- const v=(HUM.corre||M.t-HUM.arr<.8?8.1:6.2)*(M.t-HUM.arr<.8?1.08:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006;return[p.x+HUM.dx*4,p.y+HUM.dy*4,v*Math.min(1,m),false]}
+// corrida padrão: seta apertada já corre (7,0 m/s); X segurado é a mais rápida (8,6 m/s)
+const VCOR=7,VDIS=8.6;
+function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||p.tk&&p.tk.livre)return[tx,ty,sp,look];if(M.pend&&M.pend.o===p)return[tx,ty,sp,look];
+ const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
+ if(M.own===p){if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?1.5:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?l?3.9:2.7:v};return cond(p)}
+  p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
+ if(m<.15)return[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
  let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;
@@ -57,11 +67,14 @@ const marcador=p=>act11(1-p.s).filter(q=>q.slot!=='G'&&!q.off).sort((a,c)=>dist(
 // para que lado o técnico aponta em relação ao marcador: 1/-1 = lado do drible, 0 = frente, -2 = para trás
 function humLado(p,f){const m=Math.hypot(HUM.dx,HUM.dy);if(m<.3)return null;const th=Math.atan2(f.x-p.x,f.y-p.y),fr=(HUM.dx*Math.sin(th)+HUM.dy*Math.cos(th))/m,la=(HUM.dx*Math.cos(th)-HUM.dy*Math.sin(th))/m;
  return fr<-.45?-2:Math.abs(la)>.5?Math.sign(la):0}
-function humDrible(p,k,lado){const f=marcador(p);if(!f||!RUA[k])return false;HUM.ladoDr=lado===1||lado===-1?lado:null;const ok=dribla(p,f,k);HUM.ladoDr=null;if(ok)perfil('drible_'+k);return ok}
+function humDrible(p,k,lado){if(RUA[k]&&espera(p,()=>humDrible(p,k,lado)))return true;const f=marcador(p);if(!f||!RUA[k])return false;HUM.ladoDr=lado===1||lado===-1?lado:null;const ok=dribla(p,f,k);HUM.ladoDr=null;if(ok)perfil('drible_'+k);return ok}
 function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HUM.fila.shift();
  if(a==='troca'){if(!(M.own&&M.own===p))humTrocaManual();continue}
  // A+S com a bola no ar perto do jogador: bicicleta (o lance aéreo usa esta marca)
  if(a==='combo'&&M.own!==p&&M.b.z>.6&&dist(p,M.b.x,M.b.y)<7){HUM.bike=M.t;continue}
+ if(a==='pedala'||a==='dr:pedalada'){if(M.own===p&&!(M.wait>0))pedala(p);continue}
+ if(M.ped&&M.ped.o===p)fimPed(false);
+ if(a==='a'&&M.own!==p&&!(M.own&&M.own.s===p.s)&&!(M.wait>0)&&!M.go&&!M.rit){if(!p.act&&!(p.cd>0))carrinho(p);continue}
  if(M.wait>0||M.go||M.rit||M.pend||M.own===p&&p.act){const t=agora();HUM.esp=HUM.esp||t;if(t-HUM.esp<700){HUM.fila.unshift(a);break}HUM.esp=0;continue}HUM.esp=0;
  if(M.own===p){const f=marcador(p),fd=f?dist(f,p.x,p.y):99,lado=f?humLado(p,f):null;
   if(a==='s'||a==='passe')humPasse(p,'passe');else if(a==='enfia')humPasse(p,'enfia');
@@ -69,13 +82,11 @@ function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HU
    if(a==='a'&&f&&fd<3.1&&frente&&humDrible(p,'lencol'))continue;const pg=prog(p.s,p.x);if(pg>.72&&Math.abs(p.y-34)>13){perfil('cruza');pass(p,true)}else humPasse(p,'lanca')}
   else if(a==='chute')humChute(p);
   else if(a==='combo')humDrible(p,'coca');
-  else if(a==='pedala'){if(!humDrible(p,'pedalada',lado))HUM.arr=M.t}
   else if(a==='vaca')humDrible(p,'vaca',lado);
   else if(a==='z')humDrible(p,lado===-2?'cruyff':lado===0?'caneta':lado==null?'meialua':'elastico',lado);
   else if(a.startsWith('dr:'))humDrible(p,a.slice(3))}
  else if(M.own&&M.own.s!==p.s){const o=M.own,d=dist(p,M.b.x,M.b.y);if(p.act||p.cd>0)continue;
-  if((a==='s'||a==='chute'&&HUM.bot)&&d<2.8){perfil('bote');HUM.carr=false;tackle(p,o);HUM.carr=null}
-  else if(a==='a'&&d<3.6){perfil('carrinho');HUM.carr=true;tackle(p,o);HUM.carr=null}}}}
+  if((a==='s'||a==='chute'&&HUM.bot)&&d<2.8){perfil('bote');HUM.carr=false;tackle(p,o);HUM.carr=null}}}}
 // a cada passo da simulação
 // tabela (estilo ISS): segurando S depois do passe, quem passou dispara e recebe de primeira
 function humTabela(){const T=M.tab;if(!T)return;if(M.t-T.t>3.5||T.de.off){M.tab=null;return}const de=T.de,D=dir(de.s);

@@ -48,3 +48,8 @@ Fonte: mensagens dele nas transcrições locais (15/12 a 17/12) + git log (v1 b2
 - Escudos oficiais e letras de hino nunca no site público (só no pacote pessoal, fora do git).
 - Nada de medir animação em vídeo comum (v16/v17 desfeitas); preferir código ou mocap 3D.
 - Vídeos baixados só para análise local; nunca publicar.
+
+## v23 (19/12/2026): jogabilidade
+✅ bola com rolagem única, condução por toquinhos, corrida padrão na seta e X só para a disparada, carrinho e corrida na diagonal, pedalada a partir do 3º X, saída em disparada, falta por provocação, tensão por time.
+⚠️ com mais de ~3 toques em X por segundo, alguma pedalada se perde; confusões com a bola rolando testadas só em simulação (falta conferir as cenas em 3D).
+Testes: `node src/comandos.cjs` (teclas) e `node src/sonda-bola.cjs` (bola e tensão).

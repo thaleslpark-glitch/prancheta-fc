@@ -111,7 +111,7 @@ const ABERTO={pulaaberto:1,slide:1,header:1,cotoalto:1,divid:1,encolhe:0,perdido
 function maoBola(p,ab){const o=closest(1-p.s,M.b.x,M.b.y)[0];say(`Mão na bola de ${p.p.n}!${ab?' Braço aberto, ampliou o espaço do corpo.':''}`);lance('Mão na bola',p);go(p,'toqmao');foul(p,o,false,{mao:1,grav:.3})}
 
 // ===== FALTAS E CARTÕES =====
-const parado=()=>{M.own=M.tgt=M.shot=M.pend=M.land=M.run=null;M.cab=null;M.pp=null;Object.assign(M.b,{vx:0,vy:0,vz:0,z:0,sw:0})};
+const parado=()=>{M.b.tv=M.ped=M.prox=M.rixa=M.malv=null;M.own=M.tgt=M.shot=M.pend=M.land=M.run=null;M.cab=null;M.pp=null;Object.assign(M.b,{vx:0,vy:0,vz:0,z:0,sw:0})};
 // segura o jogo com todos perto de onde estão até a ação seguinte
 function intervalo(t,fn){if(M.skip)t=.2;const G=M.go=new Map();for(const s of[0,1])for(const p of act11(s))G.set(p,[cl(p.x,1,W-1),cl(p.y,1,H-1)]);M.rit=null;M.cel=null;M.wait=t;M.after=()=>{M.go=null;fn()}}
 function anota(q,cor,mot,L){if(!cor||q.exp||q.off)return'';const sd=M.sd[q.s],cheio=sd.pl.filter(p=>p.exp||p.off&&!p.les).length>=(M.vit?1:2);if(cor===1&&q.yc&&(cheio||R()<.7))return'';if(cor===2&&(q.slot==='G'||cheio)){if(q.yc)return'';cor=1}let dup=false;
@@ -120,22 +120,22 @@ function anota(q,cor,mot,L){if(!cor||q.exp||q.off)return'';const sd=M.sd[q.s],ch
 function expulsa(L){for(const c of L)if(c.q.exp){c.q.off=true;c.q.exp=0}limpa()}
 function mostra(L,cont){if(!L.length)return cont();if(M.skip){expulsa(L);return cont()}parado();intervalo(L.length*2.7+.3,()=>{M.cart=null;expulsa(L);cont()});M.cart={L,t:0,i:-1}}
 function cartPasso(dt){const c=M.cart;c.t+=dt;const i=Math.min(c.L.length-1,c.t/2.7|0),x=c.L[i];if(i!==c.i){c.i=i;M.fe={k:'cartao',t:2.6}}c.u=c.t-i*2.7;if(c.u>.7&&!x.v){x.v=1;snd('apito');lance(x.cor===2?x.dup?'Segundo amarelo':'Cartão vermelho':'Cartão amarelo',x.q);const e=$('#cartao');if(e){e.className='on c'+x.cor;e.innerHTML=`<i></i><b>${x.q.p.n}</b><small>${x.cor===2?'Expulso: ':''}${x.mot||(x.cor===2?'falta violenta':'falta dura')}</small>`;setTimeout(()=>e.className='',2000)}if(!x.q.act)go(x.q,'reclama')}}
-function foul(q,o,sl,op={}){const s=o.s,sd=M.sd[q.s],pg=prog(s,o.x),box=inBox(s,o.x,o.y),tras=op.tras??porTras(q,o),cob=act11(1-s).filter(z=>z!==q&&z.slot!=='G'&&prog(s,z.x)>pg&&Math.abs(z.y-o.y)<20).length,ataque=pg>.5&&cob<=2,K=[.75,1,1.3][sd.hard],gr=op.grav??.15;
+function foul(q,o,sl,op={}){const s=o.s,sd=M.sd[q.s],pg=prog(s,o.x),box=inBox(s,o.x,o.y),tras=op.tras??porTras(q,o),cob=act11(1-s).filter(z=>z!==q&&z.slot!=='G'&&prog(s,z.x)>pg&&Math.abs(z.y-o.y)<20).length,ataque=pg>.5&&cob<=2,K=[.75,1,1.3][sd.hard]*(1+tenso(q.s)*.5),gr=Math.min(1,(op.grav??.15)+tenso(q.s)*.12);tensao(s,9+gr*16);M.rixa=M.malv=M.ped=M.prox=null;
  if(!op.mao&&!box&&pg>.4&&gr<.4&&!(sl&&tras)&&R()<.22){const m=closest(s,M.b.x+dir(s)*3,M.b.y).find(p=>p!==o&&!p.act&&dist(p,M.b.x,M.b.y)<7);if(m&&free(m.x,m.y,s)>2.5){st(q.s,'fal');if(!LOCK[o.act?.k])go(o,'fall');o.cd=1.4;nota(q,-.1);lance('Lei da vantagem',m);say(`Falta em ${o.p.n}, mas o juiz dá a lei da vantagem.`);give(m);return}}
  const x=cl(op.mao?M.b.x:o.x,1,W-1),y=cl(op.mao?M.b.y:o.y,1,H-1);snd('apitoF');falta(s);st(q.s,'fal');if(!op.mao&&!LOCK[o.act?.k])go(o,pick(['fall','queda','qfrente','rola']));o.cd=0;nota(q,-.12);if(!op.nome&&!op.mao)dano(o,sl?tras?16:10:5,sl?'perna':'pe');
  let cor=0,mot='';if(sl&&tras&&ataque){cor=2;mot='carrinho por trás para matar a jogada'}else if(sl&&tras){cor=R()<.1*K?2:1;mot='carrinho por trás'}else{const r=R(),pv=(gr>=.8?.07:gr>=.6?.02:.002)*K,pa=(sl?.5:.16+gr*.7)*K+(ataque?.25:0);cor=r<pv?2:r<pv+pa?1:0;mot=op.mao?'mão na bola':ataque&&cor===1?'matou o contra-ataque':op.nome?op.nome.toLowerCase():sl?'carrinho imprudente':''}
- if(novo1('Cartão amarelo')&&!cor)cor=1;else if(novo1('Cartão vermelho')&&mn()>55)cor=2;
- const L=[],c=anota(q,cor,mot,L);if(!op.mao)say(`Falta${sl?tras?' de carrinho por trás':' de carrinho':''} de ${q.p.n} em ${o.p.n}.`);if(c)say(c);if(sl&&tras)lance('Carrinho por trás com falta',q);
+ if(op.cor)cor=op.cor;if(novo1('Cartão amarelo')&&!cor)cor=1;else if(novo1('Cartão vermelho')&&mn()>55)cor=2;
+ const L=[],c=anota(q,cor,mot,L);if(!op.mao)say(`Falta${sl?tras?' de carrinho por trás':' de carrinho':''} de ${q.p.n} em ${o.p.n}.`);if(c){say(c);tensao(q.s,cor===2?12:4)}if(op.dois){const e=anota(o,1,mot,L);if(e)say(e)}if(sl&&tras)lance('Carrinho por trás com falta',q);
  const bx=inBox(s,x,y),seg=()=>{if(bx){say(op.mao?`PÊNALTI! Mão de ${q.p.n} na área.`:`PÊNALTI! ${q.p.n} derruba ${o.p.n} na área.`,'gol');const pen=()=>{big('PÊNALTI!');setPiece('penalti',s,px(s,1)-dir(s)*11,34)};if(R()<.35){say('O árbitro vai ao monitor do VAR.');big('VAR EM ANÁLISE');parado();M.go=null;M.wait=2.6;M.after=()=>{if(R()<.3){say('VAR: pênalti anulado, segue tiro livre para a defesa.');big('PÊNALTI ANULADO');setPiece('livre',1-s,x,y)}else{say('VAR: pênalti confirmado.');pen()}}}else pen();return}
   setPiece(toGoal(s,x,y)<29&&Math.abs(y-34)<22?'falta':'livre',s,x,y)};
- if(vaiBriga())briga(q,o,L,seg);else mostra(L,seg)}
+ if(!M.dis&&(op.briga||vaiBriga()))briga(q,o,L,seg);else mostra(L,seg)}
 // jogo perigoso: sem contato é tiro livre indireto
 function perigoso(q,o,txt){const s=o.s,x=cl(o.x,1,W-1),y=cl(o.y,1,H-1);snd('apitoF');falta(s);st(q.s,'fal');say(txt||`Jogo perigoso de ${q.p.n}. Tiro livre indireto.`);lance('Jogo perigoso',q);const L=[],c=anota(q,R()<.2?1:0,'jogo perigoso',L);if(c)say(c);parado();mostra(L,()=>intervalo(.7,()=>setPiece('livre',s,x,y)))}
 
 // ===== BRIGA: só em jogo apertado no placar e na posse; clássico tem o dobro de chance =====
 const BRIGA=.25;
 function acirrado(){const a=M.sd[0].pos,t=a+M.sd[1].pos||1;return Math.abs(M.sc[0]-M.sc[1])<=1&&Math.abs(a/t-.5)<.08}
-function vaiBriga(){if(M.dis||M.brigou&&!M.vit)return false;if(M.bq===undefined)M.bq=R()<BRIGA*(M.der?2:1)?25+R()*40:999;if(M.vit)return(M.brigou||0)<(mn()>62?2:1)&&mn()>18;return mn()>=M.bq&&acirrado()}
+function vaiBriga(){if(M.dis)return false;{const n=Math.max(tenso(0),tenso(1));if(!M.vit&&n>.5&&(M.brigou||0)<2&&R()<(n-.4)*.22)return true}if(M.brigou&&!M.vit)return false;if(M.bq===undefined)M.bq=R()<BRIGA*(M.der?2:1)?25+R()*40:999;if(M.vit)return(M.brigou||0)<(mn()>62?2:1)&&mn()>18;return mn()>=M.bq&&acirrado()}
 function briga(q,o,L,cont){M.brigou=(M.brigou||0)+1;parado();const cx=cl((q.x+o.x)/2,9,W-9),cy=cl((q.y+o.y)/2,8,H-8),N=s=>act11(s).filter(p=>p!==q&&p!==o&&p.slot!=='G').sort((a,b)=>dist(a,cx,cy)-dist(b,cx,cy)),A=N(q.s),B=N(o.s),T=M.skip?.3:13;
  intervalo(T,()=>{M.brg=null;const pu=(p,c,m)=>{const t=anota(p,c,m,L);if(t)say(t)},dois=R()<.45;pu(q,2,'agressão');pu(o,dois?2:1,dois?'agressão':'revide');if(A[0]&&R()<.5)pu(A[0],1,'tumulto');if(B[0]&&R()<.5)pu(B[0],1,'tumulto');for(const s of[0,1])for(const p of act11(s))if(!p.les)p.act=null;mostra(L,cont)});
  M.brg={t:0,x:cx,y:cy,par:[[q,o],[A[0],B[0]]].filter(x=>x[0]&&x[1]),sep:[A[1],B[1],A[2],B[2],A[3]].filter(Boolean),roda:[...A.slice(4),...B.slice(3)],n:0};M.fe={k:'tumulto',t:T-.4,x:cx,y:cy};big('CONFUSÃO EM CAMPO!');lance('Briga em campo',q);say(`🥊 O tempo fecha! ${q.p.n} e ${o.p.n} se estranham e começa o tumulto.`);falta(0);falta(1);snd('uh');if(M.skip)for(const p of[q,o])dano(p,12,'cabeca')}

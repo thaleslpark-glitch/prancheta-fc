@@ -66,3 +66,5 @@ tr.pG td{background:#fbf2cf}tr.pD td{background:#e3edf4}tr.pM td{background:#e4f
 .abb button small{display:block;font-size:11px;opacity:.85}
 .abd{font-size:13px!important;opacity:.9;max-width:420px;margin:18px auto 0!important}
 @keyframes abIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+
+#ovs .ten{position:absolute;left:0;right:0;top:30px;display:flex;align-items:center;gap:6px;background:#0c1626d9;border-radius:6px;padding:3px 8px}#ovs .ten small{font:bold 9px Tahoma;letter-spacing:.08em;color:#c9d4e6}#ovs .ten s{flex:1;height:5px;background:#ffffff30;border-radius:3px;overflow:hidden}#ovs .ten s:first-child{transform:scaleX(-1)}#ovs .ten u{display:block;height:100%;transition:width .4s}#rep{top:62px!important}

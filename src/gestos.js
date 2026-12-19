@@ -69,8 +69,9 @@ Object.assign(KF,{maca:[[0,{g:1,pitch:-1.5,sp:.05,hd:.25,aL:-.15,aR:-.25,zL:.35,
  reclama:[[0,{}],[.3,{aL:-.9,aR:-.9,zL:.7,zR:.7,eL:-1.1,eR:-1.1,hd:-.15}],[.65,{aL:-1.1,aR:-1.1,zL:1.1,zR:1.1,eL:-.6,eR:-.6,sp:-.12,hd:-.2}],[1,{aL:-2.3,aR:-2.3,zL:.5,zR:.5,eL:-2.1,eR:-2.1,hd:.25}],[1.5,{}]]})}
 
 // instantes em que o pé encosta na bola em cada drible
-const TOQ={toquinho:[.18],coca:[.1,.3],chapeu:[.22],carret:[.3,.42],elast:[.14,.3],croq:[.12,.26],sola:[.14,.34],cruyff:[.32],ginga:[.4],fchute:[.42],letra:[.24],pedal:[.95,1.15],divid:[.17],dom:[.12],stand:[.16]};
+const TOQ={toquinho:[.18],coca:[.1,.3],chapeu:[.22],carret:[.3,.42],elast:[.14,.3],croq:[.12,.26],sola:[.14,.34],cruyff:[.32],ginga:[.4],fchute:[.42],letra:[.24],pedal:[.95,1.15],ped1:[9],divid:[.17],dom:[.12],stand:[.16]};
 Object.assign(DUR,{pedal:1.3});
+KF.ped1=[[0,{}],[.09,{lR:-.6,kR:1.1,wR:-.35,sp:.2,zL:.85,zR:.75,kL:.35,roll:-.14,ty:-.2}],[.2,{lR:-.5,kR:.9,wR:.55,roll:.24,ty:.35,sp:.2,kL:.42,zL:.95,zR:.8}],[.3,{lR:-.1,kR:.4,wR:.28,roll:.1,sp:.15,kL:.3}],[.36,{}]];
 KF.pedal=[[0,{}],[.14,{lR:-.6,kR:1.15,wR:-.32,sp:.18,zL:.85,zR:.75,kL:.35,roll:-.12,ty:-.2}],[.28,{lR:-.45,kR:.95,wR:.5,roll:.22,ty:.35,sp:.18,kL:.4,zL:.9,zR:.8}],[.42,{lR:-.1,kR:.4,wR:.25,roll:.1,sp:.15,kL:.3}],
  [.56,{lL:-.6,kL:1.15,wL:-.32,sp:.18,kR:.35,roll:.12,ty:.2,zL:.75,zR:.85}],[.7,{lL:-.45,kL:.95,wL:.5,roll:-.22,ty:-.35,sp:.18,kR:.4,zL:.8,zR:.9}],[.84,{lL:-.1,kL:.4,wL:.25,roll:-.1,sp:.15,kR:.3}],
  [.95,{lR:-.35,kR:.5,tR:.8,sp:.22,roll:.2,zL:.8,zR:.7,kL:.35}],[1.15,{lR:-.65,kR:.35,tR:.9,sp:.3,roll:.25,ty:.3,kL:.4,zL:.9,zR:.7}],[1.3,{}]];
