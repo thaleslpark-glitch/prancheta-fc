@@ -53,3 +53,17 @@ Fonte: mensagens dele nas transcrições locais (15/12 a 17/12) + git log (v1 b2
 ✅ bola com rolagem única, condução por toquinhos, corrida padrão na seta e X só para a disparada, carrinho e corrida na diagonal, pedalada a partir do 3º X, saída em disparada, falta por provocação, tensão por time.
 ⚠️ com mais de ~3 toques em X por segundo, alguma pedalada se perde; confusões com a bola rolando testadas só em simulação (falta conferir as cenas em 3D).
 Testes: `node src/comandos.cjs` (teclas) e `node src/sonda-bola.cjs` (bola e tensão).
+
+## v24 (19/12/2026): goleiro, cobranças e torcida
+✅ goleiro mirado (A lançamento, C com a mão na direção exata, S curto, D chutão); cobranças com mira, força e efeito (falta, pênalti, escanteio, lateral, tiro de meta, tiro livre; sem tecla em 12 s o time cobra sozinho); S sem a bola troca de jogador e o desarme em pé passou para o D; +15% de velocidade no controlado; carrinho de 2,89 m para 3,64 m; estrela dourada; corrida rápida com joelho mais alto, perna de trás menos esticada e braços mais dobrados; replay pulável; torcida no gol só com 3x0/3x1 sempre e 2+ de vantagem às vezes, depois dos 25 minutos.
+✅ torcida com pernas, braços, mãos, copo, cachecol, bandeira e sinalizador na mão, sentados e em pé, bandeirão seguro por quem está embaixo.
+Testes: `node src/comandos.cjs`, `PARTE=1..4 node src/comandos2.cjs` (novidades), `node src/comandos3.cjs` (partidas inteiras com teclas aleatórias).
+
+## v24.1 (19/12/2026): instruções na primeira tela
+✅ manual completo na abertura e em Ajuda > Como jogar (`src/manual.js`): começar, teclas, goleiro, cobranças, dirigir o time, celular, como funciona, como foi feito e link do GitHub.
+
+## v25 (19/12/2026): goleiro e posições
+✅ goleiro defende toda bola que vai para o gol, inclusive passe e desvio (`src/posicoes.js`, teste `src/comandos4.cjs`).
+✅ bola em cima dele: dá o passo e encaixa; ponte só quando não dá tempo de chegar (10,7 → 5,7 pontes por jogo).
+✅ cada função tem lugar e gosto próprios (zagueiro, lateral, volante, armador, ponta, centroavante).
+⚠️ treino: 451 partidas sorteadas e 210 de prova; empate técnico contra o time sem regras de posição (+0,03 gol esperado, margem ±0,08).

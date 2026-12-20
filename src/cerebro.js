@@ -12,7 +12,7 @@ function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op
   const add=(x,y,hi,sp)=>{x=cl(x,1.5,W-1.5);y=cl(y,1.5,H-1.5);const l=hyp(x-b.x,y-b.y);let P=lane(s,b.x,b.y,x,y,hi?13:14,hi);
    if(sp){const a=hyp(q.x-x,q.y-y)/7.4;let e=9;for(const z of op)e=Math.min(e,(dist(z,x,y)-.8)/(z.slot==='G'?6:6.8));P*=cl(.55+(e-a)*.9,0,1)}
    if(of)P*=R()<.1?.9:.05;P*=cl(1.06-l*.006-(hi?.1:0)-(92-pa)*.004,.2,1);
-   const gain=prog(s,x)-g0,bon=gain*(.2+.03*sd.tac)+({toque:l<15?.007:-.004,longo:hi?.014:0,alas:Math.abs(y-34)>19?.01:0,contra:gain>.06?.012:0})[sd.sty]+(M.tr>0&&gain>.08?.015:0)+(M.run&&M.run.p===q?.045:0)+(M.ast===q&&!(M.run&&M.run.p===q)?-.012:0)+(q.fn==='arm'?.008:0)+(q.fn==='pivo'&&!sp?.008:0);
+   const gain=prog(s,x)-g0,bon=gain*(.2+.03*sd.tac)+({toque:l<15?.007:-.004,longo:hi?.014:0,alas:Math.abs(y-34)>19?.01:0,contra:gain>.06?.012:0})[sd.sty]+(M.tr>0&&gain>.08?.015:0)+(M.run&&M.run.p===q?.045:0)+(M.ast===q&&!(M.run&&M.run.p===q)?-.012:0)+(q.fn==='arm'?.008:0)+(q.fn==='pivo'&&!sp?.008:0)+gostoPasse(o,sp,P,l);
    L.push({q,d:l,of,x,y,hi,sp,P,v:P*val(s,x,y)*(1+Math.min(free(x,y,s),8)*.05)-(1-P)*(.025+val(1-s,x,y)*.55)+bon+R()*.014})};
   const T=d/15;if(!opt.hi)add(q.x+q.vx*T*.7,q.y+q.vy*T*.7,0,0);if(d>17||opt.hi)add(q.x+q.vx*T*.5,q.y+q.vy*T*.5,1,0);
   if(q.slot!=='D'&&!opt.free&&prog(s,q.x)>g0-.03&&g0>.3){const z=7+R()*6;add(q.x+D*z,q.y+(34-q.y)*(g0>.6?.28:.1),0,1);if(d>15)add(q.x+D*(z+3),q.y+(34-q.y)*.15,1,1)}}
@@ -32,8 +32,8 @@ function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
 function decide(o){const s=o.s,D=dir(s),dg=toGoal(s,o.x,o.y),pg=prog(s,o.x),wide=Math.abs(o.y-34),fr=free(o.x,o.y,s);if(o.slot==='G'&&M.sai===s&&(o.esp||0)<4&&act11(1-s).some(q=>q.slot!=='G'&&area(s,q.x,q.y))){o.esp=(o.esp||0)+.25;M.think=.25;return}const mao=o.hold;o.hold=false;
  if(o.slot==='G'){const hi=R()<(M.sd[s].sty==='toque'?.2:.4);if(mao)o.punt=hi?1:2;else M.b.z=0;return pass(o,false,{hi})}
  if(fr>4.6&&pg>.22&&pg<.75&&atr(o,'dri')>70&&R()<(novo1('Embaixadinhas')||novo1('Volta ao mundo')?.5:.05))return embaixada(o);if(fr<2.6&&(o.y<5||o.y>H-5||pg>.9)&&R()<(novo1('Cava o lateral')||novo1('Cava o escanteio')?.8:.3)&&ganhaBola(o))return;
- const c=opts(o,{})[0],nx=o.x+D*5,ny=o.y+(34-o.y)*.12,ah=free(nx,ny,s),Pd=cl(.3+ah*.11+(atr(o,'dri')-78)*.009,.08,.97),dv=Pd*val(s,nx,ny)-(1-Pd)*.05,best=Math.max(c?c.v:0,dv);
- if(dg<33&&wide<22){const x=xgOf(o);if(x*SHK*(.75+R()*.6)*(dg>20?1+fr*.05:1)>best){tiro(o);return}}
+ const c=opts(o,{})[0],nx=o.x+D*5,ny=o.y+(34-o.y)*.12,ah=free(nx,ny,s),Pd=cl(.3+ah*.11+(atr(o,'dri')-78)*.009,.08,.97),dv=Pd*val(s,nx,ny)-(1-Pd)*.05+gostoDrible(o),best=Math.max(c?c.v:0,dv);
+ if(dg<33&&wide<22){const x=xgOf(o);if(x*SHK*gostoChute(o)*(.75+R()*.6)*(dg>20?1+fr*.05:1)>best){tiro(o);return}}
  if(pg>.78&&wide>12.5&&R()<(M.sd[s].sty==='alas'?.75:.5))return pass(o,true);
  if(pg<.2&&fr<2.6&&(!c||c.P<.62)){say(`${o.p.n} afasta o perigo.`);M.think=9;const X=cl(o.x+D*(30+R()*14),2,W-2),Y=cl(o.y+(R()-.5)*30,1,H-1);bate(o,'longo',X,Y,()=>{release(o);M.tgt=null;fly(X,Y,1.6,0)});return}
  if(c&&(c.v>dv||(fr<2.2&&c.P>.6)))return pass(o,false,{c});M.think=.22+R()*.35}
