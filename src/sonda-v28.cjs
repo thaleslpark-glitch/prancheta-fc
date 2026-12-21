@@ -2,7 +2,7 @@
 // node sonda-v28.cjs [N partidas]  -> imprime JSON numa linha começando com RES
 const fs=require('fs'),T=fs.readFileSync(__dirname+'/comandos.cjs','utf8'),cab=T.slice(0,T.indexOf('// 1. corrida padrão')),N=+process.env.N||3;
 eval(cab.replace(/__dirname/g,JSON.stringify(__dirname))+`{const vis={},stt={},m={min:0,trocas:0,curtas:0,loucas:0,viradas:0,jm:0,calc:0,calcNada:0,cab:0,cabLado:0,cabDir:0,div:0};
-for(let n=0;n<${N};n++){cena();M.sd[1].pl.forEach(q=>q.cd=0);HUM.on=false;HUM.p=null;M.skip=false;M.half=1;M.t=0;M.think=.5;let k=0,dono=null,t0=0,bv=null,calc=null,vc0=0,cb=null;const V=new Map();
+for(let n=0;n<${N};n++){cena();M.peso=null;M.plano=null;if(${!!process.env.MIX}){const k=(n+${+process.env.SEED||0})%8;M.der=k===1?'Clássico':'';M.cup=k===5?1:0}M.sd[1].pl.forEach(q=>q.cd=0);HUM.on=false;HUM.p=null;M.skip=false;M.half=1;M.t=0;M.think=.5;let k=0,dono=null,t0=0,bv=null,calc=null,vc0=0,cb=null;const V=new Map();
  while(!M.done&&k++<60000){REL+=40;step(.04);const b=M.b,o=M.own;
   // posse por time
   const ts=o?o.s:null;if(ts!=null&&dono!=null&&ts!==dono){m.trocas++;if(M.t-t0<.6)m.curtas++}if(ts!=null&&ts!==dono){dono=ts;t0=M.t}

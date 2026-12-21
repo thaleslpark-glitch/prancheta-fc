@@ -6,7 +6,7 @@ eval(cab.replace(/__dirname/g,JSON.stringify(__dirname))+`
 function bola(dist0,y0,alvo,v,alto){const o=cena();HUM.on=false;M.wait=0;const D=dir(0),k=keeper(1),gx=px(0,1);k.cd=0;k.act=null;k.x=gx-D*105*.018;k.y=34+cl((y0-34)*.2,-3,3);k.vx=k.vy=0;
  o.x=gx-D*(dist0+.6);o.y=y0;Object.assign(M.b,{x:gx-D*dist0,y:y0,z:0,vx:0,vy:0,vz:0,tv:null});release(o);M.tgt=M.sd[0].pl[8];M.pp=0;const L=Math.hypot(dist0,alvo-y0),b=M.b;
  if(alto){const T=L/v;fly(gx,alvo,T,alto)}else{b.vx=D*dist0/L*v;b.vy=(alvo-y0)/L*v;M.hi=false;M.land={x:gx-D*3,y:alvo};M.ft=0;M.fd=L/v}
- const g0=M.sc[0],k0=k.y;let n=0,ponte=0,enc=0,mx=0;while(n++<150&&M.sc[0]===g0&&!(M.own)&&!(M.wait>0)){step(.04);if(k.act?.k==='dive')ponte=1;if(k.act&&/catch|agacha/.test(k.act.k))enc=1;mx=Math.max(mx,Math.hypot(k.vx,k.vy))}
+ const g0=M.sc[0],k0=k.y;let n=0,ponte=0,enc=0,mx=0;while(n++<150&&M.sc[0]===g0&&!(M.own)&&!(M.wait>0)){step(.04);if(k.act?.k==='dive')ponte=1;if(k.act&&/catch|agacha|gk_/.test(k.act.k))enc=1;mx=Math.max(mx,Math.hypot(k.vx,k.vy))}
  return{gol:M.sc[0]>g0?1:0,pega:M.own===k?1:0,ponte,enc,parado:mx<.8&&!ponte&&!enc?1:0}}
 const lote=(...a)=>{const r={gol:0,pega:0,ponte:0,enc:0,parado:0};for(let i=0;i<${N};i++){const q=bola(...a);for(const c in r)r[c]+=q[c]}for(const c in r)r[c]=Math.round(r[c]/${N}*100);return r};
 const tx=r=>'gol '+r.gol+'% · agarra '+r.pega+'% · ponte '+r.ponte+'% · encaixa '+r.enc+'% · parado '+r.parado+'%';

@@ -18,8 +18,10 @@ function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r
 // espera a bola chegar ao pé antes de passar, chutar ou driblar; devolve true se ficou para depois
 function espera(o,f){const b=M.b;if(M.own!==o||o.slot==='G'||hyp(b.vx,b.vy)<1||dist(o,b.x,b.y)<=ALC+.04)return false;M.prox={o,t:1.3,f};M.think=9;return true}
 // v28: pisão na bola em disparada: tropeça e a bola escapa
+// v28: a IA também adianta demais a bola quando dispara (pior no drible, mais fácil)
+function adianta(o,dt){const b=M.b,v=hyp(o.vx,o.vy);if(HUM.on&&o===HUM.p||v<6.4||o.act||b.z>.2||o.slot==='G'||M.ped||R()>=dt*.045*(1.45-atr(o,'dri')*.008))return false;const u=v||1;M.prox=M.ped=null;release(o);loose(o.s,o.vx/u*(v+5.5),o.vy/u*(v+5.5),0);M.lastT=o.s;M.ult=o;M.fd=0;lance('Adiantou demais',o);if(R()<.5)say(`${o.p.n} empurra a bola longe demais.`);return true}
 function pisao(o,dt){const b=M.b,v=hyp(o.vx,o.vy);if(v<7.2||o.act||b.z>.2||o.slot==='G'||M.ped||R()>=dt*.012*(HUM.on&&o===HUM.p?.3:1)*(1.3-atr(o,'dri')*.006))return false;lance('Pisa na bola',o);release(o);loose(o.s,o.vx*.7,o.vy*.7,0);tropeca(o,4+v*.45,null);if(R()<.6)say(`${o.p.n} pisa na bola na corrida e tropeça.`);return true}
-function conduz(o,dt){if(pisao(o,dt))return;const b=M.b,hu=HUM.on&&o===HUM.p;
+function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on&&o===HUM.p;
  b.vz=(b.vz||0)-GR*dt;b.z+=b.vz*dt;if(b.z<=0){b.z=0;b.vz=b.vz<-2.2?-b.vz*.3:0}
  // o pé fica em contato por 3 quadros: a bola muda de velocidade aos poucos, sem tranco
  const e=b.tv;if(e){if(e.o!==o)b.tv=null;else{const w=Math.min(1,dt/e.t);b.vx+=(e.x-b.vx)*w;b.vy+=(e.y-b.vy)*w;if((e.t-=dt)<=.001)b.tv=null}}
@@ -59,7 +61,7 @@ function pedalPasso(o,dt){const P=M.ped;if(!P)return;if(P.o!==o){M.ped=null;retu
 function corta(o,P){const r=rumoDe(o),f=act11(1-o.s).filter(q=>q.slot!=='G'&&!q.act&&!P.ja.has(q)&&dist(q,o.x,o.y)<2.5&&(q.x-o.x)*r.x+(q.y-o.y)*r.y>-.5).sort((a,c)=>dist(a,o.x,o.y)-dist(c,o.x,o.y))[0];if(!f)return;
  const n=tenso(f.s),k=P.c;P.ja.add(f);tensao(f.s,4);
  // a pedalada soa como provocação: às vezes a resposta é falta
- if(R()<.07+.05*k+.3*n){say(`${f.p.n} não gosta da pedalada e derruba ${o.p.n}.`);lance('Falta na pedalada',f);M.ped=null;o.act=null;foul(f,o,R()<.25+n*.4,{grav:.3+n*.4,tras:false});return}
+ if(R()<.14+.05*k+.3*n){say(`${f.p.n} não gosta da pedalada e derruba ${o.p.n}.`);lance('Falta na pedalada',f);M.ped=null;o.act=null;foul(f,o,R()<.25+n*.4,{grav:.3+n*.4,tras:false});return}
  if(R()<cl((PEDC[k]??.1)+(atr(o,'dri')-atr(f,'des'))*.003-Math.max(0,P.n-7)*.08,.05,.97)){P.c++;const la=(f.x-o.x)*r.y-(f.y-o.y)*r.x,g=Math.abs(la)>.15?-Math.sign(la):o.y>34?(r.x>0?1:-1):(r.x>0?-1:1);P.x=r.y*g;P.y=-r.x*g;P.lt=.32;go(f,R()<.3?'stum':'perdido',{m:g});f.cd=1.6;f.tk=null;f.vx*=.3;f.vy*=.3;contaR('pedalada',o);nota(o,.1);lance(P.c>1?`Pedalada: ${P.c} cortados`:'Pedalada corta o marcador',o);if(P.c===3){snd('uh');say(`${o.p.n} pedala e deixa TRÊS para trás!`)}else if(R()<.5)say(`${o.p.n} pedala para cima de ${f.p.n} e passa.`);return}
  M.ped=null;o.act=null;say(`${f.p.n} não cai na pedalada de ${o.p.n} e toma a bola.`);go(f,'stand');o.cd=.8;go(o,'stum');st(f.s,'des');M.lastT=f.s;give(f)}
 
@@ -104,17 +106,44 @@ function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)
  else if(!o&&d<1.35&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}
 
 // ===== TENSÃO: sobe com o placar contra, as faltas sofridas e as provocações; no alto, o time perde a cabeça =====
+// v28: capitão do time (faixa no braço), que fala com o time e mexe na disposição e na tensão
+function capitao(s){const C=M.cap||(M.cap=[null,null]);let c=C[s];if(!c||c.off){const v=q=>(q.p.mo??70)*.3+(q.p.r||70)+(q.p.nj||0)*.05;c=C[s]=act11(s).filter(q=>q.slot!=='G').sort((a,z)=>v(z)-v(a))[0]||null}return c}
+// disposição do time: energia e integridade de todos em campo, mais o ânimo que o capitão passa
+function disposicao(s){const L=act11(s);if(!L.length)return 50;let t=0;for(const q of L)t+=(q.p.e??100)*.55+itg(q)*.45;return cl(t/L.length+(M.anim||[0,0])[s],0,100)}
+const FALAS={virar:['Cabeça no lugar! Bora virar!','Ainda dá! Um gol muda tudo!'],calma:['Calma, time! Sem cartão agora.','Respira! Joga bola, não briga.'],raca:['Corre! Eles cansaram!','Mais vontade, pessoal!'],segura:['Segura! Fecha atrás!','Toca e segura, falta pouco!'],guerra:['Ninguém passa! Chega junto!','Vamos pegar firme!'],forca:['Boa! Continua assim!','É nosso! Mais um!']};
+function falaCap(s,k,dA,dT){const c=capitao(s);if(!c)return;const A=M.anim||(M.anim=[0,0]);A[s]=cl(A[s]+dA,-15,15);tensao(s,dT);const f=FALAS[k],txt=f[R()*f.length|0];M.balao={p:c,s,txt,t:M.t+3.2};lance('Capitão fala com o time',c);if(!M.skip&&R()<.4)say(`📣 ${c.p.n}, o capitão: "${txt}"`)}
+// v28: plano de jogo do time pelo placar, pelo tempo e pela disposição, com objetivo para cada jogador; o capitão avisa
+const PLANOS={equilibrio:['jogo equilibrado',0,null,'Calma, toca a bola!'],pressao:['pressão alta',1,2,'Sobe todo mundo, pressiona!'],abafa:['abafa: tudo no ataque',1,2,'Vai todo mundo! É agora!'],retranca:['retranca',-1,1,'Fecha atrás! Ninguém sobe!'],toque:['toque de bola',0,1,'Toca, cansa eles!']};
+function objetivo(p,k){const f=p.fn||'',d=atr(p,'dri'),fi=atr(p,'fin');if(p.slot==='G')return'defender o gol';if(p.slot==='D')return k==='retranca'?'fechar a área':k==='pressao'||k==='abafa'?'subir e apoiar':'marcar';
+ if(p.slot==='M')return f==='vol'?(k==='abafa'?'apoiar':'proteger a zaga'):k==='toque'?'toque curto':k==='pressao'||k==='abafa'?'infiltrar':'apoiar';return d>fi+5?'drible':fi>70||k==='abafa'?'chute':k==='retranca'?'segurar a bola':'pressionar'}
+function planoJogo(sd,m,d){const s=sd.s,D=disposicao(s);if(sd.press0==null)sd.press0=sd.press;const k=d<0&&m>80?'abafa':d<0&&m>60?'pressao':d>0&&m>60?'retranca':d>=2?'toque':D<50?'retranca':'equilibrio',P=PLANOS[k];
+ sd.tac=P[1];sd.press=P[2]??sd.press0;if(sd.plano===k)return;const ini=sd.plano==null;sd.plano=k;for(const p of sd.pl)p.obj=objetivo(p,k);if(ini)return;lance('Plano do time: '+P[0],capitao(s)||act11(s)[0]);const c=capitao(s);if(c){M.balao={p:c,s,txt:P[3],t:M.t+3.2};if(!M.skip)say(`📋 ${sd.t.n} muda o plano: ${P[0]}.`)}}
+function capPasso(dt){if(M.dis)return;const A=M.anim||(M.anim=[0,0]),C=M.capT||(M.capT=[20+R()*30,30+R()*30]);for(const s of[0,1]){A[s]*=1-dt*.004;C[s]-=dt;if(C[s]>0)continue;C[s]=75+R()*75;
+ const df=M.sc[s]-M.sc[1-s],T=(M.ten||[0,0])[s],D=disposicao(s),fim=M.half===2&&M.t>HALF*.75,pl=(M.plano||[])[s];
+ if(T>72&&!pl)falaCap(s,'calma',2,-10);else if(pl)falaCap(s,'guerra',4,6);else if(df<0)falaCap(s,'virar',6,-3);else if(D<55)falaCap(s,'raca',7,2);else if(df>0&&fim)falaCap(s,'segura',3,-2);else if(R()<.5)falaCap(s,'forca',4,-1)}}
 const tenso=s=>cl(((M.ten?M.ten[s]:0)-45)/45,0,1);
+// v28: o peso do jogo já começa tenso: clássico, mata-mata da copa (mais na final)
+function pesoJogo(){if(M.peso==null){let p=M.der?22:0;if(M.cup){const ph=typeof S!=='undefined'&&S.cup?S.cup.ph|0:0;p+=[10,13,18,26][ph]||10}M.peso=p+(M.pesoX||0)}return M.peso}
+// v28: acima de 80% de tensão o time combina um plano: porrada geral ou caçar o craque (artilheiro ou o que mais bate). Cada jogador adere do seu jeito
+function planoTime(s){const T=M.ten||[0,0],P=M.plano||(M.plano=[null,null]);if(T[s]<80){if(P[s]&&T[s]<68){P[s]=null}return P[s]}if(P[s])return P[s];
+ const op=act11(1-s).filter(q=>q.slot!=='G'),gol=q=>(M.ev||[]).filter(e=>e&&e.p===q&&e.k==='gol').length*3+atr(q,'fin')*.05,rach=q=>(q.faltas||0)*2+atr(q,'des')*.03,
+  tipo=R()<.5?'porrada':'cacar',alvo=tipo==='cacar'?op.sort((a,z)=>(R()<.5?gol(z)-gol(a):rach(z)-rach(a)))[0]:null;
+ P[s]={tipo,alvo,t:M.t};if(tipo==='porrada')canta(s);lance(tipo==='porrada'?'Time parte para a porrada':'Time caça o craque rival',alvo||act11(s)[1]);if(!M.skip)say(tipo==='porrada'?`🔥 ${M.sd[s].t.n} perde a cabeça: o combinado é chegar duro em todo mundo.`:`🎯 ${M.sd[s].t.n} combina de tirar ${alvo.p.n} do jogo.`);return P[s]}
+const adere=q=>((q.p.id||q.slot.charCodeAt(0))*.6180339%1)*.6+(atr(q,'des')||60)*.004+.1;
 function tensao(s,v){if(!M||M.dis)return;const T=M.ten||(M.ten=[8,8]);T[s]=cl(T[s]+v,0,100)}
-function tensaoPasso(dt){const T=M.ten||(M.ten=[8,8]);M.rel=(M.rel||0)+dt;for(const s of[0,1]){const df=M.sc[1-s]-M.sc[s],base=Math.min(72,8+Math.max(0,df)*13+(M.der?10:0)+(M.half===2&&Math.abs(df)<=1?M.t/HALF*12:0));T[s]+=(base-T[s])*dt*(T[s]>base?.012:.05);
+function tensaoPasso(dt){const T=M.ten||(M.ten=[8,8]);M.rel=(M.rel||0)+dt;for(const s of[0,1]){const df=M.sc[1-s]-M.sc[s],base=Math.min(86,8+pesoJogo()+Math.max(0,df)*13+(M.half===2&&Math.abs(df)<=1?M.t/HALF*12:0));T[s]+=(base-T[s])*dt*(T[s]>base?.012:.05);
   const n=T[s]>=80?2:T[s]>=60?1:0,A=M.tAv||(M.tAv=[0,0]);if(n>A[s]){A[s]=n;lance(n===2?'Tensão no limite: '+M.sd[s].t.ab:'O clima esquenta: '+M.sd[s].t.ab);say(n===2?`🔥 O ${M.sd[s].t.n} está a ponto de explodir.`:`O ${M.sd[s].t.n} começa a perder a cabeça.`)}}}
 const olhaP=(a,b)=>Math.atan2(b.x-a.x,b.y-a.y);
+// v28: a IA corta de carrinho a bola solta que o rival vai alcançar
+function cortaIA(dt){const b=M.b,c=M.corta;if(c){c.t-=dt;if(c.t<=0){M.corta=null;const q=c.q;if(!M.own&&!M.pend&&q.act?.k==='slide'&&dist(q,b.x,b.y)<1.6&&b.z<.6){const f=q.act.face??q.yaw,v=Math.max(7,hyp(q.vx,q.vy));loose(q.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=q.s;M.tried.add(q);lance('Corta de carrinho',q)}}return}
+ if(M.own||M.pend||M.shot||M.wait>0||b.z>.4||hyp(b.vx,b.vy)<2.5||R()>dt*1.2)return;for(const q of[...act11(0),...act11(1)]){if(q.slot==='G'||q.act||q.cd>0||HUM.on&&q===HUM.p)continue;const d=dist(q,b.x,b.y);if(d<1.5||d>3)continue;
+  const r=act11(1-q.s).find(o=>o.slot!=='G'&&dist(o,b.x,b.y)<d-.3);if(!r||R()>.35)continue;const t=.3,px_=b.x+b.vx*t,py_=b.y+b.vy*t,f=Math.atan2(px_-q.x,py_-q.y);go(q,'slide',{face:f});q.yaw=f;q.vx=Math.sin(f)*9;q.vy=Math.cos(f)*9;q.cd=1.4;M.corta={q,t};return}}
 // jogadas maldosas com a bola rolando: só times tensos; o juiz nem sempre vê
 function maldade(dt){if(M.dis||M.cena||M.go||M.rit)return;rixa(dt);const h=M.malv;
  if(h){h.t-=dt;if(h.q.off||h.o.off||h.q.act?.k!=='slide'){M.malv=null}else if(dist(h.q,h.o.x,h.o.y)<.95){M.malv=null;dano(h.o,11,'perna');tensao(h.o.s,8);if(M.own===h.o)M.ped=M.prox=null;if(R()<.85)foul(h.q,h.o,true,{grav:.65,nome:'Carrinho desnecessário'});else{if(M.own===h.o)loose(h.q.s,h.q.vx*.5,h.q.vy*.5,.5);tomba(h.o,h.q,'fall',2);say(`Carrinho maldoso de ${h.q.p.n}. O juiz manda seguir!`)}return}else if(h.t<=0)M.malv=null}
  if(M.pend||M.shot||M.malv||M.rixa)return;
- for(const s of[0,1]){const n=tenso(s);if(!n||R()>dt*.045*n)continue;let Q=null,O=null,m=2.6;for(const q of act11(s)){if(q.slot==='G'||q.act||q.cd>0||q.tk||HUM.on&&q===HUM.p||q===M.own)continue;for(const o of act11(1-s)){if(o.slot==='G'||o.act)continue;const d=dist(q,o.x,o.y)-(o.prov>M.rel?1.2:0);if(d<m){m=d;Q=q;O=o}}}if(!Q)continue;maltrata(Q,O,n);return}}
-function maltrata(q,o,n,k){const r=R();k=k||(n<.3||r<.4?'empurra':r<.72?'carrinho':r<.88||n<.55?'rixa':'agride');const f=olhaP(q,o);(M.mal=M.mal||{})[k]=(M.mal[k]||0)+1;q.cd=1.4;
+ for(const s of[0,1]){const pl=planoTime(s),n=Math.max(tenso(s),(M.ten?M.ten[s]:0)>28?.07:0);if(!n||R()>dt*.045*n*(pl?1.3:1))continue;let Q=null,O=null,m=pl?3.2:2.6;for(const q of act11(s)){if(q.slot==='G'||q.act||q.cd>0||q.tk||HUM.on&&q===HUM.p||q===M.own||pl&&R()>adere(q))continue;for(const o of act11(1-s)){if(o.slot==='G'||o.act)continue;const d=dist(q,o.x,o.y)-(o.prov>M.rel?1.2:0)-(pl&&pl.alvo===o?2:0);if(d<m){m=d;Q=q;O=o}}}if(!Q)continue;maltrata(Q,O,pl?Math.max(n,.7):n);return}}
+function maltrata(q,o,n,k){const r=R();k=k||(r<.42?'empurra':r<.6?'carrinho':r<.8||n<.25&&r<.92?'rixa':'agride');const f=olhaP(q,o);(M.mal=M.mal||{})[k]=(M.mal[k]||0)+1;q.cd=1.4;
  if(k==='carrinho'){go(q,'slide',{face:f});q.yaw=f;q.vx=Math.sin(f)*8.3;q.vy=Math.cos(f)*8.3;q.cd=1.6;M.malv={q,o,t:.6};lance('Carrinho desnecessário',q);return}
  if(k==='rixa'){M.rixa={a:q,b:o,t:3.2,n:0,g:0};lance('Bate-boca em campo',q);say(`${q.p.n} e ${o.p.n} se estranham com a bola rolando.`);tensao(0,5);tensao(1,5);return}
  const dono=M.own===o;if(dono)M.ped=M.prox=null;
@@ -126,4 +155,4 @@ function rixa(dt){const x=M.rixa;if(!x)return;const{a,b}=x;x.t-=dt;if(a.off||b.o
  if(x.t<=0){M.rixa=null;if(M.pend||M.shot)return;const n=Math.max(tenso(0),tenso(1));if(n>.5&&!M.brigou&&R()<.5)foul(a,b,false,{grav:.5,nome:'Confusão',cor:1,briga:1,tras:false});else if(R()<.5){say('O juiz para o jogo e chama os dois.');foul(a,b,false,{grav:.3,nome:'Bate-boca',cor:1,dois:1,tras:false})}else{say('Os companheiros separam e o jogo segue.');a.cd=b.cd=.4}}}
 const ehRixa=p=>M.rixa&&(M.rixa.a===p?M.rixa.b:M.rixa.b===p?M.rixa.a:null);
 // barras de tensão embaixo do placar
-const barTen=()=>{const T=M.ten||[8,8],c=v=>v>=80?'#ff3b2f':v>=60?'#ff9a2e':v>=40?'#ffd84a':'#6be36b',i=s=>`<s title="Tensão ${Math.round(T[s])}%"><u style="width:${Math.round(T[s])}%;background:${c(T[s])}"></u></s>`;return`<div class="ten">${i(0)}<small>TENSÃO</small>${i(1)}</div>`};
+const barTen=()=>{const T=M.ten||[8,8],c=v=>v>=80?'#ff3b2f':v>=60?'#ff9a2e':v>=40?'#ffd84a':'#6be36b',i=s=>`<s title="Tensão ${Math.round(T[s])}%"><u style="width:${Math.round(T[s])}%;background:${c(T[s])}"></u></s>`;const D=[0,1].map(disposicao),cd=v=>v<40?'#ff3b2f':v<55?'#ff9a2e':v<70?'#ffd84a':'#6be36b',j=s=>`<s title="Disposição ${Math.round(D[s])}%"><u style="width:${Math.round(D[s])}%;background:${cd(D[s])}"></u></s>`;return`<div class="ten">${i(0)}<small>TENSÃO</small>${i(1)}</div><div class="ten disp">${j(0)}<small>DISPOSIÇÃO</small>${j(1)}</div>`};
