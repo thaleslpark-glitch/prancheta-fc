@@ -53,7 +53,7 @@ function shoot(o,kind='chute',tz){const s=o.s,b=M.b,gx=px(s,1),dg=toGoal(s,b.x,b
  // gol de verdade só fora do alcance do goleiro: canto oposto a ele e, se ainda alcançável, no alto
  if(res==='gol'&&kind!=='penalti'&&!k.off&&!(tz&&tz.mira)&&!M.cabMira){const al=(.8+T*5.5)*(1+(ha(k,'ela')-76)*.008),lado=Math.abs(k.y-34)>.25?Math.sign(34-k.y):sg;if(Math.abs(ty-k.y)<al+.35){ty=34+lado*(2.6+R()*.85);if(Math.abs(ty-k.y)<al+.35&&!chip)zh=1.75+R()*.55}}
  if(res==='def'){const l=(.8+T*5.5)*(1+(ha(k,'ela')-76)*.008),fac=cl(.35+dg*.02-(spd-24)*.01,.3,.8);ty=cl(k.y+cl(ty-k.y,-l,l),30.6,37.4);if(R()<fac){const s2=Math.sign(ty-k.y)||1;ty=cl(k.y+s2*(.1+R()*1.1),30.6,37.4)}}b.vx=(gx-b.x)/T;b.sw=sw;b.vy=(ty-b.y)/T-sw*T/2;b.vz=(zh-b.z+GR*T*T/2)/T;M.hi=false;if(kind==='falta'&&tz&&tz.mira&&bateBarreira(o,s,dg,txt))return;if(!M.dis)(M.shots=M.shots||[]).push([s,+prog(s,b.x).toFixed(3),+(dir(s)>0?b.y:H-b.y).toFixed(1),+xg.toFixed(2),res==='gol'?1:0]);
- M.shot={o,res,s,ty,gy,gx,zh,x0:b.x,kind,txt,T,t:0,late:res==='gol'?.35+R()*.3:1,ast:M.ast&&M.ast.s===s&&M.ast!==o&&kind!=='penalti'&&kind!=='falta'?M.ast:null};
+ M.shot={o,res,s,ty,gy,gx,zh,x0:b.x,y0:b.y,kind,txt,T,t:0,late:res==='gol'?.35+R()*.3:1,ast:M.ast&&M.ast.s===s&&M.ast!==o&&kind!=='penalti'&&kind!=='falta'?M.ast:null};
  // defesa: prevê onde a bola cruza a frente do goleiro
  if(res==='def'&&!k.off){const D=dir(s),X=k.x-D*.4;if((X-b.x)*D>.8){const B=M.b,q=M.b={...B};let t=0;while((X-q.x)*D>0&&t<4){physics(.04);t+=.04}M.b=B;M.shot.c={x:q.x,y:q.y,z:q.z,t}}}}
 const dt0=(q,x,y)=>Math.max(0,1-.55/Math.max(.55,dist(q,x,y)));

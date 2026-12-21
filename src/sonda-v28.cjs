@@ -7,7 +7,7 @@ for(let n=0;n<${N};n++){cena();M.peso=null;M.plano=null;if(${!!process.env.MIX})
  while(!M.done&&k++<60000){REL+=40;step(.04);const b=M.b,o=M.own;
   // v28: posse (passes por posse), onde recupera, contra-ataque (chute até 10 s depois de recuperar no próprio campo) e chute de fora da área
   if(o&&M.wait<=0&&o.slot!=='G'||o&&o.slot==='G'&&(!P||P.s!==o.s)){if(!P||P.s!==o.s){fecha(P);const pg=prog(o.s,o.x);P={s:o.s,t:M.t,pg,passes:0,last:o,chute:false};m.pos++;if(pg>.6)m.recAlta++;if(pg<.5)m.recBaixa++}else if(o!==P.last){P.passes++;P.last=o}}
-  if(M.shot&&M.shot!==lsh){lsh=M.shot;const s=M.shot.s??M.lastS;if(M.shot.kind!=='penalti'){m.chutes++;if(toGoal(s,M.shot.x0,b.y)>18)m.chuteFora++}if(P&&P.s===s&&!P.chute){P.chute=true;if(M.t-P.t<10&&P.pg<.5)m.contra++}}
+  if(M.shot&&M.shot!==lsh){lsh=M.shot;const s=M.shot.s??M.lastS;if(M.shot.kind!=='penalti'){m.chutes++;const y0=M.shot.y0??b.y;if(Math.abs(px(s,1)-M.shot.x0)>16.5||Math.abs(y0-34)>20.2){m.chuteFora++;m['F_'+M.shot.kind]=(m['F_'+M.shot.kind]||0)+1}else m['D_'+M.shot.kind]=(m['D_'+M.shot.kind]||0)+1}if(P&&P.s===s&&!P.chute){P.chute=true;if(M.t-P.t<10&&P.pg<.5)m.contra++}}
   // posse por time
   const ts=o?o.s:null;if(ts!=null&&dono!=null&&ts!==dono){m.trocas++;if(M.t-t0<.6)m.curtas++}if(ts!=null&&ts!==dono){dono=ts;t0=M.t}
   // bola louca: bola solta, sem chute/passe/pend, muda de direção mais de 60 graus num passo a mais de 3 m/s
