@@ -178,7 +178,7 @@ function stepCore(dt){humPasso();tickActs(dt);const b=M.b;
      if(p.slot==='D'&&p.fn!=='ala')u=Math.max(u,cl(bp-.36,.1,.6));if(p.slot==='D'&&wd&&(p.fn==='ala'&&bp>.42&&Math.abs(b.y-p.by*H)<30||ow&&ow.s===s&&ow.slot!=='D'&&bp>.5&&Math.abs(ow.y-34)>11&&(ow.y<34)===(p.by<.5))){u=Math.max(u,Math.min(bp+.1,.88));ty=p.by<.5?5:H-5;sp=7.2} // lateral passa por fora
      else if(p.fn==='inf'&&bp>.55){u=Math.min(.9,Math.max(u,line-.03+run*.03));ty=34+(p.by-.5)*38;if(run>.2)sp=7.2}
      if(p.slot==='D'&&wd&&bp>.3&&bp<.7&&!(ow&&ow.s===s&&dist(ow,p.x,p.y)<6)){u=Math.max(u,Math.min(bp-.06,.62));ty=p.by<.5?7:H-7} // v28: lateral dá amplitude na construção
-     if(p.fn==='ponta'&&bp>.3)ty=p.by<.5?4.5:H-4.5; // ponta colado na linha lateral
+     if((p.fn==='ponta'||sd.sty==='alas'&&p.slot==='M'&&wd)&&bp>.3)ty=p.by<.5?4.5:H-4.5; // ponta colado na linha lateral
      tx=px(s,u);if(M.tr>0&&p.slot!=='D')sp=7.4;
      if(p.slot==='A'&&bp>.4){let a=Math.min(Math.max(u,bp+.05+run*.07),Math.max(line+(run>.6?.012:-.006),bp-.01));if(p.fn==='pivo')a=Math.min(a,Math.max(bp+.1,line-.04));if(bp>.72){a=Math.min(.94,Math.max(a,.86));ty=34+(p.by-.5)*(p.fn==='ponta'&&Math.abs(b.y-34)<16?44:26)+run*3}tx=px(s,a);if(run>.5)sp=7.2}else if(p.slot!=='A'&&u>line)tx=px(s,line-.01);
      if(ow&&ow.s===s&&ow!==p&&p.slot==='M'&&!(M.run&&M.run.p===p)){const ap=apoio(s,ow),k=ap.indexOf(p);if(k>=0){const D=dir(s),lat=ow.y<34?1:-1,fx=k?ow.x+D*7:ow.x-D*5,fy=k?ow.y+lat*9:ow.y-lat*8;tx=tx*.35+cl(fx,3,W-3)*.65;ty=ty*.35+cl(fy,3,H-3)*.65;sp=Math.max(sp,6.4)}}
