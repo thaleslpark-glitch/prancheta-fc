@@ -55,7 +55,7 @@ function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
  if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
- if(m<.15)return[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
+ if(m<.15)return encontro(p)||[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
  let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;

@@ -22,7 +22,7 @@ function okp(s){if(M.pp===s)st(s,'pok');M.pp=null}
 // ===== DOMÍNIO: quem recebe pode dominar mal; a bola bate na canela, no joelho ou no ombro e espirra =====
 // chance de erro: bola forte, alta ou com marcador colado aumenta; o atributo Domínio diminui
 function domErra(p){const b=M.b,vin=hyp(b.vx,b.vy);if(p.slot==='G'||vin<4.5||M.cena)return false;
- const pr=free(p.x,p.y,p.s),P=cl(-.01+(vin-9)*.011+(b.z>.25?.03:0)+(b.z>.9?.025:0)+(pr<1.4?.03:0)-(atr(p,'dom')-75)*.004+(M.rain?.02:0),.004,.25);if(R()>=P)return false;
+ const pr=free(p.x,p.y,p.s),P=cl(-.01+(vin-9)*.011+(b.z>.25?.03:0)+(b.z>.9?.025:0)+(pr<1.4?.03:0)-(atr(p,'dom')-75)*.004+(M.rain?.02:0),.004,.25)*(HUM.on&&p===HUM.p?.4:1);if(R()>=P)return false;
  const parte=b.z<.18?'pe':b.z<.55?'canela':b.z<.95?'joelho':b.z<1.3?'peito':'ombro',nm={pe:'escapa do pé',canela:'bate na canela',joelho:'bate no joelho',peito:'bate no peito sem amortecer',ombro:'bate no ombro'}[parte];
  const a=Math.atan2(-b.vx,-b.vy)+(R()-.5)*2.2,v=2.5+vin*.35*R()+1.5;loose(p.s,Math.sin(a)*v,Math.cos(a)*v,parte==='pe'?0:1.2+R()*2.2);b.z=Math.max(b.z,.1);
  p.cd=Math.max(p.cd,.55);M.tried.add(p);st(p.s,'domE');lance('Domínio errado',p);if(R()<.6)say(`${p.p.n} erra o domínio: a bola ${nm} e espirra.`);if(HUM.on&&p===HUM.p)perfil('dom_erro');return true}
@@ -36,7 +36,7 @@ function roll(tx,ty){const b=M.b,d=hyp(tx-b.x,ty-b.y)||1,T=d/(13.5+d*.22),v=velR
 function release(o){M.ult=o;M.b.tv=M.ped=M.prox=null;M.sai=o.slot==='G'&&area(o.s,o.x,o.y)?o.s:null;M.para=M.maoB=null;(M.toq=M.toq||[])[o.s]=o;M.b.sw=0;M.pp=null;M.own=null;M.shot=null;M.lastS=o.s;M.lastT=o.s;M.tried=new Set([o]);o.cd=.35;snd('toque')}
 const KIND={chute:[1,28,''],cabeca:[.85,18,' de cabeça'],peixinho:[.9,18,' de peixinho'],voleio:[.85,26,' de voleio'],bicicleta:[.62,22,' de bicicleta'],falta:[.5,25,' de falta'],penalti:[1,25,' de pênalti']};
 function tipo(o){const s=o.s,b=M.b,gx=px(s,1),dg=toGoal(s,b.x,b.y),k=keeper(1-s),r=R(),fr=free(o.x,o.y,s),da=Math.abs(ang(Math.atan2(gx-b.x,34-b.y)-(o.yaw||0))),lado=b.y>34?1:-1;
- if(da>2.2&&dg<11)return{k:'calc',spd:17,txt:' de calcanhar'};if(dg<19&&Math.abs(k.x-gx)>2.6&&r<.22)return{k:'cavad',spd:13,chip:1,txt:' de cavadinha'};if(fr<1.8&&dg<17&&r<.42)return{k:'bico',spd:27,txt:' de bico'};
+ if(da>2.2&&dg<11&&!(HUM.on&&o===HUM.p))return{k:'calc',spd:17,txt:' de calcanhar'};if(dg<19&&Math.abs(k.x-gx)>2.6&&r<.22)return{k:'cavad',spd:13,chip:1,txt:' de cavadinha'};if(fr<1.8&&dg<17&&r<.42)return{k:'bico',spd:27,txt:' de bico'};
  if(atr(o,'dri')>82&&dg>12&&r<.3)return{k:'trivela',spd:24,sw:-lado*(7+R()*5),txt:' de trivela'};if(dg>14&&Math.abs(b.y-34)>5&&r<.62)return{k:'curva',spd:23,sw:lado*(9+R()*6),txt:' colocado, com curva'};
  if(da>1.1&&dg<20&&r<.5)return{k:'giro',spd:26,txt:' de giro'};if(atr(o,'dri')>78&&dg<18&&r>.9)return{k:'letra',spd:21,sw:lado*(5+R()*4),txt:' de letra'};if(dg>15&&r>.78)return{k:'folha',spd:25,sw:(R()<.5?-1:1)*(10+R()*7),txt:' de folha seca'};if(dg>16&&fr>2&&r<.75)return{k:'bomba',spd:33,txt:', uma bomba'};
  if(dg>20)return{k:'peito',spd:31,txt:' de longe'};return dg<12&&r<.75?{k:'chapa',spd:24,txt:' de chapa'}:{k:'peito',spd:28,txt:' de peito de pé'}}
@@ -83,10 +83,10 @@ function offCheck(p){if(!M.offs||p!==M.tgt)return false;M.offs=false;st(p.s,'imp
 function tackle(q,o){const d=dist(q,M.b.x,M.b.y),pt=porTras(q,o),mata=pt&&prog(o.s,o.x)>.5&&act11(q.s).filter(z=>z.slot!=='G'&&prog(o.s,z.x)>prog(o.s,o.x)).length<=2,sl0=HUM.on&&q===HUM.p&&HUM.carr!=null?HUM.carr:mata?R()<(novo1('Cartão vermelho')?.9:.022)&&!q.yc:d>1.35&&R()<(pt?.02:.3)+Math.max(0,M.sd[q.s].tac)*.1&&!(q.yc&&R()<.6);let sl=sl0;const nv=tenso(q.s);if(!sl&&!(HUM.on&&q===HUM.p)&&d>.9&&R()<nv*.22+(o.prov>M.rel?.1:0))sl=true;q.cd=sl?1.5:.95;go(q,sl?'slide':'stand');
  if(sl){const l=d||1;q.vx=(M.b.x-q.x)/l*10.5+o.vx*.5;q.vy=(M.b.y-q.y)/l*10.5+o.vy*.5}q.tk={t:sl?.24:.2,o,sl}}
 // v26: o jogador do técnico alcança mais longe e ganha a dividida com mais facilidade
-const DESH={al:1.25,pr:.22};
+const DESH={al:1.25,pr:.26};
 function contact(q){const{o,sl}=q.tk;q.tk=null;if(M.own!==o||M.pend||M.shot)return;const d=dist(q,M.b.x,M.b.y),hu=HUM.on&&q===HUM.p&&q.s!==o.s;if(d>(sl?1.25:.95)*(hu?DESH.al:1))return;
- const hd=M.sd[q.s].hard,tr=porTras(q,o),pr=(tr?sl?.25:.75:1)*cl((sl?.42:.34)+(hd-1)*.03+(atr(q,'des')-atr(o,'dri'))*.01+cl(dist(o,M.b.x,M.b.y)-1,0,1)*.8,.12,.85),r=R()-(hu?DESH.pr:0)*(tr?.5:1);
- if(r<pr){st(q.s,'des');nota(q,.12);nota(o,-.04);o.cd=.9;dano(o,sl?6:3,sl?'perna':'pe');tensao(o.s,sl?4:1.6);dano(q,1.5,'perna');if(sl){lance('Desarme de carrinho',q);go(o,R()<.6?'fall':'stum');if(R()<.25)say(`Carrinho limpo de ${q.p.n} em ${o.p.n}.`);loose(q.s,q.vx*.6+(R()-.5)*8,q.vy*.6+(R()-.5)*8,R()*2);M.lastT=q.s}else{{const n=DV();n.ch++;lance('Desarme em pé',q);if(R()<.22){n.qc++;tomba(o,q,'fall',1.8)}else go(o,'stum')}give(q)}}
+ const hd=M.sd[q.s].hard,tr=porTras(q,o),pr=(tr?sl?.25:.75:1)*cl((sl?.42:.34)+(hd-1)*.03+(atr(q,'des')-atr(o,'dri'))*.01+cl(dist(o,M.b.x,M.b.y)-1,0,1)*.8,hu&&sl&&!tr?.42:.12,.85),r=R()-(hu?sl?.45:DESH.pr:0)*(tr?.5:1);
+ if(r<pr){st(q.s,'des');nota(q,.12);nota(o,-.04);o.cd=.9;dano(o,sl?6:3,sl?'perna':'pe');tensao(o.s,sl?4:1.6);dano(q,1.5,'perna');if(sl){lance('Desarme de carrinho',q);go(o,R()<.6?'fall':'stum');if(R()<.25)say(`Carrinho limpo de ${q.p.n} em ${o.p.n}.`);M.carrU=carrSai(q,o,d)}else{{const n=DV();n.ch++;lance('Desarme em pé',q);if(R()<.22){n.qc++;tomba(o,q,'fall',1.8)}else go(o,'stum')}give(q)}}
  else if(R()<(sl?tr?.7:.3:tr?.22:.09)*[.7,1,1.4][hd]*(inBox(o.s,o.x,o.y)?.55:1)*(1+tenso(q.s))*(o.prov>M.rel?1.9:1))foul(q,o,sl,{grav:.15+tenso(q.s)*.35});else if(!sl){q.cd=1.3;if(R()<.3)st(o.s,'drb')}}
 
 // Bolas paradas: cada jogador caminha até o lugar e só então o juiz autoriza
@@ -182,9 +182,9 @@ function stepCore(dt){humPasso();tickActs(dt);const b=M.b;
  if((b.x<0||b.x>W)&&Math.abs(b.y-34)<3.66&&b.z<2.44){const s=(dir(0)>0)===(b.x>52)?0:1,cn=(M.lastT??s)!==s,o=(M.toq||[])[s]||act11(s).slice(-1)[0];if(!cn)M.sd[s].sh++;endShot({o,s,res:'gol',kind:'',txt:cn?', com desvio na zaga':'',gx:px(s,1),ty:b.y,zh:b.z,x0:b.x,T:1,t:1,late:1,ast:null});return}
  if(b.x<0||b.x>W||b.y<0||b.y>H){const l=M.lastT??M.lastS,x=b.x;if(b.y<0||b.y>H)setPiece('lateral',1-l,cl(x,1,W-1),b.y<0?.1:H-.1);else{const gs=prog(0,x)<.5?0:1;if(l===gs){say('Escanteio para o '+M.sd[1-gs].t.n+'.');setPiece('escanteio',1-gs,px(1-gs,.997),b.y<34?.3:H-.3)}else setPiece('meta',gs,px(gs,.052),34+(b.y<34?-5:5))}return}
  if(corpoBola()||M.wait>0)return;if(b.z>.5&&aerial())return;
- if(b.z<.95)for(const s of[0,1])for(const p of act11(s))if(p.cd<=0&&!p.peg&&!(p.act&&LOCK[p.act.k])&&dist(p,b.x,b.y)<(p.slot==='G'?1.15:p===M.tgt?.98:.75)&&!M.tried.has(p)){M.tried.add(p);
+ if(b.z<.95)for(const s of[0,1])for(const p of act11(s))if(p.cd<=0&&!p.peg&&!(p.act&&LOCK[p.act.k])&&dist(p,b.x,b.y)<(p.slot==='G'?1.15:HUM.on&&p===HUM.p?1.55:p===M.tgt?1.25:.8)&&!M.tried.has(p)){M.tried.add(p);
    if(s===M.lastS||M.ft>M.fd||R()<(p.slot==='G'?.97:.4+(eff(p.p,p.slot)-76)*.012)){if(offCheck(p))return;if(s!==M.lastS&&M.ft<M.fd)st(s,'int');M.lastT=s;const g=p.slot==='G'&&prog(s,p.x)<.16;if(p.slot!=='G'&&b.z<.5&&!p.act){const q=closest(1-s,b.x,b.y)[0];if(q&&!q.act&&q.cd<=0&&dist(q,b.x,b.y)<1.6&&R()<(!DV().qc&&mn()>50?1:.45)){dividida(p,q);return}}
-    if(p.slot!=='G'&&toGoal(s,b.x,b.y)<16&&M.cross&&R()<.6){const h=.16,x=b.x+b.vx*h,y=b.y+b.vy*h,zz=Math.max(.15,b.z+b.vz*h);toque(p,'volley',h,x,y,zz,Math.atan2(px(s,1)-x,34-y));M.pend={t:h,o:p,air:true,fn(){b.x=x;b.y=y;b.z=zz;shoot(p,'voleio')}};return}if(g){const l=b.z<.6;go(p,l?'agacha':'catch',{bt:[b.x,b.y,b.z],ct:.04,t:0,face:Math.atan2(b.x-p.x,b.y-p.y)})}if(!g&&domErra(p))return;give(p);p.hold=g;if(g)M.sv=.3;return}}
+    if(p.slot!=='G'&&toGoal(s,b.x,b.y)<16&&M.cross&&R()<.6){const h=.16,x=b.x+b.vx*h,y=b.y+b.vy*h,zz=Math.max(.15,b.z+b.vz*h);toque(p,'volley',h,x,y,zz,Math.atan2(px(s,1)-x,34-y));M.pend={t:h,o:p,air:true,fn(){b.x=x;b.y=y;b.z=zz;shoot(p,'voleio')}};return}if(g){const l=b.z<.6;go(p,l?'agacha':'catch',{bt:[b.x,b.y,b.z],ct:.04,t:0,face:Math.atan2(b.x-p.x,b.y-p.y)})}if(!g&&domErra(p))return;give(p);if(!g)puxa(p);p.hold=g;if(g)M.sv=.3;return}}
  if(M.ft>M.fd+.6){M.tried.clear();M.tgt=null}}
 function endShot(z){if(M.dis){fimPen(z);return}M.b.sw=0;const t=M.sd[z.s],k=keeper(1-z.s),n=z.o.p.n,b=M.b,D=dir(z.s);M.shot=null;M.trail=[];M.dv=k;M.lz=z;M.lastT=z.s;
  if(z.res==='gol'){M.sc[z.s]++;M.inNet=true;b.vx*=.42;b.vy*=.4;snd('rede');M.cup?z.o.p.gc=(z.o.p.gc||0)+1:z.o.p.g++;nota(z.o,1.3);if(z.ast)nota(z.ast,.7);nota(k,-.35);tensao(1-z.s,10);tensao(z.s,-7);M.sd[1-z.s].pl.forEach(q=>q.slot==='D'&&nota(q,-.15));say(`GOL do ${t.t.n}! ${n} marca${z.txt}${z.ast?', passe de '+z.ast.p.n:''}.`,'gol');big(z.kind==='bicicleta'?'GOLAÇO! '+n:'GOOOL! '+n);snd('gol');
