@@ -96,7 +96,7 @@ function carrSai(q,o,d){const b=M.b,vq=hyp(q.vx,q.vy),f=vq>1?Math.atan2(q.vx,q.v
 // v27: quem domina puxa a bola para o pé, mesmo chegando a ~1,5 m dela
 function puxa(p){const b=M.b,dd=dist(p,b.x,b.y);if(dd<.55||b.z>.6||p.slot==='G')return;const f=Math.atan2(b.x-p.x,b.y-p.y),T=.16,tx=p.x+p.vx*T+Math.sin(f)*.42,ty=p.y+p.vy*T+Math.cos(f)*.42;b.tv={o:p,x:cl((tx-b.x)/T,-12,12),y:cl((ty-b.y)/T,-12,12),t:T};if(!p.act)p.yaw=f}
 // v27: sem seta, o jogador controlado vai ao encontro do passe (ou da bola que vem na direção dele)
-function encontro(p){const b=M.b;if(M.own||M.pend||M.shot||b.z>1.4||M.wait>0)return null;const v=hyp(b.vx,b.vy);if(M.tgt!==p){if(v<2||dist(p,b.x,b.y)>10)return null;const t=((p.x-b.x)*b.vx+(p.y-b.y)*b.vy)/(v*v);if(t<0||dist(p,b.x+b.vx*t,b.y+b.vy*t)>2.5)return null}
+function encontro(p){const b=M.b;if(M.own||M.pend||M.shot||M.wait>0)return null;if(M.hi&&M.land){const cp=pontoCab();if(cp&&(M.tgt===p||dist(p,cp[0],cp[1])<7))return[cp[0],cp[1],6.5,true]}if(b.z>1.4)return null;const v=hyp(b.vx,b.vy);if(M.tgt!==p){if(v<2||dist(p,b.x,b.y)>10)return null;const t=((p.x-b.x)*b.vx+(p.y-b.y)*b.vy)/(v*v);if(t<0||dist(p,b.x+b.vx*t,b.y+b.vy*t)>2.5)return null}
  for(let t=0;t<=2.01;t+=.1){const e=(1-Math.exp(-.4*t))/.4,x=b.x+b.vx*e,y=b.y+b.vy*e;if(dist(p,x,y)<=6.5*t+.6||t>2)return[cl(x,.5,W-.5),cl(y,.5,H-.5),6.5,true]}return null}
 function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)<=0){p.tk=null;return}if(M.pend||M.shot)return;
  {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<CMIRA.cone){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}

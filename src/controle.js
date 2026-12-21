@@ -11,6 +11,8 @@ const DRK=['pedalada','coca','vaca','elastico','caneta','lencol','cruyff','meial
 const HVEL=1.15; // quem o técnico controla corre 15% mais
 const teclas=new Set(),agora=()=>performance.now();
 // S e A esperam 150 ms: se o outro vier junto, vira o combo A+S
+// v28: bola alta perto do jogador: A, S, D ou C cabeceiam (cada tecla para um lado)
+function cabTecla(k){const p=HUM.p,b=M.b;if(!HUM.on||!p||M.own||M.wait>0||M.mira||!['KeyA','KeyS','KeyD','KeyC'].includes(k))return false;const cp=M.hi&&M.land?pontoCab():null,perto=b.z>.7&&dist(p,b.x,b.y)<5||cp&&dist(p,cp[0],cp[1])<5;if(!perto)return false;HUM.cab={t:M.t,k:{KeyA:'a',KeyS:'s',KeyD:'d',KeyC:'c'}[k]};return true}
 function humAS(k){const t=agora();if(HUM.pc&&HUM.pc.k!==k&&t-HUM.pc.t<150){HUM.pc=null;HUM.fila.push('combo')}else HUM.pc={k,t}}
 // X tem duas funções, separadas pelo tempo (ms): toque curto = pedalada; segurado = disparada
 // toque: solta antes de 180 · sequência: até 320 entre um toque e outro · corre: segurado por 120 · sai: no meio das pedaladas, segurado por 200
@@ -20,7 +22,7 @@ function humCorre(t=agora()){const x=HUM.x;if(!x.b||t-x.ini<(x.n>=3?XT.sai:XT.co
 function humTeclado(e,baixo){if(!HUM.on||!M||M.done)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  const k=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k)||/^Key[XSADCZWQ]$/.test(k))e.preventDefault();
  if(baixo){if(teclas.has(k))return;teclas.add(k);if(miraTecla(k,1))return;
-  if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX(1,e.timeStamp||agora());else if(k==='KeyD'){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}
+  if(cabTecla(k)){}else if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX(1,e.timeStamp||agora());else if(k==='KeyD'){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}
   else if(k==='KeyC')HUM.fila.push('vaca');else if(k==='KeyZ')HUM.fila.push('z');else if(k==='KeyW')HUM.fila.push('enfia');else if(k==='KeyQ')HUM.fila.push('troca');
   else if(/^Digit[1-8]$/.test(k))HUM.fila.push('dr:'+DRK[+k.slice(5)-1])}
  else{teclas.delete(k);if(miraTecla(k,0))return;if(k==='KeyX')humX(0,e.timeStamp||agora());if(k==='KeyD'&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}}}
@@ -31,7 +33,7 @@ function lerEntrada(){let x=0,y=0;const t=c=>teclas.has(c);if(t('ArrowRight'))x+
  let cr=t('ShiftLeft')||t('ShiftRight');
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
  if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.25){x=ax;y=-ay}const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,nv=i=>b(i)&&!gpAnt[i];if(M.mira){for(const[i,c]of[[0,'KeyS'],[3,'KeyA'],[1,'KeyD'],[5,'KeyC']]){if(nv(i))miraTecla(c,1);if(!b(i)&&gpAnt[i])miraTecla(c,0)}gpAnt=gp.buttons.map(q=>q.pressed)}else{if(nv(2))humX(1);if(!b(2)&&gpAnt[2])humX(0);
-  if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
+  if(nv(0)&&!cabTecla('KeyS'))humAS('KeyS');if(nv(3)&&!cabTecla('KeyA'))humAS('KeyA');if(nv(5)&&!cabTecla('KeyC'))HUM.fila.push('vaca');if(nv(1)&&cabTecla('KeyD'))gpAnt[1]=true;if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
   if(nv(1)){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}if(!b(1)&&gpAnt[1]&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}
   [12,13,14,15].forEach((i,j)=>{if(nv(i))HUM.fila.push('dr:'+DRK[j])});gpAnt=gp.buttons.map(q=>q.pressed)}}
  HUM.diag=Math.abs(x)>.38&&Math.abs(y)>.38; // v28: 2 setas juntas = carrinho de lado
