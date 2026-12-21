@@ -12,13 +12,19 @@ function goleiroLivre(p,s){const b=M.b,D=dir(s),g=px(s,0);if(M.own||M.pend||M.sh
  const L=caminho(),f=L[L.length-1],perigo=f&&(f.x-g)*D<=0&&Math.abs(f.y-34)<3.85&&f.z<2.55,V=5.4+(atr(p,'vel')-60)*.02,chega=q=>Math.max(0,dist(p,q.x,q.y)-.5)/V+.1,meu=q=>(q.x-g)*D>.3&&area(s,q.x,q.y)&&q.z<2.15;
  let a=null,m=99;if(perigo){for(const q of L){if(!meu(q)||chega(q)>q.t)continue;const d=dist(p,q.x,q.y)+(q.z>.5&&q.z<1.7?0:.15);if(d<m){m=d;a=q}}
   if(!a)for(const q of L){if(!meu(q))continue;const d=dist(p,q.x,q.y)-q.t*7;if(d<m){m=d;a=q}}}
- else if(M.lastS!==s){const op=act11(1-s);for(const q of L){if(!meu(q)||q.z>1.9||chega(q)>q.t&&hyp(b.vx,b.vy)>1.5)continue;let e=9;for(const o of op)e=Math.min(e,(dist(o,q.x,q.y)-.7)/7.4);if(Math.max(chega(q),q.t)<e-.12){a=q;break}}}
+ else if(M.lastS!==s){ // v28: corrida de tempo (como o helios): vai na bola quando chega junto ou antes do atacante; fora da área só ganhando com folga (líbero)
+  const op=act11(1-s),mg=.18+(ha(p,'sai')-76)*.006,lib=q=>(q.x-g)*D>.3&&prog(s,q.x)<.25&&Math.abs(q.y-34)<24&&q.z<1.2;
+  for(const q of L){const dentro=meu(q);if(!dentro&&!lib(q)||q.z>1.9||chega(q)>q.t+.5&&hyp(b.vx,b.vy)>1.5)continue;let e=9;for(const o of op)e=Math.min(e,(dist(o,q.x,q.y)-.7)/7.4);const ck=chega(q);if(ck>q.t&&hyp(b.vx,b.vy)>1.5)continue;if(dentro?ck<e+mg:ck<e-.3){a=q;break}}}
  if(!a)return null;p.saiu=M.t;
  const d=dist(p,a.x,a.y),lado=Math.abs(a.y-p.y),fc=Math.atan2(b.x-a.x,b.y-a.y);
  // bola ao alcance do corpo: pega em pé ou agachado. Só voa quando não dá tempo de chegar andando
  if(a.t<=.17&&d<1.35){toque(p,a.z<.6?'agacha':'catch',a.t,a.x,a.y,a.z,fc);p.peg={t:M.t+a.t}}
  else if(a.t<=.37&&d>1.35+(a.t-.1)*4){toque(p,'dive',a.t,a.x,a.y,a.z,Math.atan2(D,0));const k=p.act,l=Math.sign(a.y-p.y)||1;k.hi=a.z>1;k.side=Math.sign(-Math.sin(k.face)*l)||1;k.ry=lado>1.1?a.y-l*1.1:p.y;k.rx=a.x-D*.2;p.peg={t:M.t+a.t,voo:1}}
  return[a.x,a.y,7.4]}
+// v28: abafa nos pés do atacante no 1x1: perto da bola e toque longo (ou no tempo certo), mergulha nela
+function abafa(k,a,dt){const b=M.b,d=dist(k,b.x,b.y);if(k.act||k.cd>0||d>2.3||M.pend)return;const solto=dist(a,b.x,b.y)>.75;if(!solto&&R()>dt*(d<1.5?2.2:.8))return;
+ const f=Math.atan2(b.x-k.x,b.y-k.y);go(k,'fish',{face:f});k.yaw=f;k.vx=Math.sin(f)*7;k.vy=Math.cos(f)*7;k.cd=1.2;const pr=cl(.5+(ha(k,'sai')-atr(a,'dri'))*.012+(solto?.2:0),.2,.88),r=R();
+ if(r<pr){M.own=null;give(k);k.hold=true;M.think=1;lance('Goleiro abafa',k);say(`${k.p.n} sai nos pés de ${a.p.n} e abafa!`);tropeca(a,5.5,k)}else if(r<pr+.07&&area(k.s,a.x,a.y)){foul(k,a,true,{grav:.2})}else{lance('Goleiro sai e leva o drible',k);a.vx*=1.1;a.vy*=1.1}}
 // instante em que a mão encontra a bola fora de um chute
 function pegaBola(){for(const s of[0,1]){const k=keeper(s),g=k.peg;if(!g||k.off||M.t<g.t-.021)continue;k.peg=null;if(M.own||M.pend||M.shot)continue;const b=M.b,d=dist(k,b.x,b.y),v=hyp(b.vx,b.vy),mf=(ha(k,'mao')-76)*.004;if(d>(g.voo?1.25+(ha(k,'ela')-76)*.012+R()*.4:1.2)||b.z>2.5)continue;
   M.lastT=s;M.dv=k;M.hi=false;
