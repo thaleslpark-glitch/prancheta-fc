@@ -150,7 +150,7 @@ function initG3(){const T=THREE,HD=gfx==='hd',U={snap:{value:new T.Vector2(160,9
   if(!ref&&M.cel===p&&M.wait>0){const w=Math.sin(M.wait*9)*.15;set('aL',0);set('aR',0);set('eL',-.1);set('eR',-.1);set('zL',p.p.id%2?1.55+w:2.8);set('zR',p.p.id%2?1.55-w:2.8)}
   if(!ref&&M.own===p&&p.hold){set('zL',-.12);set('zR',-.12);set('aL',-.7);set('aR',-.7);set('eL',-1.5);set('eR',-1.5)}
   const a=p.act;let kf=p.gait?.8:.4;if(a&&KF[a.k]){const K=KF[a.k];let i=0;while(i<K.length-2&&a.t>K[i+1][0])i++;const[t0,P0]=K[i],[t1,P1]=K[i+1],f=cl((a.t-t0)/(t1-t0),0,1),e=f*f*(3-2*f),w0=Object.keys(P0).length,w1=Object.keys(P1).length;
-   for(let n=0;n<NC;n++){const k=CH[n],x=w0?(P0[k]||0):tgt[n],y=w1?(P1[k]||0):tgt[n];tgt[n]=x+(y-x)*e}if(PEF[a.k]&&CT[a.k]){tgt[IX.sp]*=1.6;tgt[IX.roll]*=1.5}if(a.m===-1){for(const[A,B]of PAR){const z=tgt[A];tgt[A]=tgt[B];tgt[B]=z}tgt[IX.roll]*=-1;tgt[IX.ty]*=-1}if(a.k==='header'&&a.lat){tgt[IX.roll]+=a.lat*.32}if(a.k==='dive'){tgt[IX.roll]*=-a.side;tgt[IX.py]*=a.hi?1.5+hab(p.p,'ela')*.04:.1}kf=.75}
+   for(let n=0;n<NC;n++){const k=CH[n],x=w0?(P0[k]||0):tgt[n],y=w1?(P1[k]||0):tgt[n];tgt[n]=x+(y-x)*e}if(PEF[a.k]&&CT[a.k]){tgt[IX.sp]*=1.6;tgt[IX.roll]*=1.5}if(a.m===-1){for(const[A,B]of PAR){const z=tgt[A];tgt[A]=tgt[B];tgt[B]=z}tgt[IX.roll]*=-1;tgt[IX.ty]*=-1}if(a.k==='header'&&a.lat){tgt[IX.roll]+=a.lat*.32}if(a.k==='header'&&a.semPulo){tgt[IX.py]*=.08}if(a.k==='dive'){tgt[IX.roll]*=-a.side;tgt[IX.py]*=a.hi?1.5+hab(p.p,'ela')*.04:.1}kf=.75}
   // contatos: ombro a ombro, empurrão, puxão de camisa (camada por cima da corrida)
   if(p.ctt&&p.ctt.t>M.t&&!(p.act&&LOCK[p.act.k])){const c=p.ctt,u=cl((c.t-M.t)/.5,0,1),w=Math.sin(u*Math.PI),A=(k,v)=>tgt[IX[k]]+=v*w;
    if(c.k==='ombro'){A('roll',c.lado*.3);A(c.lado>0?'zL':'zR',-.25);A('sp',.08)}

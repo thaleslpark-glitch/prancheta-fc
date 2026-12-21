@@ -12,7 +12,13 @@ const HVEL=1.15; // quem o técnico controla corre 15% mais
 const teclas=new Set(),agora=()=>performance.now();
 // S e A esperam 150 ms: se o outro vier junto, vira o combo A+S
 // v28: bola alta perto do jogador: A, S, D ou C cabeceiam (cada tecla para um lado)
-function cabTecla(k){const p=HUM.p,b=M.b;if(!HUM.on||!p||M.own||M.wait>0||M.mira||!['KeyA','KeyS','KeyD','KeyC'].includes(k))return false;const cp=M.hi&&M.land?pontoCab():null,perto=b.z>.7&&dist(p,b.x,b.y)<5||cp&&dist(p,cp[0],cp[1])<5;if(!perto)return false;HUM.cab={t:M.t,k:{KeyA:'a',KeyS:'s',KeyD:'d',KeyC:'c'}[k]};return true}
+function cabTecla(k){const p=HUM.p,b=M.b;if(!HUM.on||!p||M.own||M.wait>0||M.mira||!['KeyA','KeyS','KeyD','KeyC'].includes(k))return false;const kk={KeyA:'a',KeyS:'s',KeyD:'d',KeyC:'c'}[k],c=HUM.cab;
+ if(c&&c.k===kk&&!c.pulo&&M.t-c.t<.45&&cabH()){c.pulo=1;return true} // 2º toque na mesma tecla: pula
+ const T=chegaCab(p);if(T==null)return false;
+ if(kk==='a'&&T>.5&&act11(1-p.s).some(o=>o.slot!=='G'&&dist(o,p.x,p.y)<2))return false; // bola ainda longe e marcador colado: A é carrinho
+ HUM.cab={t:M.t,k:kk,pulo:0,T};return true}
+// em quanto tempo a bola alta chega à altura da cabeça perto do jogador (null = não dá para cabecear)
+function chegaCab(p){const B=M.b;if(B.z>.8&&B.z<2.6&&dist(p,B.x,B.y)<1.7)return 0;if(!M.hi||B.z<.3&&B.vz<=0)return null;const q=M.b={...B};let t=0,r=null;try{while(t<1.5){physics(.04);t+=.04;if(q.z>1&&q.z<2.6&&(dist(p,q.x,q.y)-1.3)/7<=t+.1){r=t;break}if(q.z<.2&&q.vz<=0)break}}finally{M.b=B}return r}
 function humAS(k){const t=agora();if(HUM.pc&&HUM.pc.k!==k&&t-HUM.pc.t<150){HUM.pc=null;HUM.fila.push('combo')}else HUM.pc={k,t}}
 // X tem duas funções, separadas pelo tempo (ms): toque curto = pedalada; segurado = disparada
 // toque: solta antes de 180 · sequência: até 320 entre um toque e outro · corre: segurado por 120 · sai: no meio das pedaladas, segurado por 200
@@ -58,6 +64,7 @@ function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
  if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
+ if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
  if(m<.15)return encontro(p)||[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
