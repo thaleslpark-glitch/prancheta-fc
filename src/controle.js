@@ -34,6 +34,7 @@ function lerEntrada(){let x=0,y=0;const t=c=>teclas.has(c);if(t('ArrowRight'))x+
   if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
   if(nv(1)){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}if(!b(1)&&gpAnt[1]&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}
   [12,13,14,15].forEach((i,j)=>{if(nv(i))HUM.fila.push('dr:'+DRK[j])});gpAnt=gp.buttons.map(q=>q.pressed)}}
+ HUM.diag=Math.abs(x)>.38&&Math.abs(y)>.38; // v28: 2 setas juntas = carrinho de lado
  HUM.corre=humCorre()||cr;
  if(HUM.pc&&agora()-HUM.pc.t>=150){HUM.fila.push(HUM.pc.k==='KeyS'?'s':'a');HUM.pc=null}
  // direção da tela -> campo, conforme a câmera

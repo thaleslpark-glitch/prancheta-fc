@@ -722,8 +722,8 @@ function subDlg(h){const me=M.sd.find(x=>x.me),d=$('#dlg'),was=M.pause;M.pause=t
  if(h){$('#so').value=h.p.id;const q=bench(me).filter(p=>(p.pos==='G')===(h.slot==='G')).sort((a,c)=>eff(c,h.slot)-eff(a,h.slot))[0];if(q)$('#si').value=q.id}d.onclose=()=>{if(M){M.pause=was;if(h&&h.p.inj)autosub(h);hud()}};$('#no').onclick=shut;
  $('#ok').onclick=()=>{const q=me.pl.find(x=>x.p.id===+$('#so').value),p=P(me.t,+$('#si').value);logNt(me,q);me.out.push(q.p.id);say(`Troca no ${me.t.n}: sai ${q.p.n}, entra ${p.n}.`);trocaVis(q,p,!!q.p.inj);q.yc=0;me.subs++;shut()};d.showModal()}
 // ===== MOTOR: bola em 3 dimensões, ações com tempo de contato e bolas paradas =====
-const HALF=120,GR=12,DUR={chapa:.46,peito:.7,bico:.45,calc:.5,trivela:.6,curva:.68,cavad:.55,longo:.75,punt:.8,dom:.35,kick:.45,volley:.55,header:.75,fish:1.2,bike:1.35,slide:1.05,stand:.5,fall:1.4,stum:.55,dive:1.75,catch:.6,agacha:.75,mao:.75,throw:.8,feint:.4,chest:.4,pedal:.7,ped1:.24,roul:.6,knee:1.8,divid:.6,queda:1.75,ajeita:1.25,pega:.7,ergue:2.5,respira:1.6,abre:1.3,aponta:1.3,braco:1.1,protege:6,empurra:.8};
-const LOCK={queda:1,knee:1,slide:1,fall:1,dive:1,bike:1,fish:1,throw:1},go=(p,k,o)=>{p.act=Object.assign({k,t:0,d:DUR[k]},o)};
+const HALF=120,GR=12,DUR={chapa:.46,peito:.7,bico:.45,calc:.5,trivela:.6,curva:.68,cavad:.55,longo:.75,punt:.8,dom:.35,kick:.45,volley:.55,header:.75,fish:1.2,bike:1.35,slide:1.05,stand:.5,fall:1.4,stum:.55,cavaco:1,agach:1.15,dive:1.75,catch:.6,agacha:.75,mao:.75,throw:.8,feint:.4,chest:.4,pedal:.7,ped1:.24,roul:.6,knee:1.8,divid:.6,queda:1.75,ajeita:1.25,pega:.7,ergue:2.5,respira:1.6,abre:1.3,aponta:1.3,braco:1.1,protege:6,empurra:.8};
+const LOCK={agach:1,queda:1,knee:1,slide:1,fall:1,dive:1,bike:1,fish:1,throw:1},go=(p,k,o)=>{p.act=Object.assign({k,t:0,d:DUR[k]},o)};
 // instante em que o pé encosta na bola em cada tipo de chute
 const CT={chapa:.2,peito:.25,bico:.18,calc:.2,trivela:.23,curva:.25,cavad:.22,longo:.28,punt:.32,volley:.17,mao:.34},ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),pe=p=>hsh(p.id,31)<.24?-1:1;
 function bate(o,k,tx,ty,fn){if(k!=='mao'&&k!=='punt'&&espera(o,()=>bate(o,k,tx,ty,fn)))return;const b=M.b,al=Math.atan2(tx-b.x,ty-b.y),fc=k==='calc'?al+Math.PI:al,df=Math.abs(ang(fc-(o.yaw||0))),at=df>1.1?.13:df>.5?.06:0;go(o,k,{face:fc,m:pe(o.p)});o.act.t=-at;M.pend=k==='mao'?{t:CT[k]+at,o,hand:true,fn(){b.z=1.7;fn()}}:{t:CT[k]+at,o,fn,k}}
@@ -804,12 +804,13 @@ function offCheck(p){if(!M.offs||p!==M.tgt)return false;M.offs=false;st(p.s,'imp
 
 // Desarmes: em pé ou de carrinho, resolvidos no instante do contato
 function tackle(q,o){const d=dist(q,M.b.x,M.b.y),pt=porTras(q,o),mata=pt&&prog(o.s,o.x)>.5&&act11(q.s).filter(z=>z.slot!=='G'&&prog(o.s,z.x)>prog(o.s,o.x)).length<=2,sl0=HUM.on&&q===HUM.p&&HUM.carr!=null?HUM.carr:mata?R()<(novo1('Cartão vermelho')?.9:.022)&&!q.yc:d>1.35&&R()<(pt?.02:.3)+Math.max(0,M.sd[q.s].tac)*.1&&!(q.yc&&R()<.6);let sl=sl0;const nv=tenso(q.s);if(!sl&&!(HUM.on&&q===HUM.p)&&d>.9&&R()<nv*.22+(o.prov>M.rel?.1:0))sl=true;q.cd=sl?1.5:.95;go(q,sl?'slide':'stand');
- if(sl){const l=d||1;q.vx=(M.b.x-q.x)/l*10.5+o.vx*.5;q.vy=(M.b.y-q.y)/l*10.5+o.vy*.5}q.tk={t:sl?.24:.2,o,sl}}
+ let tipo=null;if(sl){const l=d||1,c=Math.abs(Math.cos(Math.atan2(q.x-o.x,q.y-o.y)-(o.yaw||0))),la=c<.72;tipo=la?'lado':'frente';const V=la?9:11;q.vx=(M.b.x-q.x)/l*V+o.vx*.5;q.vy=(M.b.y-q.y)/l*V+o.vy*.5;if(q.act){q.act.lado=la}}q.tk={t:sl?.24:.2,o,sl,tipo}}
 // v26: o jogador do técnico alcança mais longe e ganha a dividida com mais facilidade
 const DESH={al:1.25,pr:.26};
-function contact(q){const{o,sl}=q.tk;q.tk=null;if(M.own!==o||M.pend||M.shot)return;const d=dist(q,M.b.x,M.b.y),hu=HUM.on&&q===HUM.p&&q.s!==o.s;if(d>(sl?1.25:.95)*(hu?DESH.al:1))return;
+function contact(q){const{o,sl,tipo}=q.tk;q.tk=null;if(M.own!==o||M.pend||M.shot)return;const d=dist(q,M.b.x,M.b.y),hu=HUM.on&&q===HUM.p&&q.s!==o.s;if(d>(sl?1.25:.95)*(hu?DESH.al:1))return;
  const hd=M.sd[q.s].hard,tr=porTras(q,o),pr=(tr?sl?.25:.75:1)*cl((sl?.42:.34)+(hd-1)*.03+(atr(q,'des')-atr(o,'dri'))*.01+cl(dist(o,M.b.x,M.b.y)-1,0,1)*.8,hu&&sl&&!tr?.42:.12,.85),r=R()-(hu?sl?.45:DESH.pr:0)*(tr?.5:1);
- if(r<pr){st(q.s,'des');nota(q,.12);nota(o,-.04);o.cd=.9;dano(o,sl?6:3,sl?'perna':'pe');tensao(o.s,sl?4:1.6);dano(q,1.5,'perna');if(sl){lance('Desarme de carrinho',q);go(o,R()<.6?'fall':'stum');if(R()<.25)say(`Carrinho limpo de ${q.p.n} em ${o.p.n}.`);M.carrU=carrSai(q,o,d)}else{{const n=DV();n.ch++;lance('Desarme em pé',q);if(R()<.22){n.qc++;tomba(o,q,'fall',1.8)}else go(o,'stum')}give(q)}}
+ const rg=sl&&tipo?carrRegra(q,o,tipo):null,rvC=hyp(q.vx-o.vx,q.vy-o.vy);(M.carrT=M.carrT||[]).push([tipo,rg,hu?1:0]);if(rg==='tras'||rg==='forte'){if(R()<(hu?1:.85)){foul(q,o,true,{grav:(rg==='tras'?.3:.18)+tenso(q.s)*.3,tras:rg==='tras'});tropeca(o,rvC*1.2+3,q);return}}
+ if(rg==='limpo'&&(hu||R()<(tipo==='lado'?.8:.65))||!rg&&r<pr){st(q.s,'des');nota(q,.12);nota(o,-.04);o.cd=.9;dano(o,sl?6:3,sl?'perna':'pe');tensao(o.s,sl?4:1.6);dano(q,1.5,'perna');if(sl){lance('Desarme de carrinho',q);tropeca(o,rvC*(tipo==='lado'?.85:1.25),q);if(R()<.25)say(`Carrinho limpo de ${q.p.n} em ${o.p.n}.`);M.carrU=carrSai(q,o,d)}else{{const n=DV();n.ch++;lance('Desarme em pé',q);if(tropeca(o,rvC*.8+1,q)==='fall')n.qc++}give(q)}}
  else if(R()<(sl?tr?.7:.3:tr?.22:.09)*[.7,1,1.4][hd]*(inBox(o.s,o.x,o.y)?.55:1)*(1+tenso(q.s))*(o.prov>M.rel?1.9:1))foul(q,o,sl,{grav:.15+tenso(q.s)*.35});else if(!sl){q.cd=1.3;if(R()<.3)st(o.s,'drb')}}
 
 // Bolas paradas: cada jogador caminha até o lugar e só então o juiz autoriza
@@ -841,7 +842,7 @@ function ritmo(p,tx,ty,sp,dt=.04){const b=M.b;p.alv=null;if(p===M.own||p===M.tgt
  if(d<4)return Math.min(sp,(1.1+d*.25)*k);
  if(d<10)return Math.min(sp,(2.1+(d-4)*.4)*k);if(d<18)return Math.min(sp,(4.5+(d-10)*.25)*k);return sp}
 function move(p,tx,ty,sp,dt,look){if(p.tabC&&M.t<p.tabC.t&&p!==M.own&&!p.act){tx=p.tabC.x;ty=p.tabC.y;sp=Math.max(sp,7.4)}const a=p.act,dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy);if(a&&a.rx!=null&&a.t<a.ct-.001){const f=Math.min(1,dt/(a.ct-a.t)),nx=p.x+(a.rx-p.x)*f,ny=p.y+(a.ry-p.y)*f;p.vx=cl((nx-p.x)/dt,-8,8);p.vy=cl((ny-p.y)/dt,-8,8);p.x=nx;p.y=ny;p.ph=(p.ph||0)+cad(hyp(p.vx,p.vy))*dt/((p.est&&p.est.pass)||1);if(!p.lockYaw)p.yaw=(p.yaw||0)+ang(a.face-(p.yaw||0))*Math.min(1,dt*14);return}let v=Math.min(sp,d*3.2),k=Math.min(1,dt*6.5);
- if(a){if(LOCK[a.k]){v=0;k=dt*(a.k==='slide'?(a.lg?CARR.k:2.2):a.k==='dive'?(a.t<.45&&a.rx==null?0:7):4)}else v*=a.k==='feint'?1.15:a.k==='ped1'?1:.6}
+ if(a){if(LOCK[a.k]){v=0;k=dt*(a.k==='slide'?(a.lg?a.lado?CARL.k:CARR.k:2.2):a.k==='dive'?(a.t<.45&&a.rx==null?0:7):4)}else v*=a.k==='feint'?1.15:a.k==='ped1'?1:.6}
  {let ax=((d?dx/d*v:0)-p.vx)*k,ay=((d?dy/d*v:0)-p.vy)*k;const A=hyp(ax,ay),v0=hyp(p.vx,p.vy),cg=v0>4.5&&d>.5?(p.vx*dx+p.vy*dy)/(v0*d):1,mx=(a&&LOCK[a.k]?99:(p===M.own?19:15)*(cg<0?.55:cg<.3?.8:1))*dt;if(A>mx){ax*=mx/A;ay*=mx/A}p.vx+=ax;p.vy+=ay}p.x=cl(p.x+p.vx*dt,-1.5,W+1.5);p.y=cl(p.y+p.vy*dt,-1.2,H+1.2);const s=hyp(p.vx,p.vy);p.ph=(p.ph||0)+cad(s)*dt;
  if(a&&a.face!=null&&!p.lockYaw){p.yaw=(p.yaw||0)+ang(a.face-(p.yaw||0))*Math.min(1,dt*18)}else if(a&&a.k==='roul'){p.yaw=(p.yaw||0)+dt*10.5}else if(!a||!LOCK[a.k]){const y=s>1.6&&!look?Math.atan2(p.vx,p.vy):Math.atan2(M.b.x-p.x,M.b.y-p.y);let q=y-(p.yaw||0);q=Math.atan2(Math.sin(q),Math.cos(q));p.yaw=(p.yaw||0)+q*Math.min(1,dt*9)}}
 // placas de publicidade a 4,5 m da linha e arquibancada logo atrás: a bola bate e volta, não entra na torcida
@@ -851,7 +852,7 @@ function physics(dt){const b=M.b;if(M.wait>0&&!M.inNet){const e=b.x<0?-b.x:b.x-W
 function tickActs(dt){limpa();for(const s of[0,1])for(const p of M.sd[s].pl){if(p.act&&(p.act.t+=dt)>=p.act.d){p.act=null;p.lockYaw=false}}}
 
 // limite físico: ninguém se desloca mais rápido que um velocista (evita teletransporte em passes, botes e dribles)
-function limVel(dt,W0){if(W0>0||M.wait>0)return;for(const s of M.sd)for(const p of s.pl){if(p.off||p.troca||p.ox==null)continue;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy),a=p.act,mx=(a&&a.k==='dive'?7.5:a&&a.k==='slide'?(a.lg?CARR.v:10.7):a&&a.k==='fish'?8.5:HUM.on&&p===HUM.p?10.8:9.3)*dt;if(d>mx){p.x=p.ox+dx/d*mx;p.y=p.oy+dy/d*mx;if(d>2*mx){p.vx*=.6;p.vy*=.6}}}}
+function limVel(dt,W0){if(W0>0||M.wait>0)return;for(const s of M.sd)for(const p of s.pl){if(p.off||p.troca||p.ox==null)continue;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy),a=p.act,mx=(a&&a.k==='dive'?7.5:a&&a.k==='slide'?(a.lg?a.lado?CARL.v:CARR.v:a.lado?9.2:11):a&&a.k==='fish'?8.5:HUM.on&&p===HUM.p?10.8:9.3)*dt;if(d>mx){p.x=p.ox+dx/d*mx;p.y=p.oy+dy/d*mx;if(d>2*mx){p.vx*=.6;p.vy*=.6}}}}
 function step(dt){const W0=M.wait;for(const s of M.sd)for(const p of s.pl){p.ox=p.x;p.oy=p.y}stepCore(dt);limVel(dt,W0)}
 function stepCore(dt){humPasso();tickActs(dt);const b=M.b;
  if(M.wait>0){M.wait-=dt;if(M.rit)ritual(dt);if(M.cart)cartPasso(dt);if(M.brg)brigaPasso(dt);if(!M.own)physics(dt);for(const s of[0,1])for(const p of act11(s)){const rr=M.rit,ta=rr&&p===rr.o;let t=M.go?.get(p),v=rr?(ta&&rr.b?2.5:6.5):M.brg?5.2:8;if(!t)if(M.cel){if(p===M.cel){t=[px(s,.97),M.b.y>34?H-3:3];v=7;if(!p.kn&&p.p.id%3===0&&dist(p,t[0],t[1])<9&&hyp(p.vx,p.vy)>4){p.kn=1;go(p,'knee')}}else if(p.s===M.cel.s&&p.slot!=='G'){t=[M.cel.x-dir(s)*(1.5+p.i%3),M.cel.y+(p.i%4-1.5)*1.2];v=6.6}else{t=[px(s,Math.min(p.bx,.47)),p.by*H];v=2.4;if(!p.act&&p.slot!=='G'&&R()<dt*.22)go(p,'respira')}}else t=[p.x,p.y];move(p,t[0],t[1],v,dt,ta&&rr.b||rr&&p.slot==='G'&&dist(p,t[0],t[1])<2)}solido();
@@ -944,7 +945,9 @@ function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r
  const l=hyp(ux,uy)||1;return[p.x+ux/l*4,p.y+uy/l*4,d>ALC?Math.max(r.v,5.5):r.v,false]}
 // espera a bola chegar ao pé antes de passar, chutar ou driblar; devolve true se ficou para depois
 function espera(o,f){const b=M.b;if(M.own!==o||o.slot==='G'||hyp(b.vx,b.vy)<1||dist(o,b.x,b.y)<=ALC+.04)return false;M.prox={o,t:1.3,f};M.think=9;return true}
-function conduz(o,dt){const b=M.b,hu=HUM.on&&o===HUM.p;
+// v28: pisão na bola em disparada: tropeça e a bola escapa
+function pisao(o,dt){const b=M.b,v=hyp(o.vx,o.vy);if(v<7.2||o.act||b.z>.2||o.slot==='G'||M.ped||R()>=dt*.012*(HUM.on&&o===HUM.p?.3:1)*(1.3-atr(o,'dri')*.006))return false;lance('Pisa na bola',o);release(o);loose(o.s,o.vx*.7,o.vy*.7,0);tropeca(o,4+v*.45,null);if(R()<.6)say(`${o.p.n} pisa na bola na corrida e tropeça.`);return true}
+function conduz(o,dt){if(pisao(o,dt))return;const b=M.b,hu=HUM.on&&o===HUM.p;
  b.vz=(b.vz||0)-GR*dt;b.z+=b.vz*dt;if(b.z<=0){b.z=0;b.vz=b.vz<-2.2?-b.vz*.3:0}
  // o pé fica em contato por 3 quadros: a bola muda de velocidade aos poucos, sem tranco
  const e=b.tv;if(e){if(e.o!==o)b.tv=null;else{const w=Math.min(1,dt/e.t);b.vx+=(e.x-b.vx)*w;b.vy+=(e.y-b.vy)*w;if((e.t-=dt)<=.001)b.tv=null}}
@@ -990,11 +993,22 @@ function corta(o,P){const r=rumoDe(o),f=act11(1-o.s).filter(q=>q.slot!=='G'&&!q.
 
 // ===== CARRINHO DO TÉCNICO: vai para onde a seta aponta, inclusive na diagonal =====
 // v26: 50% mais longe que na v25 (mais velocidade, freia menos e dura mais)
-const CARR={v:11.5,k:1.55,d:1.3,t:1.1};
+const CARR={v:12.4,k:1.55,d:1.3,t:1.1};
+// v28: carrinho de lado (2 setas): mais curto e mais preciso, menos falta. De frente (1 seta): mais força e velocidade.
+// mira: adversário com a bola a até CMIRA.d m -> corrige até CMIRA.cone rad para a bola. Falta: pega a perna antes da bola.
+const CARL={v:9.6,k:1.9,d:1.1,t:.95},CMIRA={d:5,cone:.61},CFALTA={tras:2.09,forte:17};
 // v27: mira onde a bola vai estar (interceptação), aceitando a seta até ~50 graus torta
 function carrMira(p){const b=M.b,o=M.own,vx=o?o.vx:b.vx,vy=o?o.vy:b.vy;let ix=b.x,iy=b.y;for(let i=0;i<3;i++){const t=Math.min(.9,dist(p,ix,iy)/8);ix=b.x+vx*t;iy=b.y+vy*t}return[ix-p.x,iy-p.y]}
-function carrinho(p){const b=M.b,m=hyp(HUM.dx,HUM.dy),[dx,dy]=carrMira(p),d=hyp(dx,dy)||1;let x,y;if(m>.3){x=HUM.dx/m;y=HUM.dy/m;if(d<9&&b.z<.8&&(dx*x+dy*y)/d>.64){x=dx/d;y=dy/d}}else if(d<8){x=dx/d;y=dy/d}else{x=Math.sin(p.yaw||0);y=Math.cos(p.yaw||0)}
- go(p,'slide',{face:Math.atan2(x,y),lg:1,d:CARR.d});p.yaw=Math.atan2(x,y);p.vx=x*CARR.v;p.vy=y*CARR.v;p.cd=1.6;p.tk={t:CARR.t,o:M.own,sl:true,livre:1};perfil('carrinho')}
+function carrinho(p){const lado=!!HUM.diag,C=lado?CARL:CARR,b=M.b,o=M.own,m=hyp(HUM.dx,HUM.dy),[dx,dy]=carrMira(p),d=hyp(dx,dy)||1;let a=m>.3?Math.atan2(HUM.dx,HUM.dy):p.yaw||0;
+ if(o&&o.s!==p.s&&b.z<.8&&dist(p,o.x,o.y)<CMIRA.d){const da=ang(Math.atan2(dx,dy)-a);if(m<=.3)a+=da;else if(Math.abs(da)<1.6)a+=cl(da,-CMIRA.cone,CMIRA.cone)}else if(!o&&m<=.3&&d<8)a=Math.atan2(dx,dy);
+ const x=Math.sin(a),y=Math.cos(a),sd=Math.sign(dx*y-dy*x)||1;
+ go(p,'slide',{face:lado?a+sd*.55:a,lg:1,lado,d:C.d});p.yaw=a;p.vx=x*C.v;p.vy=y*C.v;p.cd=1.6;p.tk={t:C.t,o,sl:true,livre:1,tipo:lado?'lado':'frente'};perfil(lado?'carrinho_lado':'carrinho')}
+// regra da falta do carrinho: chega por trás (perna antes da bola) ou de frente forte demais
+function carrRegra(q,o,tipo){const tr=Math.abs(ang(Math.atan2(q.x-o.x,q.y-o.y)-(o.yaw||0)))>CFALTA.tras,rv=hyp(q.vx-o.vx,q.vy-o.vy);return tr?'tras':tipo==='frente'&&rv>CFALTA.forte?'forte':'limpo'}
+// v28: tropeço com 3 saídas pela energia do contato (velocidade relativa x peso do lance)
+const TROP=[[3.5,'stum'],[7,'cavaco'],[10.5,'agach'],[99,'fall']];
+function tropeca(p,e,de){if(!p||p.off||p.act&&LOCK[p.act.k])return null;const x=e+(R()-.5)*1.6,k=TROP.find(t=>x<t[0])[1];if(k==='fall'&&de)tomba(p,de,'fall',1.4+e*.08);else go(p,k,{face:p.yaw,m:pe(p.p)});
+ if(k!=='stum')lance({cavaco:'Catando cavaco',agach:'Tropeça e põe a mão no chão',fall:'Tropeça e cai'}[k],p);p.cd=Math.max(p.cd,{stum:.35,cavaco:.75,agach:.95,fall:1.3}[k]);(M.trop=M.trop||{})[k]=(M.trop[k]||0)+1;return k}
 // v27: carrinho que acerta a bola. Certeiro rouba a posse (crava). De frente e forte: a bola sai em passe ou alta.
 // De lado: crava ou tira para o lado, para um companheiro se houver.
 function carrSai(q,o,d){const b=M.b,vq=hyp(q.vx,q.vy),f=vq>1?Math.atan2(q.vx,q.vy):q.act?.face??q.yaw??0,fx=Math.sin(f),fy=Math.cos(f),c=Math.cos(f-(o.yaw||0)),rv=hyp(q.vx-o.vx,q.vy-o.vy),nm=q.p.n;M.lastT=q.s;M.lastS=q.s;M.ult=q;
@@ -1006,15 +1020,15 @@ function carrSai(q,o,d){const b=M.b,vq=hyp(q.vx,q.vy),f=vq>1?Math.atan2(q.vx,q.v
   const v=7.5+R()*2;loose(q.s,fx*v,fy*v,.25);M.lastT=q.s;return'lado'};
  const lat=Math.abs((b.x-q.x)*fy-(b.y-q.y)*fx);if(lat>.8||d>1.6){const v=5+R()*2;loose(q.s,fx*v+(R()-.5)*3,fy*v+(R()-.5)*3,.3);M.lastT=q.s;return'toque'}
  if(c<-.45)return rv<13.5?crava():toca(R()<.5,true);
- return R()<.55?crava():toca(false)}
+ return R()<.62?crava():toca(false)}
 // v27: quem domina puxa a bola para o pé, mesmo chegando a ~1,5 m dela
 function puxa(p){const b=M.b,dd=dist(p,b.x,b.y);if(dd<.55||b.z>.6||p.slot==='G')return;const f=Math.atan2(b.x-p.x,b.y-p.y),T=.16,tx=p.x+p.vx*T+Math.sin(f)*.42,ty=p.y+p.vy*T+Math.cos(f)*.42;b.tv={o:p,x:cl((tx-b.x)/T,-12,12),y:cl((ty-b.y)/T,-12,12),t:T};if(!p.act)p.yaw=f}
 // v27: sem seta, o jogador controlado vai ao encontro do passe (ou da bola que vem na direção dele)
 function encontro(p){const b=M.b;if(M.own||M.pend||M.shot||b.z>1.4||M.wait>0)return null;const v=hyp(b.vx,b.vy);if(M.tgt!==p){if(v<2||dist(p,b.x,b.y)>10)return null;const t=((p.x-b.x)*b.vx+(p.y-b.y)*b.vy)/(v*v);if(t<0||dist(p,b.x+b.vx*t,b.y+b.vy*t)>2.5)return null}
  for(let t=0;t<=2.01;t+=.1){const e=(1-Math.exp(-.4*t))/.4,x=b.x+b.vx*e,y=b.y+b.vy*e;if(dist(p,x,y)<=6.5*t+.6||t>2)return[cl(x,.5,W-.5),cl(y,.5,H-.5),6.5,true]}return null}
 function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)<=0){p.tk=null;return}if(M.pend||M.shot)return;
- {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<1.1){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}
- if(o&&o.s!==p.s){if(d<1.35&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
+ {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<CMIRA.cone){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}
+ if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
  else if(!o&&d<1.35&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}
 
 // ===== TENSÃO: sobe com o placar contra, as faltas sofridas e as provocações; no alto, o time perde a cabeça =====
@@ -1072,7 +1086,7 @@ function contatos(dt){if(M.wait>0||M.cena||M.go||M.rit)return;const b=M.b;
   const dono=M.own===p?p:M.own===q?q:null,mar=dono?(dono===p?q:p):null;
   if(par){const f=forcaC(p)+R()*8>=forcaC(q)+R()*8?p:q,o=f===p?q:p,nx=(o.x-f.x)/d,ny=(o.y-f.y)/d;o.vx+=nx*1.7;o.vy+=ny*1.7;f.vx-=nx*.4;f.vy-=ny*.4;
    const lado=Math.sign((o.x-f.x)*Math.cos(f.yaw||0)-(o.y-f.y)*Math.sin(f.yaw||0))||1;f.ctt={k:'ombro',t:M.t+.5,lado};o.ctt={k:'ombro',t:M.t+.5,lado:-lado};
-   if(o===M.own&&R()<.3+cl((forcaC(f)-forcaC(o))*.01,-.1,.15)){st(f.s,'des');lance('Ombrada tira a bola',f);say(`${f.p.n} ganha no corpo de ${o.p.n}.`);o.cd=.7;const bb=M.b;M.own=null;loose(f.s,(f.vx+o.vx)*.5+nx*1.5,(f.vy+o.vy)*.5+ny*1.5,0);return}else if(o===M.own&&R()<.3){const bb=M.b;bb.vx+=nx*2;bb.vy+=ny*2}lance('Ombro a ombro',f);if(R()<.25)say(`${f.p.n} encosta o ombro em ${o.p.n} na corrida.`);return}
+   if(o===M.own&&R()<.3+cl((forcaC(f)-forcaC(o))*.01,-.1,.15)){st(f.s,'des');lance('Ombrada tira a bola',f);say(`${f.p.n} ganha no corpo de ${o.p.n}.`);o.cd=.7;tropeca(o,hyp(f.vx-o.vx,f.vy-o.vy)*.6+(forcaC(f)-forcaC(o))*.05+2.5,f);const bb=M.b;M.own=null;loose(f.s,(f.vx+o.vx)*.5+nx*1.5,(f.vy+o.vy)*.5+ny*1.5,0);return}else if(o===M.own&&R()<.3){const bb=M.b;bb.vx+=nx*2;bb.vy+=ny*2}lance('Ombro a ombro',f);if(R()<.25)say(`${f.p.n} encosta o ombro em ${o.p.n} na corrida.`);return}
   if(dono&&porTras(mar,dono)&&R()<.55){mar.ctt={k:'puxa',t:M.t+.7};dono.ctt={k:'puxado',t:M.t+.7};dono.vx*=.55;dono.vy*=.55;lance('Puxão de camisa',mar);
    if(R()<.32){say(`${mar.p.n} puxa a camisa de ${dono.p.n}. Falta!`);foul(mar,dono,false)}else if(R()<.4)say(`${mar.p.n} segura ${dono.p.n} pela camisa.`);return}
   const em=dono?mar:R()<.5?p:q,vi=dono||(em===p?q:p),nx=(vi.x-em.x)/d,ny=(vi.y-em.y)/d;vi.vx+=nx*2.1;vi.vy+=ny*2.1;em.ctt={k:'empurra',t:M.t+.45};vi.ctt={k:'empurrado',t:M.t+.45};lance('Empurrão',em);
@@ -1159,7 +1173,7 @@ function dividida(p,q){const b=M.b,n=DV(),dy=Math.abs(ang((p.yaw||0)-(q.yaw||0))
  const fo=z=>atr(z,'des')*.5+ha(z,'imp')*.3+R()*26+itg(z)*.06;let A=fo(p)>=fo(q)?p:q;if(T[1].includes('t')&&C[0]==='t')A=tp?p:q;if(/Proteção|Giro/.test(T[0])&&C[0]==='t')A=tp?q:p;const B=A===p?q:p;for(const[z,k]of[[A,T[3]],[B,T[4]]])go(z,k,{face:Math.atan2(b.x-z.x,b.y-z.y),m:pe(z.p)});b.vx*=.15;b.vy*=.15;M.tgt=M.land=null;M.hi=false;for(const z of[A,B]){const l=dist(z,b.x,b.y);if(l>.5){const k=(l-.5)/l;z.act.rx=z.x+(b.x-z.x)*k;z.act.ry=z.y+(b.y-z.y)*k;z.act.ct=.17}z.act.bp=[b.x,b.y,0]}
  M.pend={t:.18,o:p,divd:1,fn(){choca(T,A,B,T.slice(5,9),T[9],T[10],T[11],T[12],T[13],0)}}}
 // resultado do contato: dano por parte do corpo, queda, falta ou bola ganha
-function choca(T,A,B,[za,da,zb,db],qa,qb,fl,gr,tx,alto){const n=DV();snd('toque');dano(A,da,za);dano(B,db,zb);lance(T[0],A);const forca=alto?!n.qa&&mn()>55:!n.qc&&mn()>50,ca=R()<qa,cb=R()<qb||forca;if(ca){cai(A,B,1.8,alto);n[alto?'qa':'qc']++}if(cb){cai(B,A,2.4,alto);n[alto?'qa':'qc']++}else if(!alto&&B.act?.k!=='dor')go(B,'stum');
+function choca(T,A,B,[za,da,zb,db],qa,qb,fl,gr,tx,alto){const n=DV();snd('toque');dano(A,da,za);dano(B,db,zb);lance(T[0],A);const forca=alto?!n.qa&&mn()>55:!n.qc&&mn()>50,ca=R()<qa,cb=R()<qb||forca;if(ca){cai(A,B,1.8,alto);n[alto?'qa':'qc']++}if(cb){cai(B,A,2.4,alto);n[alto?'qa':'qc']++}else if(!alto&&B.act?.k!=='dor')tropeca(B,hyp(A.vx-B.vx,A.vy-B.vy)*.9+2,A);
  const f=punir(fl,A,B);if(f||R()<.4||M.vit)say(frase(tx,A,B));if(f==='d'){foul(A,B,/slide/.test(T[3]),{grav:gr,nome:T[0],tras:/trás|Calço/.test(T[0])});return 1}if(f==='p'){perigoso(A,B);return 1}if(alto)return 0;
  st(A.s,'des');nota(A,.06);if(R()<.55&&!ca&&A.act?.k!=='slide'&&A.act?.k!=='dor'){M.lastT=A.s;A.act=null;give(A)}else{const a=R()*6.283;loose(A.s,Math.sin(a)*4+dir(A.s)*3.5,Math.cos(a)*5,R()<.4?3.5:.6);M.lastT=A.s;A.cd=Math.max(A.cd,.25)}return 0}
 
@@ -1496,6 +1510,7 @@ function lerEntrada(){let x=0,y=0;const t=c=>teclas.has(c);if(t('ArrowRight'))x+
   if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
   if(nv(1)){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}if(!b(1)&&gpAnt[1]&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}
   [12,13,14,15].forEach((i,j)=>{if(nv(i))HUM.fila.push('dr:'+DRK[j])});gpAnt=gp.buttons.map(q=>q.pressed)}}
+ HUM.diag=Math.abs(x)>.38&&Math.abs(y)>.38; // v28: 2 setas juntas = carrinho de lado
  HUM.corre=humCorre()||cr;
  if(HUM.pc&&agora()-HUM.pc.t>=150){HUM.fila.push(HUM.pc.k==='KeyS'?'s':'a');HUM.pc=null}
  // direção da tela -> campo, conforme a câmera
@@ -2140,6 +2155,8 @@ const KF={ // [tempo, pose]; ângulos em radianos, pernas e braços para a frent
  divid:[[0,{}],[.1,{sp:.3,lR:-.75,kR:.25,fR:-.2,tR:.9,lL:.15,kL:.6,zL:.95,zR:.8,aL:-.4,aR:.3,roll:-.14}],[.2,{sp:.38,lR:-.9,kR:.12,fR:-.15,tR:1,lL:.3,kL:.75,zL:1.1,zR:.9,aL:-.5,aR:.35,roll:-.2,ty:.3}],[.36,{sp:.2,lR:-.5,kR:.4,zL:.7,zR:.7,kL:.4}],[.6,{}]],
  queda:[[0,{py:.34,sp:.1,zL:.9,zR:.9,kL:.6,kR:.8,lL:-.2,lR:-.3}],[.2,{py:.24,roll:.75,sp:-.15,zL:1.6,zR:1.3,aL:-.5,aR:-.6,lL:-.5,kL:.7,lR:.1,kR:.9}],[.4,{g:.85,roll:1.35,sp:.2,zL:1.5,aR:-1.4,zR:.5,eR:-.6,lL:-.6,kL:.9,lR:-.2,kR:.7}],[.52,{g:1,roll:1.5,py:.03,sp:.25,zL:1.2,aR:-1.6,eR:-.8,lL:-.7,kL:1.1,lR:-.35,kR:.9}],[.95,{g:1,roll:1.35,sp:.4,aL:-.7,eL:-1.3,aR:-1,eR:-1.2,lL:-1,kL:1.5,lR:-.6,kR:1.3}],[1.35,{g:.66,roll:.3,pitch:.4,sp:.45,lL:-1.5,kL:1.9,lR:-.25,kR:1.9,aL:-.7,aR:-.7,eL:-.8,eR:-.8}],[1.58,{sp:.4,lL:-.7,kL:1,lR:-.3,kR:.8,aL:-.4,aR:-.4,eL:-.8,eR:-.8}],[1.75,{}]],
  stum:[[0,{}],[.18,{pitch:.35,sp:.45,zL:1.1,zR:.9,aL:-.6,lL:-.9,kL:.9}],[.55,{}]],
+ cavaco:[[0,{}],[.12,{pitch:.45,sp:.5,aL:-1.4,aR:.4,zL:1.2,zR:.7,lL:-.9,kL:.9,lR:.3,kR:.3}],[.3,{pitch:.55,sp:.55,aL:.5,aR:-1.5,zL:.7,zR:1.3,lR:-1,kR:1,lL:.3,kL:.4,roll:.15}],[.5,{pitch:.45,sp:.45,aL:-1.2,aR:.3,zL:1.1,lL:-.9,kL:.9,lR:.2,kR:.3,roll:-.15}],[.72,{pitch:.25,sp:.3,aL:-.4,aR:-.6,lR:-.5,kR:.6}],[1,{}]],
+ agach:[[0,{}],[.15,{pitch:.5,sp:.5,aL:-1.2,aR:-1.2,lL:-.8,kL:1}],[.35,{pitch:.9,sp:.75,g:.3,aL:-1.55,eL:-.15,aR:-.8,lL:-1.35,kL:1.9,lR:-.4,kR:1.6,hd:-.2}],[.68,{pitch:.85,sp:.7,g:.3,aL:-1.55,eL:-.15,aR:-.6,lL:-1.35,kL:1.9,lR:-.4,kR:1.6}],[.92,{pitch:.4,sp:.4,lL:-.7,kL:.9,aL:-.6}],[1.15,{}]],
  dive:[[0,{lL:-.7,kL:1.2,lR:-.7,kR:1.2,sp:.3}],[.2,{roll:1,py:.2,aL:-2.7,aR:-2.7,zL:.1,zR:.1,kL:.3,kR:.6}],[.42,{roll:1.5,py:.35,aL:-2.9,aR:-2.9,kR:.4,kL:.2}],[.62,{roll:1.5,g:1,aL:-2.8,aR:-2.8,kL:.4,kR:.8,lR:-.5}],[.95,{roll:1.4,g:1,aL:-1.5,aR:-1.5,eL:-.8,eR:-.8,kL:.8,kR:1.1,lL:-.4,lR:-.7}],[1.3,{g:.62,roll:.25,pitch:.35,sp:.45,lL:-1.5,kL:1.9,lR:-.25,kR:1.9,aL:-.7,aR:-.7,eL:-.9,eR:-.9}],[1.55,{sp:.45,lL:-.8,kL:1.1,lR:-.4,kR:.9,aL:-.5,aR:-.5,eL:-.9,eR:-.9}],[1.75,{}]],
  mao:[[0,{aL:-.7,aR:-.7,eL:-1.4,eR:-1.4,zL:-.1,zR:-.1}],[.18,{aR:-2.2,zR:.5,eR:-1.5,aL:-1.3,eL:-.2,zL:.2,ty:-.55,sp:-.12,lL:-.45,kL:.25,lR:.3,kR:.35}],[.34,{aR:-2.35,zR:.1,eR:-.15,aL:-.2,eL:-.8,ty:.25,sp:.28,lL:-.5,kL:.35,lR:.45,kR:.5}],[.48,{aR:-.7,eR:-.3,aL:.4,ty:.45,sp:.4,lL:-.35,kL:.3,lR:.3,kR:.6}],[.75,{}]],
  agacha:[[0,{}],[.18,{sp:.95,hd:-.3,lL:-1.35,kL:1.75,lR:-.75,kR:1.75,aL:-.9,aR:-.9,eL:-.1,eR:-.1,zL:-.1,zR:-.1}],[.36,{sp:.6,lL:-1,kL:1.3,lR:-.6,kR:1.3,aL:-.7,aR:-.7,eL:-1.5,eR:-1.5,zL:-.12,zR:-.12}],[.75,{aL:-.7,aR:-.7,eL:-1.5,eR:-1.5,zL:-.12,zR:-.12,sp:.12}]],
