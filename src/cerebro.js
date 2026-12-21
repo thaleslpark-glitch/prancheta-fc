@@ -6,7 +6,7 @@ const val=(s,x,y)=>{const g=prog(s,x),d=toGoal(s,x,y);return .015+.09*g*g+.5*Mat
 function lane(s,x0,y0,x1,y1,v=14,hi=0){const dx=x1-x0,dy=y1-y0,L=hyp(dx,dy)||1;let m=-9;for(const q of act11(1-s)){const u=cl(((q.x-x0)*dx+(q.y-y0)*dy)/(L*L),hi?.88:.08,1),d=hyp(x0+dx*u-q.x,y0+dy*u-q.y);m=Math.max(m,u*L/v-Math.max(0,d-1.1)/6.6-.22)}return 1/(1+Math.exp(m*5+.3))}
 function xgOf(o,kind='chute'){const s=o.s,b=M.b,dg=toGoal(s,b.x,b.y),k=keeper(1-s),gk=gkN(k,kind,dg),at=(kind==='penalti'?atr(o,'fin')*.3+ha(o,'fri')*.4+ha(o,'par')*.3:kind==='falta'?ha(o,'par'):atr(o,kind==='cabeca'||kind==='peixinho'?'cab':'fin')+hab(o.p,'fri')*.15)+2;
  const fz=HUM.on&&o.s===HUM.s&&kind==='chute'?1-iaAjuste().fecha*.35:1;
- return kind==='penalti'?cl(.77+(at-gk)*.008,.55,.9):kind==='falta'?cl(.09+(at-gk)*.005,.03,.2):cl((1*Math.exp(-dg/13)-.012)*KIND[kind][0]*(1-Math.abs(b.y-34)/52)*(1+(at-gk)*.012)*(free(o.x,o.y,s)<2?.75:1.15)*fz,.015,.6)}
+ return kind==='penalti'?cl(.77+(at-gk)*.008,.55,.9):kind==='falta'?cl(.09+(at-gk)*.005,.03,.2):cl((1*Math.exp(-dg/13)-.012)*KIND[kind][0]*(1-Math.abs(b.y-34)/52)*(1+(at-gk)*.012)*(free(o.x,o.y,s)<2?.75:1.15)*fz*(M.sd[s].sty==='alas'&&M.alvoC===o&&kind!=='chute'?1.8:1),.015,.6)}
 function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op=act11(1-s),pa=atr(o,'pas'),g0=prog(s,o.x),fech=op.filter(z=>dist(z,b.x,b.y)<12).length>=3;
  for(const q of act11(s)){if(q===o||(q.slot==='G'&&(o.slot!=='D'||g0>.35)))continue;const d=dist(q,o.x,o.y);if(d<3.5||d>60)continue;const of=!opt.free&&prog(s,q.x)>ln+.006;
   const add=(x,y,hi,sp)=>{x=cl(x,1.5,W-1.5);y=cl(y,1.5,H-1.5);const l=hyp(x-b.x,y-b.y);let P=lane(s,b.x,b.y,x,y,hi?13:14,hi);
@@ -20,7 +20,7 @@ function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op
 function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
  if(cross){const q=act11(s).filter(q=>q!==o&&q.slot!=='G').map(q=>({q,v:(inBox(s,q.x,q.y)?16:-6)+prog(s,q.x)*12+Math.min(free(q.x,q.y,s),6)*1.4+atr(q,'cab')*.12-(!opt.free&&prog(s,q.x)>ln+.006&&R()>.2?26:0)+R()*6})).sort((a,b)=>b.v-a.v)[0].q;c={q,d:dist(q,o.x,o.y),hi:1,of:!opt.free&&prog(s,q.x)>ln+.006};
   // v28: o cruzamento vai para um ponto da área (entre a marca do pênalti e a pequena área), e quem ataca a bola corre para lá
-  if(!opt.c){const gx=px(s,1),X0=gx-dir(s)*(9+R()*4),Y0=34+(o.y<34?1:-1)*(R()*7-2),q2=act11(s).filter(p=>p!==o&&p.slot!=='G'&&p.slot!=='D'&&!(HUM.on&&p===HUM.p)&&!(prog(s,p.x)>ln+.006&&!opt.free)).map(p=>({p,v:-dist(p,X0,Y0)+atr(p,'cab')*.08+R()*3})).sort((a,b)=>b.v-a.v)[0];
+  if(!opt.c){const gx=px(s,1),pp=M.sd[s].sty==='alas'&&R()<.6,X0=gx-dir(s)*(pp?6+R()*3:9+R()*4),Y0=pp?34+(o.y<34?-1:1)*(1.5+R()*2.5):34+(o.y<34?1:-1)*(R()*7-2),q2=act11(s).filter(p=>p!==o&&p.slot!=='G'&&p.slot!=='D'&&!(HUM.on&&p===HUM.p)&&!(prog(s,p.x)>ln+.006&&!opt.free)).map(p=>({p,v:-dist(p,X0,Y0)+atr(p,'cab')*.08+R()*3})).sort((a,b)=>b.v-a.v)[0];
    // o ponto fica no caminho do atacante até a área, só até onde ele chega enquanto a bola voa
    if(q2){const p=q2.p,dd=dist(p,X0,Y0),T=.62+dist(o,X0,Y0)*.034,k=dd>0?Math.min(1,T*6.2/dd):1,X=p.x+(X0-p.x)*k,Y=p.y+(Y0-p.y)*k;if(inBox(s,X,Y)){c.q=p;c.x=X;c.y=Y;c.of=false;c.d=dist(o,X,Y)}}}}
  if(!c)c=opts(o,opt)[0];if(!c){const q=closest(s,o.x,o.y).filter(q=>q!==o)[0];c={q,d:dist(q,o.x,o.y),x:q.x,y:q.y,hi:1}}
