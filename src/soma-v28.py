@@ -12,6 +12,8 @@ nomes=set(re.findall(r"lance\('([^']+)'",src))|{'Matada no peito','Domínio de c
 nomes|=set(re.findall(r"novo1\('([^']+)'",src))
 p=M.get('min',4)/4 or 1
 print('PARTIDAS',p,'| trocas de posse/partida %.1f | posses < 0,6 s: %d%% | bola louca/partida %.1f | viradas bruscas/jogador-min %.3f | calcanhar %d, para ninguém %d'%(M['trocas']/p,round(100*M['curtas']/max(1,M['trocas'])),M['loucas']/p,M['viradas']/max(1e-9,M['jm']),M['calc'],M['calcNada']))
+if M.get('pos'):
+    print('JOGO posses/partida %.1f | passes/posse %.2f | posses com 3+ passes %d%% | 5+ %d%% | recupera no ataque %d%% | contra-ataques com chute/partida %.2f | chutes/partida %.1f | de fora da área %d%%'%(M['pos']/p,M['passes']/M['pos'],100*M['seq3']/M['pos'],100*M['seq5']/M['pos'],100*M['recAlta']/M['pos'],M['contra']/p,M['chutes']/p,100*M['chuteFora']/max(1,M['chutes'])))
 print('ESTAT',{k:S[k] for k in sorted(S)})
 zero=sorted(n for n in nomes if not any(k.startswith(n.strip()) for k in V))
 print('LANCES',', '.join('%s %d'%(k,v) for k,v in sorted(V.items(),key=lambda x:-x[1])))
