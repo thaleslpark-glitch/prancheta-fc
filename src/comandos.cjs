@@ -1,4 +1,5 @@
 // testa os comandos do técnico apertando as teclas de verdade, com o relógio da simulação
+{const s0=process.env.SEMENTE??(/comandos\d?\.cjs$/.test(process.argv[1]||'')?'7':'');if(s0!==''){let a=(+s0||7)>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}} // v28: semente fixa nos testes de comandos (SEMENTE=n troca; as sondas seguem variadas)
 const fs=require('fs');const js=fs.readFileSync(process.argv[2]||__dirname+'/../prancheta-fc.html','utf8').split('<script>').pop().split('</script>')[0];
 const el=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='querySelectorAll'?()=>[]:k==='length'?0:el(),set:()=>true,apply:()=>el()});
 const OUV={};global.document={querySelector:s=>s==='#app'?el():null,querySelectorAll:()=>[],addEventListener(t,f){(OUV[t]=OUV[t]||[]).push(f)},createElement:()=>el()};global.window={};global.localStorage={getItem:()=>null,setItem(){},removeItem(){}};
