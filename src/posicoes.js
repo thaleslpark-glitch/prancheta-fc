@@ -51,7 +51,7 @@ function vao(s,x,ys){let b=ys[0],m=-9;ys.forEach((y,i)=>{const f=Math.min(free(x
 function posto(p,s,has,bp,line,ow,dl,tx,ty,sp){const K=papel(s);if(!K||p.slot==='G'||p.prs===M.t||p.cob===M.t||M.run&&M.run.p===p)return[tx,ty,sp];const b=M.b,f=p.fn,lat=p.by<.5?-1:1,bl=b.y<34?-1:1,aberta=Math.abs(b.y-34)>13;
  if(has){if(ow&&p.slot==='M'&&apoio(s,ow).includes(p))return[tx,ty,sp];
   // cruzamento à vista: cada um ataca um lugar da área
-  if(bp>.76&&aberta&&(p.slot==='A'||f==='inf'||f==='arm')){const mx=Math.max(line-.004,bp-.01);
+  if(bp>(M.sd[s].sty==='alas'?.62:.76)&&aberta&&(p.slot==='A'||f==='inf'||f==='arm'||M.sd[s].sty==='alas'&&p.slot==='M'&&f!=='vol'&&Math.abs(p.by-.5)<.25)){const mx=Math.max(line-.004,bp-.01);
    if(f==='arm')return[px(s,.82),34+bl*3,7];if(f==='pivo')return[px(s,Math.min(mx,.9)),34-bl*1,7.4];if(f==='inf')return[px(s,Math.min(mx,.87)),34+bl*5,7.4];
    if(f==='ponta'&&lat===bl)return[tx,ty,sp];return lat===bl?[px(s,Math.min(mx,.945)),34+bl*3.5,7.6]:[px(s,Math.min(mx,.93)),34-bl*6,7.4]}
   if(p.slot==='D'){const far=act11(1-s).reduce((m,q)=>q.slot==='G'?m:Math.min(m,prog(s,q.x)),1);
