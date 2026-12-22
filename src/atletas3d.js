@@ -44,7 +44,7 @@ ATL.veste=function(i,p,o){if(!ATL.ok||!ATL.sc)return;const id=p?p.p.id:5,mod=o.r
  if(A&&A.mod!==mod){A.obj.parent?.remove(A.obj);A=null}
  if(!A){const R=new ATL.fab.Rig(ATL_clona(ATL.base[mod]));ATL_prepara(R);A={R,obj:R.obj,mod,malha:R.a.malhas[0]};ATL.sc.add(R.obj);ATL.lista[i]=A}
  const velho=A.malha.material;const t=o.t,num=o.med?'+':o.g?'1':p?String(p.i+1):'',nome=p?p.p.n.split(' ').pop():'',sig=t?ATL_semAcento(t.n).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase():'';
- ATL.fab.vestir(A.R,ATL_unif(o),num,nome,sig);if(velho!==A.malha.material&&velho.userData.U){velho.userData.U.uNum.value.dispose();velho.dispose()}
+ ATL.fab.vestir(A.R,ATL_unif(o),num,nome,sig);if(gfx==='ultra'){soldaU(A.malha.geometry);kitU(A.malha.material,!!M.rain);chuteiraU(A.R,id,o.ref||o.med)}if(velho!==A.malha.material&&velho.userData.U){velho.userData.U.uNum.value.dispose();velho.dispose()}
  A.alt=(o.ref?1.06:1.03+hsh(id,5)*.11+(o.g?.04:0))};
 let _aq,_aq2,_av;
 // copia a pose do esqueleto do jogo para os atletas (chamado antes de cada desenho)

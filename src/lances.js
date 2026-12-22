@@ -169,17 +169,18 @@ function trocas(dt){for(const s of[0,1])for(const q of M.sd[s].pl){const c=q.tro
   const vaiA=(x,y,v)=>{const dx=x-c.mx,dy=y-c.my,d=hyp(dx,dy);c.ma=Math.atan2(dx,dy);if(d<v*dt){c.mx=x;c.my=y;return true}c.mx+=dx/d*v*dt;c.my+=dy/d*v*dt;return false};
   // v28: maca em etapas: pousa ao lado, os maqueiros agacham, erguem o jogador, deitam na maca e só então levantam
   const sm=v=>{v=cl(v,0,1);return v*v*(3-2*v)},ends=(x,y,a,r)=>[{x:x+Math.sin(a)*r,y:y+Math.cos(a)*r},{x:x-Math.sin(a)*r,y:y-Math.cos(a)*r}];
-  if(c.f===0){c.mv=1;c.mh=.62;c.ck=0;if(c.P==null){const a=q.yaw||0;c.P={x:q.x,y:q.y,a,mx:q.x-Math.sin(a)*.45+Math.cos(a),my:q.y-Math.cos(a)*.45-Math.sin(a)}}if(vaiA(c.P.mx,c.P.my,3.2)){c.f=1;c.e=0;c.mv=0;c.ma0=c.ma}}
+  if(c.f===0){c.mv=1;c.mh=.8;c.ck=0;if(c.P==null){const a=q.yaw||0;c.P={x:q.x,y:q.y,a,mx:q.x-Math.sin(a)*.45+Math.cos(a),my:q.y-Math.cos(a)*.45-Math.sin(a)}}if(vaiA(c.P.mx,c.P.my,3.2)){c.f=1;c.mv=0;c.ma0=c.ma;c.gi=Math.max(0,Math.abs(ang(c.P.a-c.ma))*1.3/1.9);c.e=-c.gi}}
+  else if(c.f===1&&c.e<0){/* antes de pousar, os dois dão a volta andando até alinhar a maca com o caído (antes giravam agachados, deslizando) */q.vx=q.vy=0;c.e=Math.min(0,c.e+dt);const k=1+c.e/c.gi;c.ma=c.ma0+ang(c.P.a-c.ma0)*(k<.12?k*k/.24:k>.88?.88-(1-k)*(1-k)/.24:k-.06)/(.88);c.mh=.8;c.ck=0;c.mv=1;c.fe=null;c.vira=false}
   else if(c.f===1){q.vx=q.vy=0;const e=c.e+=dt,P=c.P,a=P.a,cx=Math.cos(a),cy=-Math.sin(a),B={x:P.x-Math.sin(a)*.45,y:P.y-Math.cos(a)*.45},me=ends(c.mx,c.my,a,1.3);
-   c.ma=c.ma0+ang(a-c.ma0)*sm(e/.7);c.mh=.62-.46*sm(e/.7);let s=sm((e-1.4)/1.4);q.x=P.x+cx*s;q.y=P.y+cy*s;q.yaw=a;q.alto=s>0?.16*s+.5*Math.sin(Math.PI*s):0;
+   c.ma=a;c.mh=.8-.64*sm(e/.7);let s=sm((e-1.4)/1.4);q.x=P.x+cx*s;q.y=P.y+cy*s;q.yaw=a;q.alto=s>0?.16*s+.5*Math.sin(Math.PI*s):0;
    const be=ends(B.x+cx*s,B.y+cy*s,a,1.1);let fe;
    if(e<.7){fe=ends(c.mx,c.my,c.ma,1.3);c.ck=.5*sm(e/.7);c.mv=0}
    else if(e<1.4){const k=sm((e-.7)/.7);fe=me.map((m,i)=>({x:m.x+(be[i].x-m.x)*k,y:m.y+(be[i].y-m.y)*k}));c.ck=.5+.5*k;c.mv=1}
    else if(e<2.8){fe=be;c.ck=1-.6*Math.sin(Math.PI*s);c.mv=0}
    else if(e<3.4){const k=sm((e-2.8)/.6);fe=be.map((m,i)=>({x:m.x+(me[i].x-m.x)*k,y:m.y+(me[i].y-m.y)*k}));c.ck=1;c.mv=1}
-   else{const k=sm((e-3.4)/.8);fe=me;c.mh=.16+.46*k;q.alto=c.mh;c.ck=1-k;c.mv=0}
+   else{const k=sm((e-3.4)/.8);fe=me;c.mh=.16+.64*k;q.alto=c.mh;c.ck=1-k;c.mv=0}
    c.fe=fe;c.vira=e<3.4;if(e>=4.2){c.f=2;q.alto=1;c.fe=null;c.ck=0;c.vira=false}}
-  else if(c.f===2){c.mv=1;c.mh=.62;const ty=c.lado<0?-4.2:H+4.2,h=Math.atan2(0,ty-c.my),df=ang(h-c.ma);c.ma+=cl(df,-dt*1.6,dt*1.6);const v=2.1*Math.max(0,Math.cos(df));let ok=false;if(Math.abs(c.my-ty)<v*dt+.01){c.my=ty;ok=true}else c.my+=Math.sign(ty-c.my)*v*dt;q.x=c.mx+Math.sin(c.ma)*.45;q.y=c.my+Math.cos(c.ma)*.45;q.vx=q.vy=0;q.yaw=c.ma;if(ok){c.vazia={x:c.mx,y:c.my};trocaFim(q)}}
+  else if(c.f===2){c.mv=1;c.mh=.8;const ty=c.lado<0?-4.2:H+4.2,h=Math.atan2(0,ty-c.my),df=ang(h-c.ma);c.ma+=cl(df,-dt*1.6,dt*1.6);const v=2.1*Math.max(0,Math.cos(df));let ok=false;if(Math.abs(c.my-ty)<v*dt+.01){c.my=ty;ok=true}else c.my+=Math.sign(ty-c.my)*v*dt;q.x=c.mx+Math.sin(c.ma)*.45;q.y=c.my+Math.cos(c.ma)*.45;q.vx=q.vy=0;q.yaw=c.ma;if(ok){c.vazia={x:c.mx,y:c.my};trocaFim(q)}}
   else if(c.f===3){move(q,cl(q.x,W/2-22,W/2+22),c.lado<0?-1:H+1,1.7,dt,false);if(q.y<0||q.y>H)trocaFim(q)}
   else if(c.f===4){if(c.vazia){c.mx=c.vazia.x;c.my+=(c.lado)*dt*2;if(Math.abs(c.my-34)>42)c.vazia=null}
    move(q,q.x,c.lado<0?2.5:H-2.5,4.2,dt,false);if(q.y>1.5&&q.y<H-1.5){q.off=false;q.troca=null;limpa()}}
