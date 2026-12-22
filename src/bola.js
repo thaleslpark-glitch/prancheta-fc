@@ -8,7 +8,7 @@ const velRol=(d,T)=>{const{k,a}=ROL();return Math.max(0,(d+a*T/k)*k/(1-Math.exp(
 // ===== CONDUÇÃO: toquinhos para a frente; quanto mais rápido, mais longe a bola vai e mais tempo fica exposta =====
 const ALC=.88; // alcance do pé
 // tempo entre um toque e o próximo: andando 0,45 s · correndo 0,8 s · em disparada 1,2 s (quem dribla bem toca mais curto)
-function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(!(HUM.on&&o===HUM.p)&&free(o.x,o.y,o.s)<3)T*=.8;return T}
+function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(HUM.on&&o===HUM.p){if(!HUM.corre)T*=.72}else if(free(o.x,o.y,o.s)<3)T*=.8;return T}
 const rumoDe=o=>o.rumo||{x:Math.sin(o.yaw||0),y:Math.cos(o.yaw||0),v:hyp(o.vx,o.vy)};
 // para onde o dono da bola corre: segue o rumo com a bola no pé; com ela adiantada, vai buscá-la
 function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r.x+dy*r.y;
@@ -39,7 +39,7 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  if(o.tq>0||b.tv||b.z>.5||o.slot==='G')return;
  const v=hyp(o.vx,o.vy),vb=hyp(b.vx,b.vy),al=vb>.6?(b.vx*r.x+b.vy*r.y)/vb:1;
  // para frear ou virar, o jogador estica a perna e alcança um pouco mais longe
- if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:ALC))return;
+ if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:hu&&!HUM.corre?ALC+.15:ALC))return;
  if(r.v<.5){if(vb>.5||d>.62||d<.25){const T=Math.max(.3,v/15),tx=o.x+o.vx*T*.5+Math.sin(o.yaw||0)*.45,ty=o.y+o.vy*T*.5+Math.cos(o.yaw||0)*.45;b.tv={o,x:cl((tx-b.x)/T,-6,6),y:cl((ty-b.y)/T,-6,6),t:.12};o.tq=.3;o.tqT=M.t}return}
  const L=M.ped&&M.ped.n?PEDL:.42+Math.min(v,9)*.02,fr=dx*r.x+dy*r.y,la=Math.abs(dx*r.y-dy*r.x),fecha=(o.vx-b.vx)*r.x+(o.vy-b.vy)*r.y>-.15||r.v<5&&vb>r.v+2;
  if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(hu?16:13,velRol(l,T));

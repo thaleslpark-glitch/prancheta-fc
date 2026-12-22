@@ -14,7 +14,7 @@ function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op
    if(of)P*=R()<.1?.9:.05;P*=cl(1.06-l*.006-(hi?.1:0)-(92-pa)*.004,.2,1);
    const gain=prog(s,x)-g0,bon=gain*(.2+.03*sd.tac)+(({toque:l<15?.007:-.004,longo:hi?.014:0,alas:Math.abs(y-34)>19?.01:0,contra:gain>.06?.012:0,meio:l<16&&Math.abs(y-34)<16&&gain>0?.01:0})[sd.sty]||0)+(M.tr>0&&gain>.08?.015:0)+(M.run&&M.run.p===q?.045:0)+(M.ast===q&&!(M.run&&M.run.p===q)?-.012:0)+(q.slot==='D'&&Math.abs(y-34)>22&&gain>.04&&prog(s,x)>.6?.018:0)+(P>.68&&g0>.3&&g0<.8&&Math.abs(y-34)>15&&Math.abs(b.y-34)<14?(sd.sty==='alas'?.03:sd.sty==='meio'?0:.014):0)+(sd.sty==='alas'&&P>.6&&Math.abs(y-34)>15&&gain>-.02&&g0>.15?.02+(prog(s,x)>.5?.025:0):0)+(sd.sty==='meio'&&Math.abs(y-34)<15&&l<20&&P>.6&&gain>-.01?.012:0)+(P>.72&&fech&&(y-34)*(b.y-34)<0&&Math.abs(y-b.y)>22&&Math.abs(y-34)>12?.02:0)+(q.fn==='arm'?.008:0)+(q.fn==='pivo'&&!sp?.008:0)+(Math.abs(px(s,1)-x)<16.5&&Math.abs(y-34)<18?.045:0)+gostoPasse(o,sp,P,l);
    L.push({q,d:l,of,x,y,hi,sp,P,v:P*val(s,x,y)*(1+Math.min(free(x,y,s),8)*.05)-(1-P)*(.05+val(1-s,x,y)*.55)+bon+R()*.014})};
-  const T=d/15;if(!opt.hi)add(q.x+q.vx*T*.7,q.y+q.vy*T*.7,0,0);if(d>17||opt.hi)add(q.x+q.vx*T*.5,q.y+q.vy*T*.5,1,0);
+  const T=d/(13.5+d*.22),Th=.75+d*.034;if(!opt.hi)add(q.x+q.vx*T,q.y+q.vy*T,0,0);if(d>17||opt.hi)add(q.x+q.vx*Th*.85,q.y+q.vy*Th*.85,1,0);
   if(q.slot!=='D'&&!opt.free&&prog(s,q.x)>g0-.03&&g0>.3){const z=7+R()*6;add(q.x+D*z,q.y+(34-q.y)*(g0>.6?.28:.1),0,1);if(d>15)add(q.x+D*(z+3),q.y+(34-q.y)*.15,1,1)}}
  return L.sort((a,c)=>c.v-a.v)}
 function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;

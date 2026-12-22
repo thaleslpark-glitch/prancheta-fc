@@ -964,7 +964,7 @@ const velRol=(d,T)=>{const{k,a}=ROL();return Math.max(0,(d+a*T/k)*k/(1-Math.exp(
 // ===== CONDUÇÃO: toquinhos para a frente; quanto mais rápido, mais longe a bola vai e mais tempo fica exposta =====
 const ALC=.88; // alcance do pé
 // tempo entre um toque e o próximo: andando 0,45 s · correndo 0,8 s · em disparada 1,2 s (quem dribla bem toca mais curto)
-function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(!(HUM.on&&o===HUM.p)&&free(o.x,o.y,o.s)<3)T*=.8;return T}
+function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(HUM.on&&o===HUM.p){if(!HUM.corre)T*=.72}else if(free(o.x,o.y,o.s)<3)T*=.8;return T}
 const rumoDe=o=>o.rumo||{x:Math.sin(o.yaw||0),y:Math.cos(o.yaw||0),v:hyp(o.vx,o.vy)};
 // para onde o dono da bola corre: segue o rumo com a bola no pé; com ela adiantada, vai buscá-la
 function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r.x+dy*r.y;
@@ -995,7 +995,7 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  if(o.tq>0||b.tv||b.z>.5||o.slot==='G')return;
  const v=hyp(o.vx,o.vy),vb=hyp(b.vx,b.vy),al=vb>.6?(b.vx*r.x+b.vy*r.y)/vb:1;
  // para frear ou virar, o jogador estica a perna e alcança um pouco mais longe
- if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:ALC))return;
+ if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:hu&&!HUM.corre?ALC+.15:ALC))return;
  if(r.v<.5){if(vb>.5||d>.62||d<.25){const T=Math.max(.3,v/15),tx=o.x+o.vx*T*.5+Math.sin(o.yaw||0)*.45,ty=o.y+o.vy*T*.5+Math.cos(o.yaw||0)*.45;b.tv={o,x:cl((tx-b.x)/T,-6,6),y:cl((ty-b.y)/T,-6,6),t:.12};o.tq=.3;o.tqT=M.t}return}
  const L=M.ped&&M.ped.n?PEDL:.42+Math.min(v,9)*.02,fr=dx*r.x+dy*r.y,la=Math.abs(dx*r.y-dy*r.x),fecha=(o.vx-b.vx)*r.x+(o.vy-b.vy)*r.y>-.15||r.v<5&&vb>r.v+2;
  if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(hu?16:13,velRol(l,T));
@@ -1387,7 +1387,7 @@ function opts(o,opt){const s=o.s,sd=M.sd[s],ln=offLine(s),b=M.b,D=dir(s),L=[],op
    if(of)P*=R()<.1?.9:.05;P*=cl(1.06-l*.006-(hi?.1:0)-(92-pa)*.004,.2,1);
    const gain=prog(s,x)-g0,bon=gain*(.2+.03*sd.tac)+(({toque:l<15?.007:-.004,longo:hi?.014:0,alas:Math.abs(y-34)>19?.01:0,contra:gain>.06?.012:0,meio:l<16&&Math.abs(y-34)<16&&gain>0?.01:0})[sd.sty]||0)+(M.tr>0&&gain>.08?.015:0)+(M.run&&M.run.p===q?.045:0)+(M.ast===q&&!(M.run&&M.run.p===q)?-.012:0)+(q.slot==='D'&&Math.abs(y-34)>22&&gain>.04&&prog(s,x)>.6?.018:0)+(P>.68&&g0>.3&&g0<.8&&Math.abs(y-34)>15&&Math.abs(b.y-34)<14?(sd.sty==='alas'?.03:sd.sty==='meio'?0:.014):0)+(sd.sty==='alas'&&P>.6&&Math.abs(y-34)>15&&gain>-.02&&g0>.15?.02+(prog(s,x)>.5?.025:0):0)+(sd.sty==='meio'&&Math.abs(y-34)<15&&l<20&&P>.6&&gain>-.01?.012:0)+(P>.72&&fech&&(y-34)*(b.y-34)<0&&Math.abs(y-b.y)>22&&Math.abs(y-34)>12?.02:0)+(q.fn==='arm'?.008:0)+(q.fn==='pivo'&&!sp?.008:0)+(Math.abs(px(s,1)-x)<16.5&&Math.abs(y-34)<18?.045:0)+gostoPasse(o,sp,P,l);
    L.push({q,d:l,of,x,y,hi,sp,P,v:P*val(s,x,y)*(1+Math.min(free(x,y,s),8)*.05)-(1-P)*(.05+val(1-s,x,y)*.55)+bon+R()*.014})};
-  const T=d/15;if(!opt.hi)add(q.x+q.vx*T*.7,q.y+q.vy*T*.7,0,0);if(d>17||opt.hi)add(q.x+q.vx*T*.5,q.y+q.vy*T*.5,1,0);
+  const T=d/(13.5+d*.22),Th=.75+d*.034;if(!opt.hi)add(q.x+q.vx*T,q.y+q.vy*T,0,0);if(d>17||opt.hi)add(q.x+q.vx*Th*.85,q.y+q.vy*Th*.85,1,0);
   if(q.slot!=='D'&&!opt.free&&prog(s,q.x)>g0-.03&&g0>.3){const z=7+R()*6;add(q.x+D*z,q.y+(34-q.y)*(g0>.6?.28:.1),0,1);if(d>15)add(q.x+D*(z+3),q.y+(34-q.y)*.15,1,1)}}
  return L.sort((a,c)=>c.v-a.v)}
 function pass(o,cross,opt={}){const s=o.s,sd=M.sd[s],ln=offLine(s);let c=opt.c;
@@ -1633,7 +1633,7 @@ function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||
  if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
  if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
- if(m<.15)return encontro(p)||[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
+ if(m<.15)return encontro(p)||[p.x,p.y,0,true];if(M.tgt===p&&!M.own&&M.ft<M.fd+.4){const e=encontro(p);if(e)return[e[0]+HUM.dx/m*1.5,e[1]+HUM.dy/m*1.5,Math.max(e[2],v),e[3]]}return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
  let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;
