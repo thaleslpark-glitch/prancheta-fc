@@ -71,7 +71,24 @@ Object.assign(KF,{maca:[[0,{g:1,pitch:-1.5,sp:.05,hd:.25,aL:-.15,aR:-.25,zL:.35,
 // instantes em que o pé encosta na bola em cada drible
 const TOQ={toquinho:[.18],coca:[.1,.3],chapeu:[.22],carret:[.3,.42],elast:[.14,.3],croq:[.12,.26],sola:[.14,.34],cruyff:[.32],ginga:[.4],fchute:[.42],letra:[.24],pedal:[.95,1.15],ped1:[9],divid:[.17],dom:[.12],stand:[.16]};
 Object.assign(DUR,{pedal:1.3});
-KF.ped1=[[0,{}],[.09,{lR:-.6,kR:1.1,wR:-.35,sp:.2,zL:.85,zR:.75,kL:.35,roll:-.14,ty:-.2}],[.2,{lR:-.5,kR:.9,wR:.55,roll:.24,ty:.35,sp:.2,kL:.42,zL:.95,zR:.8}],[.3,{lR:-.1,kR:.4,wR:.28,roll:.1,sp:.15,kL:.3}],[.36,{}]];
+// v26: o pé sobe mais e passa por cima da bola, que fica embaixo do corpo
+KF.ped1=[[0,{}],[.06,{lR:-1.35,kR:1.05,wR:-.5,sp:.2,kL:.38,roll:-.16}],[.12,{lR:-1.215,kR:1.05,wR:.8,roll:.26,sp:.2,kL:.42}],[.18,{lR:-.15,kR:.45,wR:.3,kL:.3}],[.24,{}]];
 KF.pedal=[[0,{}],[.14,{lR:-.6,kR:1.15,wR:-.32,sp:.18,zL:.85,zR:.75,kL:.35,roll:-.12,ty:-.2}],[.28,{lR:-.45,kR:.95,wR:.5,roll:.22,ty:.35,sp:.18,kL:.4,zL:.9,zR:.8}],[.42,{lR:-.1,kR:.4,wR:.25,roll:.1,sp:.15,kL:.3}],
  [.56,{lL:-.6,kL:1.15,wL:-.32,sp:.18,kR:.35,roll:.12,ty:.2,zL:.75,zR:.85}],[.7,{lL:-.45,kL:.95,wL:.5,roll:-.22,ty:-.35,sp:.18,kR:.4,zL:.8,zR:.9}],[.84,{lL:-.1,kL:.4,wL:.25,roll:-.1,sp:.15,kR:.3}],
  [.95,{lR:-.35,kR:.5,tR:.8,sp:.22,roll:.2,zL:.8,zR:.7,kL:.35}],[1.15,{lR:-.65,kR:.35,tR:.9,sp:.3,roll:.25,ty:.3,kL:.4,zL:.9,zR:.7}],[1.3,{}]];
+
+// v28: 13 defesas novas do goleiro (lado direito; o lado esquerdo é espelhado com m=-1)
+Object.assign(KF,{
+ gk_mao1:[[0,{}],[.12,{zR:1.7,aR:-.4,eR:-.1,roll:-.25,lR:-.3,kR:.5,kL:.3,sp:.15}],[.3,{zR:1.95,aR:-.5,eR:0,roll:-.35,lR:-.2,kR:.4,kL:.5,sp:.2,hd:.1}],[.6,{}]],
+ gk_alto2:[[0,{}],[.12,{py:.12,aL:-2.6,aR:-2.6,eL:-.1,eR:-.1,kL:.5,kR:.5}],[.3,{py:.3,aL:-3,aR:-3,eL:0,eR:0,hd:.3,sp:-.15}],[.55,{aL:-1.6,aR:-1.6,eL:-1.2,eR:-1.2}],[.8,{}]],
+ gk_tapa:[[0,{lL:-.5,kL:1,lR:-.5,kR:1}],[.15,{py:.35,aR:-3,zR:.4,eR:0,aL:-1,kL:.6,kR:.3,hd:.35,sp:-.2,roll:-.2}],[.35,{py:.45,aR:-3.1,zR:.6,eR:0,aL:-.6,hd:.4,sp:-.25,roll:-.25}],[.7,{}]],
+ gk_encaixa:[[0,{}],[.12,{sp:.6,hd:-.3,aL:-1.2,aR:-1.2,eL:-.6,eR:-.6,kL:.7,kR:.7,lL:-.4,lR:-.4}],[.3,{sp:.85,hd:-.4,aL:-.9,aR:-.9,eL:-1.8,eR:-1.8,zL:-.2,zR:-.2,kL:.9,kR:.9,lL:-.6,lR:-.6}],[.75,{sp:.3,aL:-.7,aR:-.7,eL:-1.6,eR:-1.6}]],
+ gk_ajoelha:[[0,{}],[.15,{g:.25,sp:.8,hd:-.4,lL:-1.4,kL:1.6,lR:.2,kR:2.2,aL:-1.1,aR:-1.1,eL:-.2,eR:-.2}],[.4,{g:.3,sp:.9,hd:-.4,lL:-1.5,kL:1.7,lR:.3,kR:2.3,aL:-.9,aR:-.9,eL:-1,eR:-1}],[.75,{sp:.3,aL:-.7,aR:-.7,eL:-1.5,eR:-1.5}],[.95,{}]],
+ gk_perna:[[0,{}],[.12,{g:.3,roll:-.3,lR:-.2,kR:0,wR:-1.2,lL:-1.2,kL:1.6,sp:.3,aR:-.5,zL:.8}],[.3,{g:.45,roll:-.4,lR:-.15,kR:0,wR:-1.4,lL:-1.4,kL:1.9,sp:.35,aR:-.6,zL:.9}],[.8,{g:.2,lL:-.6,kL:.9}],[1,{}]],
+ gk_peito:[[0,{}],[.1,{sp:-.25,hd:.2,aL:-.4,aR:-.4,zL:.5,zR:.5,eL:-1.4,eR:-1.4,kL:.4,kR:.4}],[.25,{sp:-.35,pitch:-.15,hd:.25,aL:-.3,aR:-.3,zL:.6,zR:.6,eL:-1.6,eR:-1.6}],[.6,{}]],
+ gk_cabeca:[[0,{}],[.1,{sp:-.15,hd:-.35,aL:-1,aR:-1,eL:-1.8,eR:-1.8,kL:.3,kR:.3}],[.25,{sp:-.3,pitch:-.2,hd:-.45}],[.6,{}]],
+ gk_domina:[[0,{}],[.15,{lR:-.6,kR:.5,aL:-.4,aR:-.4,sp:.2}],[.35,{lR:-.2,kR:.9,sp:.5,aL:-1,aR:-1,eL:-.4,eR:-.4,hd:-.3}],[.6,{sp:.7,lL:-.6,kL:.9,aL:-1.2,aR:-1.2,eL:-.8,eR:-.8,hd:-.4}],[.85,{aL:-.7,aR:-.7,eL:-1.5,eR:-1.5}],[1.05,{}]],
+ gk_abafa:[[0,{sp:.4,lL:-.8,kL:1.2,lR:-.8,kR:1.2}],[.2,{pitch:1.2,g:.6,py:.1,aL:-2.4,aR:-2.4,zL:-.2,zR:-.2,eL:-.8,eR:-.8,kL:.6,kR:.9,lL:.2,lR:.1}],[.45,{pitch:1.45,g:1,aL:-1.4,aR:-1.4,eL:-1.7,eR:-1.7,zL:-.25,zR:-.25,kL:1,kR:1.2,sp:.4}],[.95,{pitch:1.4,g:1,aL:-1,aR:-1,eL:-1.8,eR:-1.8,kL:1.4,kR:1.4,sp:.5}],[1.35,{g:.5,pitch:.5,sp:.5,lL:-1.4,kL:1.8,kR:1.8,aL:-.7,aR:-.7,eL:-1.5,eR:-1.5}],[1.6,{}]],
+ gk_carrinho:[[0,{}],[.15,{roll:-.9,g:.6,lR:-.3,kR:.2,wR:-.4,lL:-.9,kL:1.4,aR:-1.6,zR:1,aL:-1.4,eL:-.6,sp:.2}],[.4,{roll:-1.2,g:1,lR:-.2,kR:.1,wR:-.5,lL:-1,kL:1.6,aR:-1.2,zR:.6,eR:-.8,aL:-1.2,eL:-1,sp:.35}],[.9,{roll:-.8,g:.8,aL:-.8,aR:-.8,eL:-1.5,eR:-1.5,lL:-1.2,kL:1.7}],[1.25,{}]],
+ gk_espalma:[[0,{lL:-.5,kL:.9,lR:-.5,kR:.9}],[.15,{py:.25,roll:-.6,aR:-2.4,zR:1.2,eR:0,aL:-1,zL:.6,kL:.6,kR:.2,lL:-.4}],[.32,{py:.3,roll:-.8,aR:-2.6,zR:1.4,eR:0,aL:-.8,zL:.8}],[.6,{g:.4,roll:-.6}],[.9,{}]],
+ gk_soco:[[0,{lL:-.4,kL:.9,lR:-.4,kR:.9}],[.12,{py:.25,aL:-1.6,aR:-1.6,eL:-1.9,eR:-1.9,kL:.5,kR:.2,sp:-.1}],[.25,{py:.4,aL:-2.5,aR:-2.5,eL:-.1,eR:-.1,hd:.3,sp:-.25}],[.55,{}]]});

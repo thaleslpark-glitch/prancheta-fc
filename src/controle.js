@@ -11,6 +11,14 @@ const DRK=['pedalada','coca','vaca','elastico','caneta','lencol','cruyff','meial
 const HVEL=1.15; // quem o técnico controla corre 15% mais
 const teclas=new Set(),agora=()=>performance.now();
 // S e A esperam 150 ms: se o outro vier junto, vira o combo A+S
+// v28: bola alta perto do jogador: A, S, D ou C cabeceiam (cada tecla para um lado)
+function cabTecla(k){const p=HUM.p,b=M.b;if(!HUM.on||!p||M.own||M.wait>0||M.mira||!['KeyA','KeyS','KeyD','KeyC'].includes(k))return false;const kk={KeyA:'a',KeyS:'s',KeyD:'d',KeyC:'c'}[k],c=HUM.cab;
+ if(c&&c.k===kk&&!c.pulo&&M.t-c.t<.45&&cabH()){c.pulo=1;return true} // 2º toque na mesma tecla: pula
+ const T=chegaCab(p);if(T==null)return false;
+ if(kk==='a'&&T>.5&&act11(1-p.s).some(o=>o.slot!=='G'&&dist(o,p.x,p.y)<2))return false; // bola ainda longe e marcador colado: A é carrinho
+ HUM.cab={t:M.t,k:kk,pulo:0,T};return true}
+// em quanto tempo a bola alta chega à altura da cabeça perto do jogador (null = não dá para cabecear)
+function chegaCab(p){const B=M.b;if(B.z>.8&&B.z<2.6&&dist(p,B.x,B.y)<1.7)return 0;if(!M.hi||B.z<.3&&B.vz<=0)return null;const q=M.b={...B};let t=0,r=null;try{while(t<1.5){physics(.04);t+=.04;if(q.z>1&&q.z<2.6&&(dist(p,q.x,q.y)-1.3)/7<=t+.1){r=t;break}if(q.z<.2&&q.vz<=0)break}}finally{M.b=B}return r}
 function humAS(k){const t=agora();if(HUM.pc&&HUM.pc.k!==k&&t-HUM.pc.t<150){HUM.pc=null;HUM.fila.push('combo')}else HUM.pc={k,t}}
 // X tem duas funções, separadas pelo tempo (ms): toque curto = pedalada; segurado = disparada
 // toque: solta antes de 180 · sequência: até 320 entre um toque e outro · corre: segurado por 120 · sai: no meio das pedaladas, segurado por 200
@@ -20,7 +28,7 @@ function humCorre(t=agora()){const x=HUM.x;if(!x.b||t-x.ini<(x.n>=3?XT.sai:XT.co
 function humTeclado(e,baixo){if(!HUM.on||!M||M.done)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  const k=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k)||/^Key[XSADCZWQ]$/.test(k))e.preventDefault();
  if(baixo){if(teclas.has(k))return;teclas.add(k);if(miraTecla(k,1))return;
-  if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX(1,e.timeStamp||agora());else if(k==='KeyD'){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}
+  if(cabTecla(k)){}else if(k==='KeyS'||k==='KeyA')humAS(k);else if(k==='KeyX')humX(1,e.timeStamp||agora());else if(k==='KeyD'){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}
   else if(k==='KeyC')HUM.fila.push('vaca');else if(k==='KeyZ')HUM.fila.push('z');else if(k==='KeyW')HUM.fila.push('enfia');else if(k==='KeyQ')HUM.fila.push('troca');
   else if(/^Digit[1-8]$/.test(k))HUM.fila.push('dr:'+DRK[+k.slice(5)-1])}
  else{teclas.delete(k);if(miraTecla(k,0))return;if(k==='KeyX')humX(0,e.timeStamp||agora());if(k==='KeyD'&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}}}
@@ -31,9 +39,10 @@ function lerEntrada(){let x=0,y=0;const t=c=>teclas.has(c);if(t('ArrowRight'))x+
  let cr=t('ShiftLeft')||t('ShiftRight');
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
  if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.25){x=ax;y=-ay}const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,nv=i=>b(i)&&!gpAnt[i];if(M.mira){for(const[i,c]of[[0,'KeyS'],[3,'KeyA'],[1,'KeyD'],[5,'KeyC']]){if(nv(i))miraTecla(c,1);if(!b(i)&&gpAnt[i])miraTecla(c,0)}gpAnt=gp.buttons.map(q=>q.pressed)}else{if(nv(2))humX(1);if(!b(2)&&gpAnt[2])humX(0);
-  if(nv(0))humAS('KeyS');if(nv(3))humAS('KeyA');if(nv(5))HUM.fila.push('vaca');if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
+  if(nv(0)&&!cabTecla('KeyS'))humAS('KeyS');if(nv(3)&&!cabTecla('KeyA'))humAS('KeyA');if(nv(5)&&!cabTecla('KeyC'))HUM.fila.push('vaca');if(nv(1)&&cabTecla('KeyD'))gpAnt[1]=true;if(nv(7))HUM.fila.push('z');if(nv(4))HUM.fila.push('troca');
   if(nv(1)){if(M.own&&M.own.s!==HUM.s)HUM.fila.push('bote');else HUM.segura={a:'chute',t:agora()}}if(!b(1)&&gpAnt[1]&&HUM.segura){HUM.forca=Math.min(1,(agora()-HUM.segura.t)/900);HUM.fila.push('chute');HUM.segura=null}
   [12,13,14,15].forEach((i,j)=>{if(nv(i))HUM.fila.push('dr:'+DRK[j])});gpAnt=gp.buttons.map(q=>q.pressed)}}
+ HUM.diag=Math.abs(x)>.38&&Math.abs(y)>.38; // v28: 2 setas juntas = carrinho de lado
  HUM.corre=humCorre()||cr;
  if(HUM.pc&&agora()-HUM.pc.t>=150){HUM.fila.push(HUM.pc.k==='KeyS'?'s':'a');HUM.pc=null}
  // direção da tela -> campo, conforme a câmera
@@ -53,9 +62,10 @@ function humTrocaManual(){const s=HUM.s,b=M.b,L=act11(s).filter(p=>p.slot!=='G')
 const VCOR=7,VDIS=8.6;
 function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||p.tk&&p.tk.livre)return[tx,ty,sp,look];if(M.pend&&M.pend.o===p)return[tx,ty,sp,look];
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
- if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?1.5:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?3.9:2.7)*HVEL:v};return cond(p)}
+ if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
- if(m<.15)return[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
+ if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
+ if(m<.15)return encontro(p)||[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
  let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;

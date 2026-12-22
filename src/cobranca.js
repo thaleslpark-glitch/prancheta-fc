@@ -5,7 +5,7 @@ const MIRA={goleiro:{m:'ang',n:'Goleiro',t:'<b>Setas</b> giram a mira · <b>A</b
  livre:{m:'ang',n:'Tiro livre',t:'<b>Setas</b> giram a mira · <b>S</b> passe · <b>A</b> lançamento (segure: mais longe) · <b>D</b> chutão'},
  lateral:{m:'pt',n:'Lateral',t:'<b>Setas</b> levam o alvo · <b>S</b> curto, no pé · <b>A</b> longo, no alvo (segure: mais forte)'},
  escanteio:{m:'pt',n:'Escanteio',t:'<b>Setas</b> levam o alvo · <b>A</b> cruzamento alto (segure: mais forte) · <b>D</b> rasante e forte · <b>S</b> curto'},
- falta:{m:'gol',n:'Falta',t:'<b>Setas</b> miram no gol · <b>Z</b> e <b>C</b> dão efeito · <b>D</b> segure a força e solte · <b>A</b> levanta na área · <b>S</b> toca curto'},
+ falta:{m:'gol',n:'Falta',t:'<b>Setas</b> miram no gol · <b>Z</b> e <b>C</b> dão efeito · <b>D</b> segure a força e solte (chute direto) · <b>A</b> lança na área · <b>S</b> toca curto'},
  penalti:{m:'gol',n:'Pênalti',t:'<b>Setas</b> miram no gol · <b>D</b> segure a força e solte (força demais sobe)'}};
 const TMIRA=12,TFORCA=950;
 const humCobra=(s,k)=>HUM.on&&!HUM.bot&&s===HUM.s&&!M.skip&&!simu&&!!MIRA[k]&&(!M.dis||k==='penalti');
@@ -59,7 +59,7 @@ function bateBarreira(o,s,dg,txt){const b=M.b,v=hyp(b.vx,b.vy)||1;let h=null;for
 function miraPts(){const mi=M.mira;if(!mi)return null;const b=M.b,o=mi.o,f=mi.seg?forcaM(mi):mi.ok?mi.f:.5,k=mi.ok||mi.seg?.k||(mi.m==='gol'?'D':'A'),L=[];let T,v,sw=0,z0=mi.k==='lateral'?2:b.z;const a0=[b.x,b.y];
  if(mi.m==='gol'&&k==='D'){const gx=px(o.s,1),dg=toGoal(o.s,b.x,b.y);T=dg/velM(f);sw=mi.k==='falta'?mi.c*13:0;v=[(gx-b.x)/T,(mi.y-b.y)/T-sw*T/2,(mi.z-z0+GR*T*T/2)/T];for(let i=1;i<=20;i++){const t=T*i/20*.72;L.push([a0[0]+v[0]*t,a0[1]+v[1]*t+sw*t*t/2,Math.max(.1,z0+v[2]*t-GR*t*t/2)])}return{L,gol:[gx,mi.y,mi.z],f,k}}
  const al=alvoMira(mi,k,f);T=al.hi?al.T:1;v=[(al.x-a0[0])/T,(al.y-a0[1])/T,al.hi?(al.zt-z0+GR*T*T/2)/T:0];for(let i=1;i<=24;i++){const t=T*i/24;L.push([a0[0]+v[0]*t,a0[1]+v[1]*t,al.hi?Math.max(.1,z0+v[2]*t-GR*t*t/2):.1])}return{L,alvo:[al.x,al.y],q:al.q,f,k}}
-function hudMira(){const e=$('#mira');if(!e)return;const mi=M.mira,v=mi&&!M.rep&&!M.done;e.style.display=v?'block':'none';if(!v)return;const f=mi.seg?forcaM(mi):0,h=`<b>${MIRA[mi.k].n}: ${mi.o.p.n}</b><p>${mi.k==='goleiro'&&!mi.o.hold?MIRA.meta.t:MIRA[mi.k].t}</p>`;if(e.h0!==h){e.h0=h;e.innerHTML=h+'<u><s></s></u>'}const s=e.querySelector('s');s.style.width=Math.round(f*100)+'%';s.style.background=f>.9&&mi.m==='gol'?'#ff4030':f>.5?'#ffd23f':'#6be36b'}
+function hudMira(){const e=$('#mira');if(!e)return;const mi=M.mira,v=mi&&!M.rep&&!M.done;e.style.display=v?'block':'none';if(!v)return;const f=mi.seg?forcaM(mi):0,h=`<b>${MIRA[mi.k].n}: ${mi.o.p.n}</b><p>${mi.k==='goleiro'&&!mi.o.hold?MIRA.meta.t:MIRA[mi.k].t}</p>`;if(e.h0!==h){e.h0=h;e.innerHTML=h+'<u><s></s></u>'}const s=e.querySelector('s');s.style.width=Math.round(f*100)+'%';if(mi.k==='falta')tutFalta(e,mi,f);s.style.background=f>.9&&mi.m==='gol'?'#ff4030':f>.5?'#ffd23f':'#6be36b'}
 // no pênalti contra, as setas também escolhem o lado do goleiro
 function defendePen(){if(!M.esc||M.esc.v||!M.rit||M.rit.k!=='penalti'||M.rit.s===HUM.s)return;const D=dir(M.rit.s),g=Math.abs(HUM.dy)>.5?Math.sign(HUM.dy):teclas.has('KeyS')?0:null;if(g==null)return;document.querySelector(`#cto [data-x="${g*D}"]`)?.click()}
 
@@ -68,3 +68,9 @@ function pula(){if(!M||M.done)return false;const gol=M.cel&&M.inNet&&M.wait>.5&&
 document.addEventListener('keydown',e=>{if(!M||e.repeat||$('#dlg')?.open)return;const c=e.code;if(/^(Space|Enter|Escape)$/.test(c)||M.rep&&/^Key[XSADC]$/.test(c))if(pula()){e.preventDefault();e.stopImmediatePropagation()}},true);
 // a torcida só aparece no gol quando o placar pede: 3x0 e 3x1 sempre; 3 gols ou 2 de vantagem às vezes, nunca no começo
 function mostraTorc(s){const g=M.sc[s],d=g-M.sc[1-s];if(g===3&&d>=2)return true;if(g>3&&d>=2)return R()<.6;return(g>=3||d>=2)&&mn()>=25&&R()<.45}
+
+// v28: tutorial ao vivo da falta: o que a força e o efeito fazem, com dica pela distância (nas 3 primeiras faltas aparece completo)
+function tutFalta(e,mi,f){let d=e.querySelector('.tut');if(!d){d=document.createElement('div');d.className='tut';d.style.cssText='margin-top:6px;font-size:12px;line-height:1.35;opacity:.95';e.appendChild(d);let n=0;try{n=+localStorage.getItem('prancheta_tutFalta')||0;localStorage.setItem('prancheta_tutFalta',n+1)}catch(x){}mi.tutN=n}
+ const dg=toGoal(mi.o.s,M.b.x,M.b.y),c=mi.c,fz=f<=0?'segure D para encher':f<.35?'fraca: a bola cai antes do gol':f<.75?'boa: passa a barreira e desce':f<.9?'forte: vai no ângulo':'demais: a bola sobe',ef=Math.abs(c)<.08?'reto':(c>0?'curva para um lado':'curva para o outro')+' ('+Math.round(Math.abs(c)*100)+'%)',
+  dica=dg<21?'Perto: força média e muito efeito, por cima da barreira.':dg<30?'Média distância: força 60 a 80% e um pouco de efeito.':'Longe: chute com força alta e pouco efeito, ou lance na área com A.',
+  h=`<p>Força: <b>${f>0?Math.round(f*100)+'% · ':''}${fz}</b><br>Efeito (C e Z): <b>${ef}</b><br>${dica}</p>`+(mi.tutN<3?'<p><b>Como bater:</b> 1) mire com as setas onde a bola deve entrar; 2) dê efeito com C ou Z (segure para curvar mais); 3) segure D, olhe a barra e solte. Verde é fraco, amarelo é bom, vermelho sobe.</p>':'');if(d.h0!==h){d.h0=h;d.innerHTML=h}}

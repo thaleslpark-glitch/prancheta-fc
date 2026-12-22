@@ -1,6 +1,6 @@
 // ===== DADOS DA CAMPANHA =====
 const CUPR=[4,12,20,29],CUPN=['Oitavas','Quartas','Semifinal','Final'],CUPP=[1,2,4,12];
-const STY={toque:'Toque de bola',longo:'Lançamentos',alas:'Jogo pelas pontas',contra:'Contra-ataque'},PRS=['Esperar atrás','Pressão normal','Pressão alta'],HRD=['Leal','Normal','Dura'];
+const STY={toque:'Toque de bola',longo:'Lançamentos',alas:'Jogo pelas pontas',contra:'Contra-ataque',meio:'Pelo meio (tabelas)'},PRS=['Esperar atrás','Pressão normal','Pressão alta'],HRD=['Leal','Normal','Dura'];
 const PAT_OF=[{n:'Padaria do Zé',fix:1.1,vit:0},{n:'Pneus 2 Irmãos',fix:.7,vit:1},{n:'Sorvete Polar',fix:.3,vit:2}];
 const hsh=(a,b)=>{let x=(a+1)*374761393+(b+1)*668265263;x=(x^(x>>>13))*1274126177;return((x^(x>>>16))>>>0)/4294967296};
 const ATR={vel:['Velocidade',{G:-12,D:0,M:1,A:4}],fin:['Finalização',{G:-40,D:-9,M:0,A:4}],pas:['Passe',{G:-8,D:-2,M:4,A:0}],des:['Desarme',{G:-25,D:4,M:0,A:-10}],dri:['Drible',{G:-30,D:-6,M:2,A:4}],cab:['Cabeceio',{G:-20,D:3,M:-3,A:2}],dom:['Domínio',{G:-22,D:-4,M:3,A:3}],cru:['Cruzamento',{G:-30,D:1,M:3,A:-2}]},AK=Object.keys(ATR);
