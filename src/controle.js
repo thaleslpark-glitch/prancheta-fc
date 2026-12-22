@@ -62,7 +62,7 @@ function humTrocaManual(){const s=HUM.s,b=M.b,L=act11(s).filter(p=>p.slot!=='G')
 const VCOR=7,VDIS=8.6;
 function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||p.tk&&p.tk.livre)return[tx,ty,sp,look];if(M.pend&&M.pend.o===p)return[tx,ty,sp,look];
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
- if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
+ if(M.own===p){if(p.slot==='G'&&M.gkJoga!==p)return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
  if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
  if(m<.15)return encontro(p)||[p.x,p.y,0,true];if(M.tgt===p&&!M.own&&M.ft<M.fd+.4){const e=encontro(p);if(e)return[e[0]+HUM.dx/m*1.5,e[1]+HUM.dy/m*1.5,Math.max(e[2],v),e[3]]}return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}

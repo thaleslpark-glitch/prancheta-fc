@@ -1,6 +1,6 @@
 // ===== MIRA DO TÉCNICO: goleiro, falta, pênalti, escanteio, lateral, tiro de meta e tiro livre =====
 // três jeitos de mirar: 'ang' gira a direção (a força dá a distância), 'pt' leva o alvo pelo campo, 'gol' escolhe o ponto do gol
-const MIRA={goleiro:{m:'ang',n:'Goleiro',t:'<b>Setas</b> giram a mira · <b>A</b> lançamento, procura companheiro (segure: mais longe) · <b>C</b> com a mão, na direção exata · <b>S</b> saída curta · <b>D</b> chutão'},
+const MIRA={goleiro:{m:'ang',n:'Goleiro',t:'<b>Setas</b> andam com a bola na mão · <b>A</b> chute de goleiro procurando companheiro (segure: mais longe) · <b>D</b> chutão de goleiro · <b>S</b> arremesso de mão rasteiro · <b>C</b> arremesso de mão reto e alto · <b>X</b> larga a bola no chão e sai jogando'},
  meta:{m:'ang',n:'Tiro de meta',t:'<b>Setas</b> giram a mira · <b>A</b> lançamento (segure: mais longe) · <b>S</b> saída curta · <b>D</b> chutão'},
  livre:{m:'ang',n:'Tiro livre',t:'<b>Setas</b> giram a mira · <b>S</b> passe · <b>A</b> lançamento (segure: mais longe) · <b>D</b> chutão'},
  lateral:{m:'pt',n:'Lateral',t:'<b>Setas</b> levam o alvo · <b>S</b> curto, no pé · <b>A</b> longo, no alvo (segure: mais forte)'},
@@ -13,10 +13,10 @@ function abreMira(k,o,x,y){const D=dir(o.s),g=px(o.s,1);HUM.p=o;HUM.fila=[];HUM.
  return M.mira={k,o,m:MIRA[k].m,a:Math.atan2(D,0),t:0,f:0,seg:null,ok:null,c:0,x:k==='escanteio'?g-D*8:k==='lateral'?cl(o.x+D*7,3,W-3):g,y:k==='lateral'?(y<34?11:H-11):34,z:k==='penalti'?.8:1.7}}
 const forcaM=mi=>mi.seg?Math.min(1,(agora()-mi.seg.t)/TFORCA):0;
 // tecla durante a mira: aperta começa a força, solta executa; devolve true se a tecla foi usada aqui
-function miraTecla(c,baixo){const mi=M&&M.mira;if(!mi)return false;const k=({KeyS:'S',KeyA:'A',KeyD:'D',KeyC:'C'})[c];if(!k||k==='C'&&mi.m==='gol')return /^Key[XZWQC]$/.test(c);
+function miraTecla(c,baixo){const mi=M&&M.mira;if(!mi)return false;if(c==='KeyX'&&mi.k==='goleiro'&&mi.o.hold){if(baixo&&!mi.ok)largaGk(mi.o);return true}const k=({KeyS:'S',KeyA:'A',KeyD:'D',KeyC:'C'})[c];if(!k||k==='C'&&mi.m==='gol')return /^Key[XZWQC]$/.test(c);
  if(baixo){if(!mi.ok)mi.seg={k,t:agora()}}else if(mi.seg&&mi.seg.k===k&&!mi.ok){mi.f=forcaM(mi);mi.ok=k;mi.seg=null}return true}
 function miraPasso(dt){const mi=M.mira;if(!mi)return;const o=mi.o;mi.t+=dt;const m=hyp(HUM.dx,HUM.dy);
- if(mi.m==='ang'){if(m>.25)mi.a+=cl(ang(Math.atan2(HUM.dx,HUM.dy)-mi.a),-2.4*dt,2.4*dt);if(!o.act)o.yaw=(o.yaw||0)+ang(mi.a-(o.yaw||0))*Math.min(1,dt*9)}
+ if(mi.m==='ang'){if(mi.k==='goleiro'&&o.hold&&!o.act){const s=o.s;if(m>.25){const ux=HUM.dx/m,uy=HUM.dy/m,v=3.2*Math.min(1,m),nx=o.x+ux*v*dt,ny=o.y+uy*v*dt;mi.a+=cl(ang(Math.atan2(ux,uy)-mi.a),-5*dt,5*dt);if(area(s,nx,ny,-.6)){o.x=nx;o.y=ny;o.vx=ux*v;o.vy=uy*v}else{o.vx=o.vy=0}}else{o.vx*=.8;o.vy*=.8}}else if(m>.25)mi.a+=cl(ang(Math.atan2(HUM.dx,HUM.dy)-mi.a),-2.4*dt,2.4*dt);if(!o.act)o.yaw=(o.yaw||0)+ang(mi.a-(o.yaw||0))*Math.min(1,dt*9)}
  else if(mi.m==='pt'){if(m>.15){mi.x+=HUM.dx*13*dt;mi.y+=HUM.dy*13*dt}mi.x=cl(mi.x,2,W-2);mi.y=cl(mi.y,2,H-2);if(mi.k==='lateral'){const d=dist(o,mi.x,mi.y),mx=24;if(d>mx){mi.x=o.x+(mi.x-o.x)/d*mx;mi.y=o.y+(mi.y-o.y)/d*mx}if((!o.act||o.act.k==='ergue'&&o.act.t>1.6)&&M.maoB===o)go(o,'ergue',{face:Math.atan2(mi.x-o.x,mi.y-o.y),t:.5})}}
  else{const D=dir(o.s);mi.y=cl(mi.y+HUM.ux*D*3.4*dt,28.6,39.4);mi.z=cl(mi.z+HUM.uy*1.9*dt,.15,3.1);if(mi.k==='falta')mi.c=cl(mi.c+((teclas.has('KeyC')?1:0)-(teclas.has('KeyZ')?1:0))*D*1.5*dt,-1,1)}}
 // companheiro na direção da mira; com d, prefere quem está perto dessa distância
@@ -24,7 +24,7 @@ function procura(o,a,d,mx=70){const s=o.s,ln=offLine(s);let b=null,v=9;for(const
 // para onde a bola vai com a tecla k e a força f (serve para a cobrança e para o desenho da mira)
 function alvoMira(mi,k,f){const o=mi.o,s=o.s,D=dir(s),b=M.b,mao=!!o.hold,ux=Math.sin(mi.a),uy=Math.cos(mi.a),P=(d)=>[cl(o.x+ux*d,1,W-1),cl(o.y+uy*d,1,H-1)],perto=(x,y,r=99)=>{const q=closest(s,x,y).find(q=>q!==o);return q&&dist(q,x,y)<r?q:null};let x,y,q=null,hi=1,T=0,zt=.3,cross=0,tp,ex=0;
  if(mi.m==='ang'){if(k==='C'&&!mao)k='S';
-  if(k==='C'){[x,y]=P(12+f*22);q=perto(x,y,10);T=.32+dist(o,x,y)/21;zt=.15;ex=1}
+  if(k==='C'){[x,y]=P(14+f*24);q=perto(x,y,10);T=.45+dist(o,x,y)/19;zt=mao?1.1:.15;ex=1}
   else if(k==='S'){q=procura(o,mi.a,0,28);[x,y]=q?[q.x+q.vx*.5,q.y+q.vy*.5]:P(14);q=q||perto(x,y,9);hi=0}
   else if(k==='A'){const d=24+f*36;q=procura(o,mi.a,f<.12?0:d);if(q){T=.75+dist(o,q.x,q.y)*.034;x=q.x+q.vx*T*.5;y=q.y+q.vy*T*.5;zt=.9}else{[x,y]=P(d);q=perto(x,y,14)}}
   else{[x,y]=P(46+f*18);q=perto(x,y,14);zt=0}
@@ -41,8 +41,10 @@ function cobraHum(k,o,c){const b=M.b,tiroG=k==='penalti'||k==='falta'&&c.ok==='D
  const al=alvoMira(c,c.ok,c.f);
  if(k==='lateral'){M.mira=null;go(o,'throw',{face:Math.atan2(al.x-o.x,al.y-o.y)});b.z=1.9;M.own=null;M.maoXY=null;M.pend={t:.42,o,hand:true,fn(){release(o);b.z=2;daMao(o);M.tgt=al.q;const d=dist(o,al.x,al.y);fly(cl(al.x,1,W-1),cl(al.y,1,H-1),al.T||.45+d*.034,al.hi?al.zt:.5)}};return}
  corre(o,()=>mandaBola(o,al))}
+// v28: X larga a bola no chão; o goleiro domina e joga como jogador de linha até perder a bola
+function largaGk(o){const b=M.b,f=o.yaw||0;M.mira=null;o.hold=false;M.gkJoga=o;go(o,'dom',{m:pe(o.p)});Object.assign(b,{x:o.x+Math.sin(f)*.55,y:o.y+Math.cos(f)*.55,z:0,vx:o.vx,vy:o.vy,vz:0});M.think=.6;HUM.p=o;say(`${o.p.n} larga a bola no chão e sai jogando.`)}
 // goleiro com a bola em jogo: o técnico escolhe; depois de 7 s ele decide sozinho
-function miraGoleiro(){const o=M.own,g=o&&o.s===HUM.s&&o.slot==='G'&&!M.pend&&!(M.wait>0)&&!M.go&&!M.skip&&!simu&&!M.dis,mi=M.mira;if(!g){if(mi&&mi.k==='goleiro')M.mira=null;return}
+function miraGoleiro(){const o=M.own;if(M.gkJoga&&M.gkJoga!==o)M.gkJoga=null;if(M.gkJoga&&o===M.gkJoga&&!o.hold)return;const g=o&&o.s===HUM.s&&o.slot==='G'&&!M.pend&&!(M.wait>0)&&!M.go&&!M.skip&&!simu&&!M.dis,mi=M.mira;if(!g){if(mi&&mi.k==='goleiro')M.mira=null;return}
  if(!mi||mi.o!==o||mi.k!=='goleiro'){if(o.act&&o.act.k==='dive')return;abreMira('goleiro',o);return}if(mi.ok){perfil('goleiro_'+mi.ok);mandaBola(o,alvoMira(mi,mi.ok,mi.f));return}
  if(mi.t>7&&!mi.seg&&(mi.r=(mi.r||0)-.04)<=0){mi.r=.25;decide(o)}}
 // chute mirado: velocidade, erro pela qualidade do cobrador e pelo excesso de força, e alcance do goleiro

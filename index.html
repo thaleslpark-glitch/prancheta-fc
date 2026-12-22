@@ -831,7 +831,7 @@ function pontoCab(){if(M.cabL===M.land)return M.cabP;M.cabL=M.land;M.cabP=null;c
 function offCheck(p){if(!M.offs||p!==M.tgt)return false;M.offs=false;st(p.s,'imp');say(`Impedimento de ${p.p.n}.`);snd('apito');big('IMPEDIMENTO');const x=p.x,y=p.y;setPiece('livre',1-p.s,x,y);return true}
 
 // Desarmes: em pé ou de carrinho, resolvidos no instante do contato
-function tackle(q,o){const d=dist(q,M.b.x,M.b.y),pt=porTras(q,o),mata=pt&&prog(o.s,o.x)>.5&&act11(q.s).filter(z=>z.slot!=='G'&&prog(o.s,z.x)>prog(o.s,o.x)).length<=2,sl0=HUM.on&&q===HUM.p&&HUM.carr!=null?HUM.carr:mata?R()<(novo1('Cartão vermelho')?.9:.022)&&!q.yc:d>1.35&&R()<(pt?.02:.3)+Math.max(0,M.sd[q.s].tac)*.1&&!(q.yc&&R()<.6);let sl=sl0;const nv=tenso(q.s);if(!sl&&!(HUM.on&&q===HUM.p)&&d>.9&&(!pt||(M.plano||[])[q.s])&&R()<nv*.22+(o.prov>M.rel?.1:0))sl=true;q.cd=sl?1.5:.95;go(q,sl?'slide':'stand');
+function tackle(q,o){if(o&&o.slot==='G'&&o.hold){q.cd=1.2;go(q,'stand');say(`${q.p.n} vai no goleiro com a bola nas mãos. Falta!`);foul(q,o,false,{cor:1,dir:1,grav:.6});return}const d=dist(q,M.b.x,M.b.y),pt=porTras(q,o),mata=pt&&prog(o.s,o.x)>.5&&act11(q.s).filter(z=>z.slot!=='G'&&prog(o.s,z.x)>prog(o.s,o.x)).length<=2,sl0=HUM.on&&q===HUM.p&&HUM.carr!=null?HUM.carr:mata?R()<(novo1('Cartão vermelho')?.9:.022)&&!q.yc:d>1.35&&R()<(pt?.02:.3)+Math.max(0,M.sd[q.s].tac)*.1&&!(q.yc&&R()<.6);let sl=sl0;const nv=tenso(q.s);if(!sl&&!(HUM.on&&q===HUM.p)&&d>.9&&(!pt||(M.plano||[])[q.s])&&R()<nv*.22+(o.prov>M.rel?.1:0))sl=true;q.cd=sl?1.5:.95;go(q,sl?'slide':'stand');
  let tipo=null;if(sl){const l=d||1,c=Math.abs(Math.cos(Math.atan2(q.x-o.x,q.y-o.y)-(o.yaw||0))),la=c<.72;tipo=la?'lado':'frente';const V=la?9:11;q.vx=(M.b.x-q.x)/l*V+o.vx*.5;q.vy=(M.b.y-q.y)/l*V+o.vy*.5;if(q.act){q.act.lado=la}}q.tk={t:sl?.24:.2,o,sl,tipo}}
 // v26: o jogador do técnico alcança mais longe e ganha a dividida com mais facilidade
 const DESH={al:1.25,pr:.26};
@@ -851,7 +851,7 @@ function setPiece(k,s,x,y,quem){limpa();M.mira=null;let barr=null;const hum=humC
  else if(k==='meta'){o=keeper(s);if(o.off)o=mine[0];G.set(o,[x-D*3.1,y+(y<34?-1.3:1.3)]);w=1.7;fn=()=>corre(o,()=>pass(o,false,{hi:R()<.6}))}
  else if(k==='penalti'){o=quem||cobr(s,'pen')||[...mine].sort((a,c)=>ha(c,'fri')+ha(c,'par')+atr(c,'fin')-ha(a,'fri')-ha(a,'par')-atr(a,'fin'))[0];G.set(o,[x-D*3.4,y+pe(o.p)*D*1.1]);G.set(k2,[gx-D*.3,34]);for(const t of[0,1])act11(t).forEach((p,i)=>{if(p!==o&&p!==k2&&(t!==s||p.slot!=='G')&&prog(s,G.get(p)[0])>.8)G.set(p,[gx-D*(18+R()*2),16+i*3.2+t*1.5])});if(M.dis)for(const t of[0,1])act11(t).forEach((p,i)=>{if(p!==o&&p!==k2)G.set(p,p.slot==='G'?[gx-D*7,49]:[52.5-(t?1.6:-1.6),(t?35:20)+i*1.25])});w=2.8;fn=()=>corre(o,()=>tiro(o,'penalti'))}
  else if(k==='falta'){o=cobr(s,'fal')||[...mine].sort((a,c)=>ha(c,'par')*2+atr(c,'fin')-ha(a,'par')*2-atr(a,'fin'))[0];G.set(o,[x-D*3,y+pe(o.p)*D*1.5]);const l=toGoal(s,x,y),wx=x+(gx-x)/l*9,wy=y+(34-y)/l*9,nx=-(34-y)/l,ny=(gx-x)/l;closest(1-s,x,y).slice(0,4).forEach((p,i)=>G.set(p,[wx+nx*(i-1.5)*.75,wy+ny*(i-1.5)*.75]));act11(s).filter(p=>p!==o&&p.slot==='A').forEach((p,i)=>G.set(p,[gx-D*(10+i),27+i*7]));w=2.5;barr=()=>{M.barr=closest(1-s,wx,wy).slice(0,4);M.barr.forEach(p=>go(p,'protege',{t:.3,face:Math.atan2(x-p.x,y-p.y)}))};fn=()=>{barr();corre(o,()=>tiro(o,'falta'))}}
- else{G.set(o,[x-D*1.9,y+.4]);w=1.2;fn=()=>corre(o,()=>pass(o,false,{free:1}))}
+ else{const gk=keeper(s);if(k==='livre'&&gk&&!gk.off&&area(s,x,y,1)){o=gk;for(const p of act11(s))if(p!==o&&p.slot!=='G'&&hyp(G.get(p)[0]-x,G.get(p)[1]-y)<6)G.get(p)[0]=x+D*(7+R()*4)}/* v28: falta na própria área, o goleiro bate */G.set(o,[x-D*1.9,y+.4]);w=1.2;fn=()=>corre(o,()=>pass(o,false,{free:1}))}
  M.sai=k==='meta'?s:null;if(k!=='penalti'&&k!=='falta'&&k!=='lateral')for(const p of act11(1-s)){const q=G.get(p);if(p.slot==='G')continue;if(k==='meta'&&area(s,q[0],q[1],2.5))q[0]=px(s,.158+(2.5+R()*5)/W);const d=hyp(q[0]-x,q[1]-y);if(d<9.6){const e=d||1;q[0]=cl(x+(q[0]-x)/e*9.8,1,W-1);q[1]=cl(y+(q[1]-y)/e*9.8,1,H-1)}}
  if(o.off)o=mine[0];M.cena=null;if(!M.skip&&RITW[k]){w=RITW[k]*(hum?.62:1);M.rit={k,s,o,x,y,e:0,p2:G.get(o),bar:k==='falta'?closest(1-s,x,y).slice(0,4):null};if(k!=='lateral')G.set(o,[x-D*.6,y+(k==='escanteio'?(y<34?-.5:.5):.2)]);if(k==='penalti')escolha(o,k2)}M.bate=o;M.sv=0;M.wait=w;let esp=0;M.after=function pronto(){const g=G.get(o);if(g&&dist(o,g[0],g[1])>.7&&esp++<(M.rit?16:30)){M.wait=.1;M.after=pronto;return}let mi=null;if(hum&&HUM.on&&!M.skip){mi=M.mira||abreMira(k,o,x,y);if(!mi.ok&&mi.t<TMIRA){M.wait=.05;M.after=pronto;return}if(!mi.ok)mi=null;else mi.barr=barr}M.mira=null;for(const[p,[a,c]]of G)if(dist(p,a,c)>4||p===o&&k==='lateral'){p.x=a;p.y=c}M.go=null;M.rit=null;M.para=k==='falta'||k==='penalti';for(const t of[0,1])for(const p of act11(t)){p.act=null;p.cd=Math.max(p.cd,p===o?0:.1)}if(k!=='falta'&&k!=='penalti'||!o.off){M.own=o;M.lastT=s;M.think=9;M.tried=new Set();if(mi)cobraHum(k,o,mi);else fn()}}}
 
@@ -995,7 +995,7 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  if(M.prox){const q=M.prox;if(q.o!==o||(q.t-=dt)<=0){M.prox=null;M.think=Math.min(M.think,.15)}else if(d<=ALC){M.prox=null;q.f();return}}
  // pedalando: a bola fica embaixo do corpo e acompanha o passo, para a perna passar por cima dela
  const Pd=M.ped;if(Pd&&Pd.o===o&&Pd.n&&b.z<.3&&o.slot!=='G'){const T=.14,f=o.yaw||0,tx=o.x+o.vx*T+Math.sin(f)*PEDL,ty=o.y+o.vy*T+Math.cos(f)*PEDL;b.tv={o,x:cl((tx-b.x)/T,-11,11),y:cl((ty-b.y)/T,-11,11),t:.08};return}
- if(o.tq>0||b.tv||b.z>.5||o.slot==='G')return;
+ if(o.tq>0||b.tv||b.z>.5||o.slot==='G'&&M.gkJoga!==o)return;
  const v=hyp(o.vx,o.vy),vb=hyp(b.vx,b.vy),al=vb>.6?(b.vx*r.x+b.vy*r.y)/vb:1;
  // para frear ou virar, o jogador estica a perna e alcança um pouco mais longe
  if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:hu&&!HUM.corre?ALC+.15:ALC))return;
@@ -1004,7 +1004,7 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(hu?16:13,velRol(l,T));
   b.tv={o,x:tx/l*s,y:ty/l*s,t:.12};o.tq=.2;o.tqT=M.t;o.nt=(o.nt||0)+1}}
 // bola longe do pé: quem chegar antes leva, sem falta
-function exposta(o){const b=M.b,da=dist(o,b.x,b.y);if(o.slot==='G'||da<1.02||b.z>.6||M.ped)return false;
+function exposta(o){const b=M.b,da=dist(o,b.x,b.y);if(o.slot==='G'&&M.gkJoga!==o||da<1.02||b.z>.6||M.ped)return false;
  for(const q of act11(1-o.s)){const bote=da>1.15&&q.act?.k==='stand'&&q.act.t<.35;if(!bote&&(q.cd>0||q.act||q.tk))continue;const g=q.slot==='G'&&prog(q.s,q.x)<.16,d=dist(q,b.x,b.y);if(d>(g?1.3:cl(.78+(da-.95)*.9,.78,1.35))||d>da-.12)continue;M.prox=null;q.tk=null;st(q.s,'des');nota(q,.1);M.lastT=q.s;o.cd=.35;if(g)go(q,'agacha',{bt:[b.x,b.y,b.z],ct:.04,face:Math.atan2(b.x-q.x,b.y-q.y)});give(q);q.hold=g;lance('Bola adiantada',q);if(R()<.35)say(`${o.p.n} adianta demais e ${q.p.n} fica com a bola.`);return true}return false}
 
 // ===== PEDALADA: 3º toque em X começa; cada X a mais é outra pedalada e corta um marcador =====
@@ -1061,7 +1061,8 @@ function encontro(p){const b=M.b;if(M.own||M.pend||M.shot||M.wait>0)return null;
  for(let t=0;t<=2.01;t+=.1){const e=(1-Math.exp(-.4*t))/.4,x=b.x+b.vx*e,y=b.y+b.vy*e;if(dist(p,x,y)<=6.5*t+.6||t>2)return[cl(x,.5,W-.5),cl(y,.5,H-.5),6.5,true]}return null}
 function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)<=0){p.tk=null;return}if(M.pend||M.shot)return;
  {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<CMIRA.cone){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}
- if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
+ if(o&&o.s!==p.s&&o.slot==='G'&&o.hold){if(dist(p,o.x,o.y)<1.15){p.tk=null;M.ped=M.prox=null;say(`${p.p.n} entra de carrinho no goleiro com a bola nas mãos!`);foul(p,o,true,{cor:2,dir:1,grav:.95})}}/* v28: rachar o goleiro = vermelho direto */
+ else if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
  else if(!o&&d<1.35&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}
 
 // ===== TENSÃO: sobe com o placar contra, as faltas sofridas e as provocações; no alto, o time perde a cabeça =====
@@ -1279,7 +1280,7 @@ function foul(q,o,sl,op={}){const s=o.s,sd=M.sd[q.s],pg=prog(s,o.x),box=inBox(s,
  if(!op.mao&&!box&&pg>.3&&gr<.45&&!(sl&&tras)&&R()<.35){const m=closest(s,M.b.x+dir(s)*3,M.b.y).find(p=>p!==o&&!p.act&&dist(p,M.b.x,M.b.y)<10);if(m&&free(m.x,m.y,s)>1.6){st(q.s,'fal');if(!LOCK[o.act?.k])go(o,'fall');o.cd=1.4;nota(q,-.1);lance('Lei da vantagem',m);say(`Falta em ${o.p.n}, mas o juiz dá a lei da vantagem.`);give(m);return}}
  const x=cl(op.mao?M.b.x:o.x,1,W-1),y=cl(op.mao?M.b.y:o.y,1,H-1);snd('apitoF');falta(s);st(q.s,'fal');if(!op.mao&&!LOCK[o.act?.k])go(o,pick(['fall','queda','qfrente','rola']));o.cd=0;nota(q,-.12);if(!op.nome&&!op.mao)dano(o,sl?tras?16:10:5,sl?'perna':'pe');
  let cor=0,mot='';if(sl&&tras&&ataque){cor=2;mot='carrinho por trás para matar a jogada'}else if(sl&&tras){cor=R()<.1*K?2:1;mot='carrinho por trás'}else{const r=R(),pv=(gr>=.8?.07:gr>=.6?.02:.002)*K,pa=(sl?.5:.16+gr*.7)*K+(ataque?.25:0);cor=r<pv?2:r<pv+pa?1:0;mot=op.mao?'mão na bola':ataque&&cor===1?'matou o contra-ataque':op.nome?op.nome.toLowerCase():sl?'carrinho imprudente':''}
- if(op.cor)cor=op.cor;if(cor===2&&!(sl&&tras&&ataque)&&!M.vit&&R()<.4)cor=1; // v28: juiz tolerante: parte dos vermelhos vira amarelo (só o carrinho por trás que mata o contra-ataque é sempre vermelho)
+ if(op.cor)cor=op.cor;if(cor===2&&!op.dir&&!(sl&&tras&&ataque)&&!M.vit&&R()<.4)cor=1; // v28: juiz tolerante: parte dos vermelhos vira amarelo (só o carrinho por trás que mata o contra-ataque é sempre vermelho)
  if(novo1('Cartão amarelo')&&!cor)cor=1;else if(novo1('Cartão vermelho')&&mn()>55)cor=2;
  const L=[],c=anota(q,cor,mot,L);if(!op.mao)say(`Falta${sl?tras?' de carrinho por trás':' de carrinho':''} de ${q.p.n} em ${o.p.n}.`);if(c){say(c);tensao(q.s,cor===2?12:4)}if(op.dois){const e=anota(o,1,mot,L);if(e)say(e)}if(sl&&tras)lance('Carrinho por trás com falta',q);
  const bx=inBox(s,x,y),seg=()=>{if(bx){say(op.mao?`PÊNALTI! Mão de ${q.p.n} na área.`:`PÊNALTI! ${q.p.n} derruba ${o.p.n} na área.`,'gol');const pen=()=>{big('PÊNALTI!');setPiece('penalti',s,px(s,1)-dir(s)*11,34)};if(R()<.35){say('O árbitro vai ao monitor do VAR.');big('VAR EM ANÁLISE');parado();M.go=null;M.wait=2.6;M.after=()=>{if(R()<.3){say('VAR: pênalti anulado, segue tiro livre para a defesa.');big('PÊNALTI ANULADO');setPiece('livre',1-s,x,y)}else{say('VAR: pênalti confirmado.');pen()}}}else pen();return}
@@ -1508,7 +1509,7 @@ function posto(p,s,has,bp,line,ow,dl,tx,ty,sp){const K=papel(s);if(!K||p.slot===
 const gostoChute=o=>{const K=papel(o.s);return!K?1:o.slot==='A'?K.chuA:o.slot==='D'||o.fn==='vol'?K.chuD:1},gostoDrible=o=>{const K=papel(o.s);return!K?0:o.fn==='ponta'?K.driP:o.slot==='D'&&o.fn!=='ala'||o.fn==='vol'?K.driD:0},gostoPasse=(o,sp,P,l)=>{const K=papel(o.s);return!K?0:o.fn==='arm'&&sp?K.enfA:(o.fn==='vol'||o.fn==='fica')&&P>.8&&l<20?K.segV:0};
 // ===== MIRA DO TÉCNICO: goleiro, falta, pênalti, escanteio, lateral, tiro de meta e tiro livre =====
 // três jeitos de mirar: 'ang' gira a direção (a força dá a distância), 'pt' leva o alvo pelo campo, 'gol' escolhe o ponto do gol
-const MIRA={goleiro:{m:'ang',n:'Goleiro',t:'<b>Setas</b> giram a mira · <b>A</b> lançamento, procura companheiro (segure: mais longe) · <b>C</b> com a mão, na direção exata · <b>S</b> saída curta · <b>D</b> chutão'},
+const MIRA={goleiro:{m:'ang',n:'Goleiro',t:'<b>Setas</b> andam com a bola na mão · <b>A</b> chute de goleiro procurando companheiro (segure: mais longe) · <b>D</b> chutão de goleiro · <b>S</b> arremesso de mão rasteiro · <b>C</b> arremesso de mão reto e alto · <b>X</b> larga a bola no chão e sai jogando'},
  meta:{m:'ang',n:'Tiro de meta',t:'<b>Setas</b> giram a mira · <b>A</b> lançamento (segure: mais longe) · <b>S</b> saída curta · <b>D</b> chutão'},
  livre:{m:'ang',n:'Tiro livre',t:'<b>Setas</b> giram a mira · <b>S</b> passe · <b>A</b> lançamento (segure: mais longe) · <b>D</b> chutão'},
  lateral:{m:'pt',n:'Lateral',t:'<b>Setas</b> levam o alvo · <b>S</b> curto, no pé · <b>A</b> longo, no alvo (segure: mais forte)'},
@@ -1521,10 +1522,10 @@ function abreMira(k,o,x,y){const D=dir(o.s),g=px(o.s,1);HUM.p=o;HUM.fila=[];HUM.
  return M.mira={k,o,m:MIRA[k].m,a:Math.atan2(D,0),t:0,f:0,seg:null,ok:null,c:0,x:k==='escanteio'?g-D*8:k==='lateral'?cl(o.x+D*7,3,W-3):g,y:k==='lateral'?(y<34?11:H-11):34,z:k==='penalti'?.8:1.7}}
 const forcaM=mi=>mi.seg?Math.min(1,(agora()-mi.seg.t)/TFORCA):0;
 // tecla durante a mira: aperta começa a força, solta executa; devolve true se a tecla foi usada aqui
-function miraTecla(c,baixo){const mi=M&&M.mira;if(!mi)return false;const k=({KeyS:'S',KeyA:'A',KeyD:'D',KeyC:'C'})[c];if(!k||k==='C'&&mi.m==='gol')return /^Key[XZWQC]$/.test(c);
+function miraTecla(c,baixo){const mi=M&&M.mira;if(!mi)return false;if(c==='KeyX'&&mi.k==='goleiro'&&mi.o.hold){if(baixo&&!mi.ok)largaGk(mi.o);return true}const k=({KeyS:'S',KeyA:'A',KeyD:'D',KeyC:'C'})[c];if(!k||k==='C'&&mi.m==='gol')return /^Key[XZWQC]$/.test(c);
  if(baixo){if(!mi.ok)mi.seg={k,t:agora()}}else if(mi.seg&&mi.seg.k===k&&!mi.ok){mi.f=forcaM(mi);mi.ok=k;mi.seg=null}return true}
 function miraPasso(dt){const mi=M.mira;if(!mi)return;const o=mi.o;mi.t+=dt;const m=hyp(HUM.dx,HUM.dy);
- if(mi.m==='ang'){if(m>.25)mi.a+=cl(ang(Math.atan2(HUM.dx,HUM.dy)-mi.a),-2.4*dt,2.4*dt);if(!o.act)o.yaw=(o.yaw||0)+ang(mi.a-(o.yaw||0))*Math.min(1,dt*9)}
+ if(mi.m==='ang'){if(mi.k==='goleiro'&&o.hold&&!o.act){const s=o.s;if(m>.25){const ux=HUM.dx/m,uy=HUM.dy/m,v=3.2*Math.min(1,m),nx=o.x+ux*v*dt,ny=o.y+uy*v*dt;mi.a+=cl(ang(Math.atan2(ux,uy)-mi.a),-5*dt,5*dt);if(area(s,nx,ny,-.6)){o.x=nx;o.y=ny;o.vx=ux*v;o.vy=uy*v}else{o.vx=o.vy=0}}else{o.vx*=.8;o.vy*=.8}}else if(m>.25)mi.a+=cl(ang(Math.atan2(HUM.dx,HUM.dy)-mi.a),-2.4*dt,2.4*dt);if(!o.act)o.yaw=(o.yaw||0)+ang(mi.a-(o.yaw||0))*Math.min(1,dt*9)}
  else if(mi.m==='pt'){if(m>.15){mi.x+=HUM.dx*13*dt;mi.y+=HUM.dy*13*dt}mi.x=cl(mi.x,2,W-2);mi.y=cl(mi.y,2,H-2);if(mi.k==='lateral'){const d=dist(o,mi.x,mi.y),mx=24;if(d>mx){mi.x=o.x+(mi.x-o.x)/d*mx;mi.y=o.y+(mi.y-o.y)/d*mx}if((!o.act||o.act.k==='ergue'&&o.act.t>1.6)&&M.maoB===o)go(o,'ergue',{face:Math.atan2(mi.x-o.x,mi.y-o.y),t:.5})}}
  else{const D=dir(o.s);mi.y=cl(mi.y+HUM.ux*D*3.4*dt,28.6,39.4);mi.z=cl(mi.z+HUM.uy*1.9*dt,.15,3.1);if(mi.k==='falta')mi.c=cl(mi.c+((teclas.has('KeyC')?1:0)-(teclas.has('KeyZ')?1:0))*D*1.5*dt,-1,1)}}
 // companheiro na direção da mira; com d, prefere quem está perto dessa distância
@@ -1532,7 +1533,7 @@ function procura(o,a,d,mx=70){const s=o.s,ln=offLine(s);let b=null,v=9;for(const
 // para onde a bola vai com a tecla k e a força f (serve para a cobrança e para o desenho da mira)
 function alvoMira(mi,k,f){const o=mi.o,s=o.s,D=dir(s),b=M.b,mao=!!o.hold,ux=Math.sin(mi.a),uy=Math.cos(mi.a),P=(d)=>[cl(o.x+ux*d,1,W-1),cl(o.y+uy*d,1,H-1)],perto=(x,y,r=99)=>{const q=closest(s,x,y).find(q=>q!==o);return q&&dist(q,x,y)<r?q:null};let x,y,q=null,hi=1,T=0,zt=.3,cross=0,tp,ex=0;
  if(mi.m==='ang'){if(k==='C'&&!mao)k='S';
-  if(k==='C'){[x,y]=P(12+f*22);q=perto(x,y,10);T=.32+dist(o,x,y)/21;zt=.15;ex=1}
+  if(k==='C'){[x,y]=P(14+f*24);q=perto(x,y,10);T=.45+dist(o,x,y)/19;zt=mao?1.1:.15;ex=1}
   else if(k==='S'){q=procura(o,mi.a,0,28);[x,y]=q?[q.x+q.vx*.5,q.y+q.vy*.5]:P(14);q=q||perto(x,y,9);hi=0}
   else if(k==='A'){const d=24+f*36;q=procura(o,mi.a,f<.12?0:d);if(q){T=.75+dist(o,q.x,q.y)*.034;x=q.x+q.vx*T*.5;y=q.y+q.vy*T*.5;zt=.9}else{[x,y]=P(d);q=perto(x,y,14)}}
   else{[x,y]=P(46+f*18);q=perto(x,y,14);zt=0}
@@ -1549,8 +1550,10 @@ function cobraHum(k,o,c){const b=M.b,tiroG=k==='penalti'||k==='falta'&&c.ok==='D
  const al=alvoMira(c,c.ok,c.f);
  if(k==='lateral'){M.mira=null;go(o,'throw',{face:Math.atan2(al.x-o.x,al.y-o.y)});b.z=1.9;M.own=null;M.maoXY=null;M.pend={t:.42,o,hand:true,fn(){release(o);b.z=2;daMao(o);M.tgt=al.q;const d=dist(o,al.x,al.y);fly(cl(al.x,1,W-1),cl(al.y,1,H-1),al.T||.45+d*.034,al.hi?al.zt:.5)}};return}
  corre(o,()=>mandaBola(o,al))}
+// v28: X larga a bola no chão; o goleiro domina e joga como jogador de linha até perder a bola
+function largaGk(o){const b=M.b,f=o.yaw||0;M.mira=null;o.hold=false;M.gkJoga=o;go(o,'dom',{m:pe(o.p)});Object.assign(b,{x:o.x+Math.sin(f)*.55,y:o.y+Math.cos(f)*.55,z:0,vx:o.vx,vy:o.vy,vz:0});M.think=.6;HUM.p=o;say(`${o.p.n} larga a bola no chão e sai jogando.`)}
 // goleiro com a bola em jogo: o técnico escolhe; depois de 7 s ele decide sozinho
-function miraGoleiro(){const o=M.own,g=o&&o.s===HUM.s&&o.slot==='G'&&!M.pend&&!(M.wait>0)&&!M.go&&!M.skip&&!simu&&!M.dis,mi=M.mira;if(!g){if(mi&&mi.k==='goleiro')M.mira=null;return}
+function miraGoleiro(){const o=M.own;if(M.gkJoga&&M.gkJoga!==o)M.gkJoga=null;if(M.gkJoga&&o===M.gkJoga&&!o.hold)return;const g=o&&o.s===HUM.s&&o.slot==='G'&&!M.pend&&!(M.wait>0)&&!M.go&&!M.skip&&!simu&&!M.dis,mi=M.mira;if(!g){if(mi&&mi.k==='goleiro')M.mira=null;return}
  if(!mi||mi.o!==o||mi.k!=='goleiro'){if(o.act&&o.act.k==='dive')return;abreMira('goleiro',o);return}if(mi.ok){perfil('goleiro_'+mi.ok);mandaBola(o,alvoMira(mi,mi.ok,mi.f));return}
  if(mi.t>7&&!mi.seg&&(mi.r=(mi.r||0)-.04)<=0){mi.r=.25;decide(o)}}
 // chute mirado: velocidade, erro pela qualidade do cobrador e pelo excesso de força, e alcance do goleiro
@@ -1646,7 +1649,7 @@ function humTrocaManual(){const s=HUM.s,b=M.b,L=act11(s).filter(p=>p.slot!=='G')
 const VCOR=7,VDIS=8.6;
 function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||p.tk&&p.tk.livre)return[tx,ty,sp,look];if(M.pend&&M.pend.o===p)return[tx,ty,sp,look];
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
- if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
+ if(M.own===p){if(p.slot==='G'&&M.gkJoga!==p)return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
  if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
  if(m<.15)return encontro(p)||[p.x,p.y,0,true];if(M.tgt===p&&!M.own&&M.ft<M.fd+.4){const e=encontro(p);if(e)return[e[0]+HUM.dx/m*1.5,e[1]+HUM.dy/m*1.5,Math.max(e[2],v),e[3]]}return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
