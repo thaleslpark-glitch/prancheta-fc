@@ -17,7 +17,7 @@ const toque=(c,dur=80,gap=160)=>{tecla(c,1);anda(dur/1000);tecla(c,0);anda((gap-
 const val=(p)=>Math.hypot(p.vx,p.vy);
 const gkCena=()=>{cena([],30);M.skip=false;const g=M.sd[0].pl[0];g.x=6;g.y=34;g.yaw=Math.PI/2;g.act=null;g.vx=g.vy=0;M.own=null;give(g);g.hold=true;g.act=null;M.think=9;HUM.p=g;anda(.3);return g};
 {const g=gkCena();const x0=g.x,y0=g.y;ok('abre a mira do goleiro',M.mira&&M.mira.k==='goleiro');tecla('ArrowUp',1);anda(1.2);tecla('ArrowUp',0);ok('anda com a bola na mão',Math.hypot(g.x-x0,g.y-y0)>2&&g.hold&&M.own===g,(g.x-x0).toFixed(1)+','+(g.y-y0).toFixed(1));tecla('ArrowRight',1);anda(4);tecla('ArrowRight',0);ok('não sai da área andando com a bola',area(0,g.x,g.y),g.x.toFixed(1))}
-{const g=gkCena();toque('KeyX');anda(1.2);ok('X larga a bola e ele segue com ela no pé',!g.hold&&M.own===g&&M.b.z<.3&&!M.mira,'own='+(M.own&&M.own.slot)+' z='+M.b.z.toFixed(2));tecla('ArrowRight',1);anda(1.5)tecla('ArrowRight',0);ok('sai jogando conduzindo',M.own===g&&g.x>8,g.x.toFixed(1))}
+{const g=gkCena();toque('KeyX');anda(1.2);ok('X larga a bola e ele segue com ela no pé',!g.hold&&M.own===g&&M.b.z<.3&&!M.mira,'own='+(M.own&&M.own.slot)+' z='+M.b.z.toFixed(2));tecla('ArrowRight',1);anda(1.5);tecla('ArrowRight',0);ok('sai jogando conduzindo',M.own===g&&g.x>8,g.x.toFixed(1))}
 {const g=gkCena();toque('KeyS');let zm=0;anda(.6);anda(1,()=>zm=Math.max(zm,M.b.z));ok('S: arremesso rasteiro',!g.hold&&zm<.9,'z máx '+zm.toFixed(2))}
 {const g=gkCena();toque('KeyC');let zm=0;anda(1.5,()=>zm=Math.max(zm,M.b.z));ok('C: arremesso alto',!g.hold&&zm>.8,'z máx '+zm.toFixed(2))}
 {const g=gkCena();toque('KeyD');let zm=0;anda(2,()=>zm=Math.max(zm,M.b.z));ok('D: chutão de goleiro',!g.hold&&zm>3,'z máx '+zm.toFixed(2))}
