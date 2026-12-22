@@ -18,7 +18,7 @@ const forcaC=p=>eff(p.p,p.slot)+hab(p.p,'imp')*.6+(p.p.id%7);
 function choqueFrente(a,b,v){if(M.wait>0||M.cena||a.slot==='G'||b.slot==='G'||a.act||b.act||(a.ux>M.t)||(b.ux>M.t))return false;
  const ab=[b.x-a.x,b.y-a.y],l=hyp(ab[0],ab[1])||1,va=(a.vx*ab[0]+a.vy*ab[1])/l,vb=-(b.vx*ab[0]+b.vy*ab[1])/l;if(va<1.6||vb<1.6||R()>cl((v-4.6)*.24,0,.8))return false;
  const forte=forcaC(a)>=forcaC(b)?a:b,fraco=forte===a?b:a,k1=pick(QUEDAS);let k2=pick(QUEDAS);while(k2===k1)k2=pick(QUEDAS);
- const so=R()<.45;tomba(fraco,forte,k1,1.2+v*.28);tomba(forte,fraco,so?'stum':k2,so?1:1+v*.22);for(const q of[a,b]){q.ux=M.t+3;dano(q,so&&q===forte?2:4+v*.8,R()<.5?'tronco':'cabeca')}
+ const so=R()<.45;tomba(fraco,forte,k1,1.2+v*.28);tomba(forte,fraco,so?'stum':k2,so?1:1+v*.22);for(const q of[a,b]){q.ux=M.t+3;const l0=q.les;dano(q,so&&q===forte?2:4+v*.8,R()<.5?'tronco':'cabeca');if(R()<.5){if(!q.les)q.les={z:'cabeca',f:true,t:2.5}}else q.les=l0}/* v28: cada um tem 50% de sair machucado */
  if(M.own===a||M.own===b){const o=M.own;loose(1-o.s,(R()-.5)*6,(R()-.5)*6,R()*1.5)}
  const n=DV();n.qc++;lance('Choque de frente',fraco);snd('toque');say(pick([`${a.p.n} e ${b.p.n} se chocam de frente e vão ao chão!`,`Pancada! ${fraco.p.n} leva a pior no choque com ${forte.p.n}.`,`Os dois vinham com tudo: ${a.p.n} e ${b.p.n} trombam no meio do campo.`]));return true}
 // disputas leves perto da bola: ombro a ombro, empurrão e puxão de camisa

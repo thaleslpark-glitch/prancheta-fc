@@ -6,7 +6,8 @@ const novo1=n=>M.vit&&!(M.vis&&M.vis[n]),sorteia=(L,w)=>{let t=0;const P=L.map(x
 // cada pancada tira integridade de uma parte do corpo; no zero, ou num golpe muito forte, o jogador se machuca
 function dano(p,v,z='tronco'){if(!M||M.dis||p.off)return;itg(p);const sd=M.sd[p.s];v*=DK*(.75+R()*.5)*(1.3-ha(p,'res')*.004)*(p.slot==='G'?.6:1)*(sd.me&&S.tre==='fis'?.85:1);p.it=Math.max(0,p.it-v);p.zn[z]=(p.zn[z]||0)+v;if(!p.les&&(p.it<=0||v>FORTE&&R()<(v-FORTE)*.03)){p.les={z,f:v>FORTE,t:4};go(p,'dor',{m:R()<.5?1:-1});p.cd=9}}
 // o atendimento acontece quando a bola para; se ela demorar a parar, acontece com o jogo andando
-function atende(ja){for(const s of[0,1])for(const p of[...act11(s)])if(p.les&&(ja||p.les.t<=0)){const L=p.les,sd=M.sd[s];p.les=null;if(p.slot==='G'){p.it=Math.max(p.it,30);continue}const tem=sd.subs<5&&bench(sd).length;p.p.inj=L.f?1+(R()*R()*5|0):1;st(s,'les');lance('Lesão: '+ZNM[L.z],p);
+function atende(ja){if(!ja&&M.wait<=0&&!M.shot&&!M.skip){const q=[...act11(0),...act11(1)].find(p=>p.les&&p.les.t<=0&&p.slot!=='G'&&M.sd[p.s].subs<5&&bench(M.sd[p.s]).length);if(q){const s=M.own?M.own.s:M.lastT??q.s,x=cl(prog(s,M.b.x)>.62?px(s,.62):M.b.x,2,W-2),y=cl(M.b.y,2,H-2);snd('apitoF');say(`O árbitro para o jogo para o atendimento de ${q.p.n}.`);parado();intervalo(1.4,()=>setPiece('livre',s,x,y));return}}/* v28: lesão com maca para o jogo */
+ for(const s of[0,1])for(const p of[...act11(s)])if(p.les&&(ja||p.les.t<=0)){const L=p.les,sd=M.sd[s];p.les=null;if(p.slot==='G'){p.it=Math.max(p.it,30);continue}const tem=sd.subs<5&&bench(sd).length;p.p.inj=L.f?1+(R()*R()*5|0):1;st(s,'les');lance('Lesão: '+ZNM[L.z],p);
   say(`🚑 ${p.p.n} se machuca (${L.f?'pancada forte':'acúmulo de pancadas'}, ${ZNM[L.z]})${tem?' e precisa sair':L.f?'':' e segue mancando'}.`);if(!tem&&!L.f){p.it=12;continue}
   if(sd.me&&!M.skip&&$('#sb')&&tem&&!$('#dlg')?.open)subDlg(p);else autosub(p)}limpa()}
 const porTras=(q,o)=>{const a=Math.atan2(q.x-o.x,q.y-o.y),v=hyp(o.vx,o.vy)>1.5?Math.atan2(o.vx,o.vy):o.yaw||0;return Math.abs(ang(a-v))>2.15};
@@ -162,12 +163,24 @@ function trocaVis(q,novo,lesao){if(M.skip||M.dis){q.p=novo;return}
  if(lesao){go(q,'maca');q.vx=q.vy=0}}
 function trocaFim(q){const c=q.troca;if(!c)return;if(c.f<4){q.p=c.novo;q.act=null;q.alto=0;q.x=W/2+(q.s?2:-2);q.y=c.lado<0?-1.2:H+1.2;q.yc=0;c.f=4;c.t4=M.t;c.mv=1;if(R()<.6)say(`${c.novo.n} entra em campo.`)}}
 function trocas(dt){for(const s of[0,1])for(const q of M.sd[s].pl){const c=q.troca;if(!c)continue;
-  if(M.t-c.t>40&&c.f<4)trocaFim(q);
+  if(M.t-c.t>70&&c.f<4)trocaFim(q);
   const vaiA=(x,y,v)=>{const dx=x-c.mx,dy=y-c.my,d=hyp(dx,dy);c.ma=Math.atan2(dx,dy);if(d<v*dt){c.mx=x;c.my=y;return true}c.mx+=dx/d*v*dt;c.my+=dy/d*v*dt;return false};
-  if(c.f===0){c.mv=1;if(vaiA(q.x+.85,q.y,3.2)){c.f=1;c.t1=M.t;c.mv=0}}
-  else if(c.f===1){q.vx=q.vy=0;if(M.t-c.t1>1.8){c.f=2;q.alto=1}}
-  else if(c.f===2){c.mv=1;const ok=vaiA(c.mx,c.lado<0?-4.2:H+4.2,2.1);q.x=c.mx+Math.sin(c.ma)*.45;q.y=c.my+Math.cos(c.ma)*.45;q.vx=q.vy=0;q.yaw=c.ma+Math.PI/2;if(ok){c.vazia={x:c.mx,y:c.my};trocaFim(q)}}
+  // v28: maca em etapas: pousa ao lado, os maqueiros agacham, erguem o jogador, deitam na maca e só então levantam
+  const sm=v=>{v=cl(v,0,1);return v*v*(3-2*v)},ends=(x,y,a,r)=>[{x:x+Math.sin(a)*r,y:y+Math.cos(a)*r},{x:x-Math.sin(a)*r,y:y-Math.cos(a)*r}];
+  if(c.f===0){c.mv=1;c.mh=.62;c.ck=0;if(c.P==null){const a=q.yaw||0;c.P={x:q.x,y:q.y,a,mx:q.x-Math.sin(a)*.45+Math.cos(a),my:q.y-Math.cos(a)*.45-Math.sin(a)}}if(vaiA(c.P.mx,c.P.my,3.2)){c.f=1;c.e=0;c.mv=0;c.ma0=c.ma}}
+  else if(c.f===1){q.vx=q.vy=0;const e=c.e+=dt,P=c.P,a=P.a,cx=Math.cos(a),cy=-Math.sin(a),B={x:P.x-Math.sin(a)*.45,y:P.y-Math.cos(a)*.45},me=ends(c.mx,c.my,a,1.3);
+   c.ma=c.ma0+ang(a-c.ma0)*sm(e/.7);c.mh=.62-.46*sm(e/.7);let s=sm((e-1.4)/1.4);q.x=P.x+cx*s;q.y=P.y+cy*s;q.yaw=a;q.alto=s>0?.16*s+.5*Math.sin(Math.PI*s):0;
+   const be=ends(B.x+cx*s,B.y+cy*s,a,1.1);let fe;
+   if(e<.7){fe=ends(c.mx,c.my,c.ma,1.3);c.ck=.5*sm(e/.7);c.mv=0}
+   else if(e<1.4){const k=sm((e-.7)/.7);fe=me.map((m,i)=>({x:m.x+(be[i].x-m.x)*k,y:m.y+(be[i].y-m.y)*k}));c.ck=.5+.5*k;c.mv=1}
+   else if(e<2.8){fe=be;c.ck=1-.6*Math.sin(Math.PI*s);c.mv=0}
+   else if(e<3.4){const k=sm((e-2.8)/.6);fe=be.map((m,i)=>({x:m.x+(me[i].x-m.x)*k,y:m.y+(me[i].y-m.y)*k}));c.ck=1;c.mv=1}
+   else{const k=sm((e-3.4)/.8);fe=me;c.mh=.16+.46*k;q.alto=c.mh;c.ck=1-k;c.mv=0}
+   c.fe=fe;c.vira=e<3.4;if(e>=4.2){c.f=2;q.alto=1;c.fe=null;c.ck=0;c.vira=false}}
+  else if(c.f===2){c.mv=1;c.mh=.62;const ty=c.lado<0?-4.2:H+4.2,h=Math.atan2(0,ty-c.my),df=ang(h-c.ma);c.ma+=cl(df,-dt*1.6,dt*1.6);const v=2.1*Math.max(0,Math.cos(df));let ok=false;if(Math.abs(c.my-ty)<v*dt+.01){c.my=ty;ok=true}else c.my+=Math.sign(ty-c.my)*v*dt;q.x=c.mx+Math.sin(c.ma)*.45;q.y=c.my+Math.cos(c.ma)*.45;q.vx=q.vy=0;q.yaw=c.ma;if(ok){c.vazia={x:c.mx,y:c.my};trocaFim(q)}}
   else if(c.f===3){move(q,cl(q.x,W/2-22,W/2+22),c.lado<0?-1:H+1,1.7,dt,false);if(q.y<0||q.y>H)trocaFim(q)}
   else if(c.f===4){if(c.vazia){c.mx=c.vazia.x;c.my+=(c.lado)*dt*2;if(Math.abs(c.my-34)>42)c.vazia=null}
    move(q,q.x,c.lado<0?2.5:H-2.5,4.2,dt,false);if(q.y>1.5&&q.y<H-1.5){q.off=false;q.troca=null;limpa()}}
-  if(c.lesao&&c.f<4&&M.wait>0)M.wait=Math.max(M.wait,.4)}}
+  if(c.lesao&&c.f<4&&M.wait>0)M.wait=Math.max(M.wait,.4)}macaBtn()}
+function pulaMaca(){for(const s of[0,1])for(const q of M.sd[s].pl){const c=q.troca;if(c&&c.lesao&&c.f<4){c.vazia=null;trocaFim(q)}}}
+function macaBtn(){if(typeof document==='undefined'||typeof document.getElementById!=='function')return;const on=M.sd.some(sd=>sd.pl.some(q=>q.troca&&q.troca.lesao&&q.troca.f<4));let b=document.getElementById('pmaca');if(!b){if(!on)return;const h=document.getElementById('host3');if(!h||!h.parentNode)return;b=document.createElement('button');b.id='pmaca';b.textContent='Pular maca ⏭';b.style.cssText='position:absolute;right:12px;bottom:12px;z-index:5;font:bold 14px Tahoma;padding:6px 12px;border-radius:8px;border:2px solid #f0d070;background:#1f4d2a;color:#fff;cursor:pointer';b.onclick=()=>{pulaMaca();b.style.display='none'};h.parentNode.append(b)}b.style.display=on?'':'none'}

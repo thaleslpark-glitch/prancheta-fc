@@ -26,12 +26,12 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  // o pé fica em contato por 3 quadros: a bola muda de velocidade aos poucos, sem tranco
  const e=b.tv;if(e){if(e.o!==o)b.tv=null;else{const w=Math.min(1,dt/e.t);b.vx+=(e.x-b.vx)*w;b.vy+=(e.y-b.vy)*w;if((e.t-=dt)<=.001)b.tv=null}}
  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.z<.02&&!b.tv)rola(b,dt);
- if(!hu){if(b.x<.2||b.x>W-.2){b.x=cl(b.x,.2,W-.2);b.vx=0}if(b.y<.2||b.y>H-.2){b.y=cl(b.y,.2,H-.2);b.vy=0}}
+ if(!hu){if(b.x<.2||b.x>W-.2){b.x=cl(b.x,.2,W-.2);b.vx=0}}/* v28: a linha lateral não segura a bola */
  const r=rumoDe(o),dx=b.x-o.x,dy=b.y-o.y,d=hyp(dx,dy);
  // o técnico soltou as setas com a bola adiantada: ela amacia, para o jogador alcançar e parar logo
  if(hu&&r.v<.5&&d>ALC&&b.z<.02){const q=1-Math.min(1,dt*2.6);b.vx*=q;b.vy*=q}
  // saiu de campo ou fugiu do controle: vira bola solta, com a velocidade que tinha
- if(hu&&(b.x<0||b.x>W||b.y<0||b.y>H)||d>3.4){const vx=b.vx,vy=b.vy;M.prox=M.ped=null;loose(o.s,vx,vy,0);M.lastT=o.s;M.ult=o;M.fd=0;if(d>3.4)lance('Adiantou demais',o);return}
+ if(hu&&(b.x<0||b.x>W||b.y<-.12||b.y>H+.12)||d>3.4){const vx=b.vx,vy=b.vy;M.prox=M.ped=null;loose(o.s,vx,vy,0);M.lastT=o.s;M.ult=o;M.fd=0;if(d>3.4)lance('Adiantou demais',o);return}
  o.tq=(o.tq||0)-dt;
  if(M.prox){const q=M.prox;if(q.o!==o||(q.t-=dt)<=0){M.prox=null;M.think=Math.min(M.think,.15)}else if(d<=ALC){M.prox=null;q.f();return}}
  // pedalando: a bola fica embaixo do corpo e acompanha o passo, para a perna passar por cima dela

@@ -91,7 +91,7 @@ function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HU
  if(M.own===p){const f=marcador(p),fd=f?dist(f,p.x,p.y):99,lado=f?humLado(p,f):null;
   if(a==='s'||a==='passe')humPasse(p,'passe');else if(a==='enfia')humPasse(p,'enfia');
   else if(a==='a'||a==='lanca'){const th=f?Math.atan2(f.x-p.x,f.y-p.y):0,frente=f&&Math.cos(th-(p.yaw||0))>.5;
-   if(a==='a'&&f&&fd<3.1&&frente&&humDrible(p,'lencol'))continue;const pg=prog(p.s,p.x);if(pg>.72&&Math.abs(p.y-34)>13){perfil('cruza');pass(p,true)}else humPasse(p,'lanca')}
+   if(a==='a'&&f&&fd<3.1&&frente&&humDrible(p,'lencol'))continue;const pg=prog(p.s,p.x);if(pg>.6&&Math.abs(p.y-34)>9){perfil('cruza');pass(p,true)}else humPasse(p,'lanca')}
   else if(a==='chute')humChute(p);
   else if(a==='combo')humDrible(p,'coca');
   else if(a==='vaca')humDrible(p,'vaca',lado);

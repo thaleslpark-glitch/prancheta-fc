@@ -34,9 +34,9 @@ function poseGK(lat,z,v){if(lat<.55){if(z<.35)return v<14&&R()<.7?'gk_ajoelha':'
 function toqueGK(p,k,h,x,y,z,f,late,fixo){toque(p,k,h,x,y,z,f,late);const a=p.act;if(!a)return;const la=(x-p.x)*Math.cos(f)-(y-p.y)*Math.sin(f),R0=GKAL[k]||0;a.m=(la>=0?1:-1)*GKM;
  if(R0&&!fixo&&a.rx!=null){const ux=Math.cos(f),uy=-Math.sin(f),sg=la>=0?1:-1;a.rx-=ux*sg*Math.min(R0,Math.abs(la));a.ry-=uy*sg*Math.min(R0,Math.abs(la))}if(GKN[k])lance(GKN[k],p)}
 // v28: abafa nos pés do atacante no 1x1: perto da bola e toque longo (ou no tempo certo), mergulha nela
-function abafa(k,a,dt){const b=M.b,d=dist(k,b.x,b.y);if(k.act||k.cd>0||d>2.3||M.pend)return;const solto=dist(a,b.x,b.y)>.75;if(!solto&&R()>dt*(d<1.5?2.2:.8))return;
- const f=Math.atan2(b.x-k.x,b.y-k.y),kk=R()<.6?'gk_abafa':'gk_carrinho';go(k,kk,{face:f,m:R()<.5?1:-1});lance(GKN[kk],k);k.yaw=f;k.vx=Math.sin(f)*7;k.vy=Math.cos(f)*7;k.cd=1.2;const pr=cl(.5+(ha(k,'sai')-atr(a,'dri'))*.012+(solto?.2:0),.2,.88),r=R();
- if(r<pr){M.own=null;give(k);k.hold=true;M.think=1;lance('Goleiro abafa',k);say(`${k.p.n} sai nos pés de ${a.p.n} e abafa!`);tropeca(a,5.5,k)}else if(r<pr+.07&&area(k.s,a.x,a.y)){foul(k,a,true,{grav:.2})}else{lance('Goleiro sai e leva o drible',k);a.vx*=1.1;a.vy*=1.1}}
+function abafa(k,a,dt){const b=M.b,d=dist(k,b.x,b.y);if(k.act||k.cd>0||d>3.3||M.pend||b.z>.5)return;const solto=dist(a,b.x,b.y)>.75;if(!solto&&R()>dt*(d<1.8?4.5:d<2.6?2.2:1.1))return;/* v28: goleiro mergulha nos pés mais cedo, sem esperar o chute */
+ const f=Math.atan2(b.x-k.x,b.y-k.y),kk=R()<.6?'gk_abafa':'gk_carrinho';go(k,kk,{face:f,m:R()<.5?1:-1});lance(GKN[kk],k);k.yaw=f;k.vx=Math.sin(f)*7;k.vy=Math.cos(f)*7;k.cd=1.2;const pr=cl(.56+(ha(k,'sai')-atr(a,'dri'))*.012+(solto?.22:0)-(d>2.6?.08:0),.25,.9),r=R();
+ if(r<pr){M.own=null;give(k);k.hold=true;M.think=1;lance('Goleiro abafa',k);say(`${k.p.n} sai nos pés de ${a.p.n} e abafa!`);if(R()<.35&&!a.act)tomba(a,k,'rola',3.2);else tropeca(a,5.5,k)}else if(r<pr+.035&&area(k.s,a.x,a.y)){foul(k,a,true,{grav:.2})}else{lance('Goleiro sai e leva o drible',k);a.vx*=1.1;a.vy*=1.1}}
 // instante em que a mão encontra a bola fora de um chute
 function pegaBola(){for(const s of[0,1]){const k=keeper(s),g=k.peg;if(!g||k.off||M.t<g.t-.021)continue;k.peg=null;if(M.own||M.pend||M.shot)continue;const b=M.b,d=dist(k,b.x,b.y),v=hyp(b.vx,b.vy),mf=(ha(k,'mao')-76)*.004;if(d>(g.voo?1.25+(ha(k,'ela')-76)*.012+R()*.4:1.2)||b.z>2.5)continue;
   M.lastT=s;M.dv=k;M.hi=false;

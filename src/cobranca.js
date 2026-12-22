@@ -39,7 +39,7 @@ function mandaBola(o,al){const s=o.s,er=al.ex?.15:(97-(o.slot==='G'?ha(o,'rep')-
 function cobraHum(k,o,c){const b=M.b,tiroG=k==='penalti'||k==='falta'&&c.ok==='D';c.barr?.();perfil('cobra_'+k);
  if(tiroG){M.mira=null;return corre(o,()=>tiro(o,k,{y:c.y,z:c.z,c:c.c,f:c.f}))}
  const al=alvoMira(c,c.ok,c.f);
- if(k==='lateral'){M.mira=null;go(o,'throw',{face:Math.atan2(al.x-o.x,al.y-o.y)});b.z=1.9;M.own=null;M.pend={t:.42,o,hand:true,fn(){release(o);b.z=2;M.tgt=al.q;const d=dist(o,al.x,al.y);fly(cl(al.x,1,W-1),cl(al.y,1,H-1),al.T||.45+d*.034,al.hi?al.zt:.5)}};return}
+ if(k==='lateral'){M.mira=null;go(o,'throw',{face:Math.atan2(al.x-o.x,al.y-o.y)});b.z=1.9;M.own=null;M.maoXY=null;M.pend={t:.42,o,hand:true,fn(){release(o);b.z=2;daMao(o);M.tgt=al.q;const d=dist(o,al.x,al.y);fly(cl(al.x,1,W-1),cl(al.y,1,H-1),al.T||.45+d*.034,al.hi?al.zt:.5)}};return}
  corre(o,()=>mandaBola(o,al))}
 // goleiro com a bola em jogo: o técnico escolhe; depois de 7 s ele decide sozinho
 function miraGoleiro(){const o=M.own,g=o&&o.s===HUM.s&&o.slot==='G'&&!M.pend&&!(M.wait>0)&&!M.go&&!M.skip&&!simu&&!M.dis,mi=M.mira;if(!g){if(mi&&mi.k==='goleiro')M.mira=null;return}
