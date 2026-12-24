@@ -1,0 +1,68 @@
+{
+  "name": "Prancheta FC 2026",
+  "short_name": "Prancheta FC",
+  "description": "Jogo de técnico de futebol com partida ao vivo em 3D",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#008080",
+  "theme_color": "#000080",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Continuar temporada",
+      "short_name": "Continuar",
+      "description": "Abre a campanha salva no clube",
+      "url": "./?atalho=continuar",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Próximo jogo",
+      "short_name": "Jogar",
+      "description": "Vai direto para a próxima partida da campanha",
+      "url": "./?atalho=jogar",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Nova campanha",
+      "short_name": "Nova",
+      "url": "./?atalho=nova",
+      "icons": [
+        {
+          "src": "icones/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
