@@ -62,10 +62,10 @@ function humTrocaManual(){const s=HUM.s,b=M.b,L=act11(s).filter(p=>p.slot!=='G')
 const VCOR=7,VDIS=8.6;
 function humAlvo(p,tx,ty,sp,look){if(!HUM.on||p!==HUM.p||M.wait>0||M.go||M.rit||p.tk&&p.tk.livre)return[tx,ty,sp,look];if(M.pend&&M.pend.o===p)return[tx,ty,sp,look];
  const m=Math.hypot(HUM.dx,HUM.dy),arr=M.t-HUM.arr<.8&&M.t>=HUM.arr,v=HVEL*((HUM.corre||arr?VDIS:VCOR)*(arr?1.05:1)*(.86+.14*p.p.e/100)+(atr(p,'vel')-76)*.006)*(m<.55?.42:1),P=M.ped;
- if(M.own===p){if(p.slot==='G')return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
+ if(M.own===p){if(p.slot==='G'&&M.gkJoga!==p)return[p.x,p.y,0,true];if(P&&P.o===p){const x=m>.15?HUM.dx/m:Math.sin(p.yaw||0),y=m>.15?HUM.dy/m:Math.cos(p.yaw||0),l=P.lt>0?.8:0,k=hyp(x+P.x*l,y+P.y*l)||1;p.rumo={x:(x+P.x*l)/k,y:(y+P.y*l)/k,v:P.n?(l?PEDV+.5:PEDV)*HVEL:v};return cond(p)}
   p.rumo=m<.15?{x:Math.sin(p.yaw||0),y:Math.cos(p.yaw||0),v:0}:{x:HUM.dx/m,y:HUM.dy/m,v};return cond(p)}
  if(cabH()&&M.hi&&M.land){const cp=pontoCab()||[M.land.x,M.land.y];return[cp[0],cp[1],7,true]} // com o cabeceio pedido, vai na bola: a seta só mira
- if(m<.15)return encontro(p)||[p.x,p.y,0,true];return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
+ if(m<.15)return encontro(p)||[p.x,p.y,0,true];if(M.tgt===p&&!M.own&&M.ft<M.fd+.4){const e=encontro(p);if(e)return[e[0]+HUM.dx/m*1.5,e[1]+HUM.dy/m*1.5,Math.max(e[2],v),e[3]]}return[p.x+HUM.dx/m*4,p.y+HUM.dy/m*4,v,false]}
 // cone de passe: o melhor companheiro na direção apontada
 function humPasse(o,tipo){const ops=opts(o,{hi:tipo==='lanca'});const ux=HUM.dx,uy=HUM.dy,m=Math.hypot(ux,uy);const fx=m>.2?ux/m:Math.sin(o.yaw||0),fy=m>.2?uy/m:Math.cos(o.yaw||0);
  let best=null,bv=-9;for(const lim of[.82,.55]){if(best)break;for(const c of ops){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1,cs=(dx*fx+dy*fy)/d;if(cs<lim)continue;if(tipo==='enfia'&&!c.sp)continue;if(tipo==='passe'&&(c.sp||c.hi))continue;
@@ -91,7 +91,7 @@ function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HU
  if(M.own===p){const f=marcador(p),fd=f?dist(f,p.x,p.y):99,lado=f?humLado(p,f):null;
   if(a==='s'||a==='passe')humPasse(p,'passe');else if(a==='enfia')humPasse(p,'enfia');
   else if(a==='a'||a==='lanca'){const th=f?Math.atan2(f.x-p.x,f.y-p.y):0,frente=f&&Math.cos(th-(p.yaw||0))>.5;
-   if(a==='a'&&f&&fd<3.1&&frente&&humDrible(p,'lencol'))continue;const pg=prog(p.s,p.x);if(pg>.72&&Math.abs(p.y-34)>13){perfil('cruza');pass(p,true)}else humPasse(p,'lanca')}
+   if(a==='a'&&f&&fd<3.1&&frente&&humDrible(p,'lencol'))continue;const pg=prog(p.s,p.x);if(pg>.6&&Math.abs(p.y-34)>9){perfil('cruza');pass(p,true)}else humPasse(p,'lanca')}
   else if(a==='chute')humChute(p);
   else if(a==='combo')humDrible(p,'coca');
   else if(a==='vaca')humDrible(p,'vaca',lado);

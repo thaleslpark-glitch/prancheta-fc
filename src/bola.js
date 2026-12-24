@@ -8,7 +8,7 @@ const velRol=(d,T)=>{const{k,a}=ROL();return Math.max(0,(d+a*T/k)*k/(1-Math.exp(
 // ===== CONDUÇÃO: toquinhos para a frente; quanto mais rápido, mais longe a bola vai e mais tempo fica exposta =====
 const ALC=.88; // alcance do pé
 // tempo entre um toque e o próximo: andando 0,45 s · correndo 0,8 s · em disparada 1,2 s (quem dribla bem toca mais curto)
-function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(!(HUM.on&&o===HUM.p)&&free(o.x,o.y,o.s)<3)T*=.8;return T}
+function tempoToque(o,v){if(HUM.on&&o===HUM.p)v/=HVEL;const P=[[0,.4],[2.7,.45],[6.6,.78],[8.6,1.2],[10,1.3]];let i=0;while(i<3&&v>P[i+1][0])i++;const[a,c]=[P[i],P[i+1]];let T=a[1]+(c[1]-a[1])*cl((v-a[0])/(c[0]-a[0]),0,1);T*=cl(1.1-(atr(o,'dri')-66)*.006,.88,1.18)*(.94+R()*.12);if(HUM.on&&o===HUM.p){if(!HUM.corre)T*=.72}else if(free(o.x,o.y,o.s)<3)T*=.8;return T}
 const rumoDe=o=>o.rumo||{x:Math.sin(o.yaw||0),y:Math.cos(o.yaw||0),v:hyp(o.vx,o.vy)};
 // para onde o dono da bola corre: segue o rumo com a bola no pé; com ela adiantada, vai buscá-la
 function cond(p){const b=M.b,r=p.rumo,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy),fr=dx*r.x+dy*r.y;
@@ -26,26 +26,26 @@ function conduz(o,dt){if(pisao(o,dt)||adianta(o,dt))return;const b=M.b,hu=HUM.on
  // o pé fica em contato por 3 quadros: a bola muda de velocidade aos poucos, sem tranco
  const e=b.tv;if(e){if(e.o!==o)b.tv=null;else{const w=Math.min(1,dt/e.t);b.vx+=(e.x-b.vx)*w;b.vy+=(e.y-b.vy)*w;if((e.t-=dt)<=.001)b.tv=null}}
  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.z<.02&&!b.tv)rola(b,dt);
- if(!hu){if(b.x<.2||b.x>W-.2){b.x=cl(b.x,.2,W-.2);b.vx=0}if(b.y<.2||b.y>H-.2){b.y=cl(b.y,.2,H-.2);b.vy=0}}
+ if(!hu){if(b.x<.2||b.x>W-.2){b.x=cl(b.x,.2,W-.2);b.vx=0}}/* v28: a linha lateral não segura a bola */
  const r=rumoDe(o),dx=b.x-o.x,dy=b.y-o.y,d=hyp(dx,dy);
  // o técnico soltou as setas com a bola adiantada: ela amacia, para o jogador alcançar e parar logo
  if(hu&&r.v<.5&&d>ALC&&b.z<.02){const q=1-Math.min(1,dt*2.6);b.vx*=q;b.vy*=q}
  // saiu de campo ou fugiu do controle: vira bola solta, com a velocidade que tinha
- if(hu&&(b.x<0||b.x>W||b.y<0||b.y>H)||d>3.4){const vx=b.vx,vy=b.vy;M.prox=M.ped=null;loose(o.s,vx,vy,0);M.lastT=o.s;M.ult=o;M.fd=0;if(d>3.4)lance('Adiantou demais',o);return}
+ if(hu&&(b.x<0||b.x>W||b.y<-.12||b.y>H+.12)||d>3.4){const vx=b.vx,vy=b.vy;M.prox=M.ped=null;loose(o.s,vx,vy,0);M.lastT=o.s;M.ult=o;M.fd=0;if(d>3.4)lance('Adiantou demais',o);return}
  o.tq=(o.tq||0)-dt;
  if(M.prox){const q=M.prox;if(q.o!==o||(q.t-=dt)<=0){M.prox=null;M.think=Math.min(M.think,.15)}else if(d<=ALC){M.prox=null;q.f();return}}
  // pedalando: a bola fica embaixo do corpo e acompanha o passo, para a perna passar por cima dela
  const Pd=M.ped;if(Pd&&Pd.o===o&&Pd.n&&b.z<.3&&o.slot!=='G'){const T=.14,f=o.yaw||0,tx=o.x+o.vx*T+Math.sin(f)*PEDL,ty=o.y+o.vy*T+Math.cos(f)*PEDL;b.tv={o,x:cl((tx-b.x)/T,-11,11),y:cl((ty-b.y)/T,-11,11),t:.08};return}
- if(o.tq>0||b.tv||b.z>.5||o.slot==='G')return;
+ if(o.tq>0||b.tv||b.z>.5||o.slot==='G'&&M.gkJoga!==o)return;
  const v=hyp(o.vx,o.vy),vb=hyp(b.vx,b.vy),al=vb>.6?(b.vx*r.x+b.vy*r.y)/vb:1;
  // para frear ou virar, o jogador estica a perna e alcança um pouco mais longe
- if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:ALC))return;
+ if(d>(vb>2&&(r.v<.5||al<.8||r.v<5&&vb>r.v+2)?1.35:hu&&!HUM.corre?ALC+.15:ALC))return;
  if(r.v<.5){if(vb>.5||d>.62||d<.25){const T=Math.max(.3,v/15),tx=o.x+o.vx*T*.5+Math.sin(o.yaw||0)*.45,ty=o.y+o.vy*T*.5+Math.cos(o.yaw||0)*.45;b.tv={o,x:cl((tx-b.x)/T,-6,6),y:cl((ty-b.y)/T,-6,6),t:.12};o.tq=.3;o.tqT=M.t}return}
  const L=M.ped&&M.ped.n?PEDL:.42+Math.min(v,9)*.02,fr=dx*r.x+dy*r.y,la=Math.abs(dx*r.y-dy*r.x),fecha=(o.vx-b.vx)*r.x+(o.vy-b.vy)*r.y>-.15||r.v<5&&vb>r.v+2;
  if((fr<L||r.v<5&&vb>r.v+2)&&fecha||al<.86||la>.5&&fecha){const ve=Math.min(r.v,v+2.6),dv=hyp(o.vx-r.x*ve,o.vy-r.y*ve),T=Math.max(M.ped?.36:tempoToque(o,ve),dv/16),g=cl(dv/30,.1,.45),px1=r.x*ve*T+(o.vx-r.x*ve)*g,py1=r.y*ve*T+(o.vy-r.y*ve)*g,tx=o.x+px1+r.x*L-b.x,ty=o.y+py1+r.y*L-b.y,l=hyp(tx,ty)||1,s=Math.min(hu?16:13,velRol(l,T));
   b.tv={o,x:tx/l*s,y:ty/l*s,t:.12};o.tq=.2;o.tqT=M.t;o.nt=(o.nt||0)+1}}
 // bola longe do pé: quem chegar antes leva, sem falta
-function exposta(o){const b=M.b,da=dist(o,b.x,b.y);if(o.slot==='G'||da<1.02||b.z>.6||M.ped)return false;
+function exposta(o){const b=M.b,da=dist(o,b.x,b.y);if(o.slot==='G'&&M.gkJoga!==o||da<1.02||b.z>.6||M.ped)return false;
  for(const q of act11(1-o.s)){const bote=da>1.15&&q.act?.k==='stand'&&q.act.t<.35;if(!bote&&(q.cd>0||q.act||q.tk))continue;const g=q.slot==='G'&&prog(q.s,q.x)<.16,d=dist(q,b.x,b.y);if(d>(g?1.3:cl(.78+(da-.95)*.9,.78,1.35))||d>da-.12)continue;M.prox=null;q.tk=null;st(q.s,'des');nota(q,.1);M.lastT=q.s;o.cd=.35;if(g)go(q,'agacha',{bt:[b.x,b.y,b.z],ct:.04,face:Math.atan2(b.x-q.x,b.y-q.y)});give(q);q.hold=g;lance('Bola adiantada',q);if(R()<.35)say(`${o.p.n} adianta demais e ${q.p.n} fica com a bola.`);return true}return false}
 
 // ===== PEDALADA: 3º toque em X começa; cada X a mais é outra pedalada e corta um marcador =====
@@ -102,7 +102,8 @@ function encontro(p){const b=M.b;if(M.own||M.pend||M.shot||M.wait>0)return null;
  for(let t=0;t<=2.01;t+=.1){const e=(1-Math.exp(-.4*t))/.4,x=b.x+b.vx*e,y=b.y+b.vy*e;if(dist(p,x,y)<=6.5*t+.6||t>2)return[cl(x,.5,W-.5),cl(y,.5,H-.5),6.5,true]}return null}
 function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)<=0){p.tk=null;return}if(M.pend||M.shot)return;
  {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<CMIRA.cone){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}
- if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
+ if(o&&o.s!==p.s&&o.slot==='G'&&o.hold){if(dist(p,o.x,o.y)<1.15){p.tk=null;M.ped=M.prox=null;say(`${p.p.n} entra de carrinho no goleiro com a bola nas mãos!`);foul(p,o,true,{cor:2,dir:1,grav:.95})}}/* v28: rachar o goleiro = vermelho direto */
+ else if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
  else if(!o&&d<1.35&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}
 
 // ===== TENSÃO: sobe com o placar contra, as faltas sofridas e as provocações; no alto, o time perde a cabeça =====

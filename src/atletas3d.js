@@ -32,7 +32,7 @@ function ATL_prepara(R){const T=THREE;R.aplica({upperarm_l:[0,0,-.52],upperarm_r
 ATL.init=function(sc,n){ATL.sc=sc;ATL.lista=new Array(n).fill(null);ATL.carrega()};
 ATL.livre=function(){for(const A of ATL.lista)if(A){A.obj.parent?.remove(A.obj);A.malha.material.userData.U?.uNum.value.dispose();A.malha.material.dispose()}ATL.lista=[];ATL.sc=null};
 const ATL_semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function ATL_unif(o){const{t,k1,k2,g,ref,inv}=o;
+function ATL_unif(o){const{t,k1,k2,g,ref,inv}=o;if(o.med)return{pad:'l',c:['#f4f4f4'],det:'#d01818',cal:'#f4f4f4',mei:'#f4f4f4',meiF:'#d01818',num:'#d01818'};
  if(ref)return{pad:'l',c:['#f0e04a'],det:'#111111',cal:'#111111',mei:'#111111',meiF:'#f0e04a',num:'#111111'};
  if(g)return{pad:'l',c:[k1],det:k2,cal:k2,mei:k1,meiF:k2,num:k2};
  const U=ATL.fab.UNIF[t.n];if(U&&!inv)return U;
@@ -43,8 +43,8 @@ function ATL_unif(o){const{t,k1,k2,g,ref,inv}=o;
 ATL.veste=function(i,p,o){if(!ATL.ok||!ATL.sc)return;const id=p?p.p.id:5,mod=o.ref?'a':ATL_MOD[(id*5+3)%6];let A=ATL.lista[i];
  if(A&&A.mod!==mod){A.obj.parent?.remove(A.obj);A=null}
  if(!A){const R=new ATL.fab.Rig(ATL_clona(ATL.base[mod]));ATL_prepara(R);A={R,obj:R.obj,mod,malha:R.a.malhas[0]};ATL.sc.add(R.obj);ATL.lista[i]=A}
- const velho=A.malha.material;const t=o.t,num=o.g?'1':p?String(p.i+1):'',nome=p?p.p.n.split(' ').pop():'',sig=t?ATL_semAcento(t.n).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase():'';
- ATL.fab.vestir(A.R,ATL_unif(o),num,nome,sig);if(velho!==A.malha.material&&velho.userData.U){velho.userData.U.uNum.value.dispose();velho.dispose()}
+ const velho=A.malha.material;const t=o.t,num=o.med?'+':o.g?'1':p?String(p.i+1):'',nome=p?p.p.n.split(' ').pop():'',sig=t?ATL_semAcento(t.n).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase():'';
+ ATL.fab.vestir(A.R,ATL_unif(o),num,nome,sig);if(gfx==='ultra'){soldaU(A.malha.geometry);kitU(A.malha.material,!!M.rain);chuteiraU(A.R,id,o.ref||o.med)}if(velho!==A.malha.material&&velho.userData.U){velho.userData.U.uNum.value.dispose();velho.dispose()}
  A.alt=(o.ref?1.06:1.03+hsh(id,5)*.11+(o.g?.04:0))};
 let _aq,_aq2,_av;
 // copia a pose do esqueleto do jogo para os atletas (chamado antes de cada desenho)
