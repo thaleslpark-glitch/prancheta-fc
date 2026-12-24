@@ -2828,7 +2828,7 @@ function finish(){if(M.treino){M=null;return home()}const cup=M.cup,me=S.teams[S
  if(S.conf<=0){S.dem=true;news(`Você foi demitido do ${me.n}.`)}
  const champ=S.rd===38&&!cup&&rank()[0]===me;M=null;tab='rel';rv=null;fixLu();save();home();if(!simu&&!S.dem){if(cr&&(cr.pk||cr.ph===3||!cr.ok))msg('Copa Prancheta',(cr.pk?'Decisão nos pênaltis. ':'')+(cr.ok?(cr.ph===3?'Seu time é CAMPEÃO DA COPA!':'Seu time avançou.'):'Seu time foi eliminado.'));else if(champ)msg('Fim do campeonato',`O ${me.n} é CAMPEÃO da ${SN[me.dv]} de ${S.ano}!`)}}
 start();
-</script><script>// ===== CELULAR: PWA + controle de toque (gerado pela Frente Apps de celular) =====
+</script><script id="celular">// ===== CELULAR: PWA + controle de toque (gerado pela Frente Apps de celular) =====
 // No celular, quando você aperta "🎮 Jogar", aparece um analógico à esquerda e os botões à direita.
 // Eles só imitam o teclado (setas, X, S, A, D, Z, C, W, Q), então a jogabilidade é a mesma do PC.
 (()=>{
