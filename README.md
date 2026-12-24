@@ -20,7 +20,7 @@ Jogo de técnico de futebol que roda no navegador, com menus no clima dos anos 9
 - Três dificuldades; a campanha fica salva no próprio navegador
 
 ## No celular
-Abra o link no Chrome do Android e toque em **Instalar app** (ou menu ⋮ → *Adicionar à tela inicial*): o jogo abre em tela cheia, deitado, e funciona sem internet depois da primeira visita. Na partida, toque em **🎮 Jogar**: aparece um analógico à esquerda e os botões X, S, A, D, Z, C, W, Q à direita (os mesmos do teclado). O ✕ esconde os controles até a próxima vez que você apertar Jogar. Para ver os controles num PC, abra com `?toque=1`.
+Abra o link no Chrome do Android e toque em **Instalar app** (ou menu ⋮ → *Adicionar à tela inicial*): o jogo abre em tela cheia, deitado, e funciona sem internet depois da primeira visita. Na partida, toque em **🎮 Jogar**: aparece um analógico à esquerda e os botões X, S, A, D, Z, C, W, Q à direita (os mesmos do teclado). O ⛶ põe o campo na tela inteira, com os controles por cima; o ⛶ de novo ou o voltar do Android saem. O ✕ esconde os controles até a próxima vez que você apertar Jogar. Para ver os controles num PC, abra com `?toque=1`.
 
 Toque longo no ícone do app instalado abre os atalhos **Continuar temporada** (vai direto ao seu clube), **Próximo jogo** (entra na próxima partida) e **Nova campanha**. Sem campanha salva, os dois primeiros só abrem a tela inicial. Durante a partida a tela do celular não apaga sozinha (Wake Lock).
 
