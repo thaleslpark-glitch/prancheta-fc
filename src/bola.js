@@ -85,16 +85,12 @@ function tropeca(p,e,de){if(!p||p.off||p.act&&LOCK[p.act.k])return null;const x=
  if(k!=='stum')lance({cavaco:'Catando cavaco',agach:'Tropeça e põe a mão no chão',fall:'Tropeça e cai'}[k],p);p.cd=Math.max(p.cd,{stum:.35,cavaco:.75,agach:.95,fall:1.3}[k]);(M.trop=M.trop||{})[k]=(M.trop[k]||0)+1;return k}
 // v27: carrinho que acerta a bola. Certeiro rouba a posse (crava). De frente e forte: a bola sai em passe ou alta.
 // De lado: crava ou tira para o lado, para um companheiro se houver.
-function carrSai(q,o,d){const b=M.b,vq=hyp(q.vx,q.vy),f=vq>1?Math.atan2(q.vx,q.vy):q.act?.face??q.yaw??0,fx=Math.sin(f),fy=Math.cos(f),c=Math.cos(f-(o.yaw||0)),rv=hyp(q.vx-o.vx,q.vy-o.vy),nm=q.p.n;M.lastT=q.s;M.lastS=q.s;M.ult=q;
- const crava=()=>{give(q);q.cd=0;q.tq=0;if(q.act&&q.act.k==='slide')q.act.d=Math.min(q.act.d,q.act.t+.32);q.vx*=.3;q.vy*=.3;Object.assign(b,{x:q.x+fx*.45,y:q.y+fy*.45,z:0,vx:q.vx,vy:q.vy,tv:null});st(q.s,'carrP');lance('Carrinho certeiro',q);if(R()<.5)say(`${nm} crava o carrinho e sai com a bola.`);return'crava'};
- const toca=(alto,forte)=>{const mt=act11(q.s).filter(z=>z!==q&&z.slot!=='G').map(z=>{const dx=z.x-q.x,dy=z.y-q.y,l=hyp(dx,dy)||1;return{z,l,c:(dx*fx+dy*fy)/l}}).filter(m=>m.c>.75&&m.l>5&&m.l<(alto?42:28)).sort((a,b)=>a.l-b.l)[0];
-  loose(q.s,0,0);M.lastT=q.s;
-  if(alto||forte&&!mt){const L=mt?mt.l:24+R()*10;fly(cl(q.x+fx*L,2,W-2),cl(q.y+fy*L,2,H-2),1.05+L*.018,0);M.tgt=mt?.z||null;M.ft=0;say(`${nm} chega forte no carrinho e a bola sobe!`);return'alto'}
-  if(mt){roll(mt.z.x,mt.z.y);M.tgt=mt.z;if(R()<.5)say(`${nm} dá o carrinho e a bola sai para ${mt.z.p.n}.`);return'passe'}
-  const v=7.5+R()*2;loose(q.s,fx*v,fy*v,.25);M.lastT=q.s;return'lado'};
- const lat=Math.abs((b.x-q.x)*fy-(b.y-q.y)*fx);if(lat>.8||d>1.6){const v=5+R()*2;loose(q.s,fx*v+(R()-.5)*3,fy*v+(R()-.5)*3,.3);M.lastT=q.s;return'toque'}
- if(c<-.45)return rv<13.5?crava():toca(R()<.5,true);
- return R()<.62?crava():toca(false)}
+function crava(q){const b=M.b,s=q.s,vq=hyp(q.vx,q.vy),f=vq>1?Math.atan2(q.vx,q.vy):q.act?.face??q.yaw??0;M.lastT=M.lastS=s;M.ult=q;q.tk=null;give(q);q.cd=0;q.tq=0;if(q.act&&q.act.k==='slide')q.act.d=Math.min(q.act.d,q.act.t+.32);q.vx*=.3;q.vy*=.3;
+ const T=.12,tx=q.x+q.vx*T+Math.sin(f)*.45,ty=q.y+q.vy*T+Math.cos(f)*.45;b.z=Math.min(b.z,.3);Object.assign(b,{vx:q.vx,vy:q.vy,vz:0,tv:{o:q,x:cl((tx-b.x)/T,-14,14),y:cl((ty-b.y)/T,-14,14),t:T}});st(s,'carrP')}
+/* v29: carrinho que acerta a bola sempre deixa a posse com quem deu o carrinho */
+function carrSai(q){crava(q);lance('Carrinho certeiro',q);if(R()<.5)say(`${q.p.n} crava o carrinho e sai com a bola.`);return'crava'}
+/* v29: carrinho na bola solta ou no passe do rival: intercepta e já domina */
+function carrPega(q){const int=q.s!==M.lastS;if(offCheck(q))return;crava(q);if(int)st(q.s,'int');lance(int?'Intercepta de carrinho':'Domina de carrinho',q);if(R()<.6)say(int?`${q.p.n} se joga, corta o passe de carrinho e fica com a bola!`:`${q.p.n} alcança a bola de carrinho e domina.`)}
 // v27: quem domina puxa a bola para o pé, mesmo chegando a ~1,5 m dela
 function puxa(p){const b=M.b,dd=dist(p,b.x,b.y);if(dd<.55||b.z>.6||p.slot==='G')return;const f=Math.atan2(b.x-p.x,b.y-p.y),T=.16,tx=p.x+p.vx*T+Math.sin(f)*.42,ty=p.y+p.vy*T+Math.cos(f)*.42;b.tv={o:p,x:cl((tx-b.x)/T,-12,12),y:cl((ty-b.y)/T,-12,12),t:T};if(!p.act)p.yaw=f}
 // v27: sem seta, o jogador controlado vai ao encontro do passe (ou da bola que vem na direção dele)
@@ -104,7 +100,7 @@ function desliza(p,dt){const b=M.b,k=p.tk,o=M.own,d=dist(p,b.x,b.y);if((k.t-=dt)
  {const vv=hyp(p.vx,p.vy);if(vv>2&&d<4.5&&b.z<.6&&(!o||o.s!==p.s)){const f0=Math.atan2(p.vx,p.vy),da=ang(Math.atan2(b.x-p.x,b.y-p.y)-f0);if(Math.abs(da)<CMIRA.cone){const f1=f0+cl(da,-dt*3,dt*3);p.vx=Math.sin(f1)*vv;p.vy=Math.cos(f1)*vv;p.yaw=f1;if(p.act)p.act.face=f1}}}
  if(o&&o.s!==p.s&&o.slot==='G'&&o.hold){if(dist(p,o.x,o.y)<1.15){p.tk=null;M.ped=M.prox=null;say(`${p.p.n} entra de carrinho no goleiro com a bola nas mãos!`);foul(p,o,true,{cor:2,dir:1,grav:.95})}}/* v28: rachar o goleiro = vermelho direto */
  else if(o&&o.s!==p.s){if(d<(k.tipo==='lado'?1.5:1.3)&&b.z<.5){k.o=o;M.ped=M.prox=null;contact(p)}else if(dist(p,o.x,o.y)<.72){p.tk=null;M.ped=M.prox=null;foul(p,o,true)}}
- else if(!o&&d<1.35&&b.z<.6){p.tk=null;const f=p.act?.face??p.yaw,v=Math.max(7,hyp(p.vx,p.vy));loose(p.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=p.s;M.tried.add(p);lance('Corta de carrinho',p)}}
+ else if(!o&&d<1.35&&b.z<.6){carrPega(p)}}
 
 // ===== TENSÃO: sobe com o placar contra, as faltas sofridas e as provocações; no alto, o time perde a cabeça =====
 // v28: capitão do time (faixa no braço), que fala com o time e mexe na disposição e na tensão
@@ -136,7 +132,7 @@ function tensaoPasso(dt){const T=M.ten||(M.ten=[8,8]);M.rel=(M.rel||0)+dt;for(co
   const n=T[s]>=80?2:T[s]>=60?1:0,A=M.tAv||(M.tAv=[0,0]);if(n>A[s]){A[s]=n;lance(n===2?'Tensão no limite: '+M.sd[s].t.ab:'O clima esquenta: '+M.sd[s].t.ab);say(n===2?`🔥 O ${M.sd[s].t.n} está a ponto de explodir.`:`O ${M.sd[s].t.n} começa a perder a cabeça.`)}}}
 const olhaP=(a,b)=>Math.atan2(b.x-a.x,b.y-a.y);
 // v28: a IA corta de carrinho a bola solta que o rival vai alcançar
-function cortaIA(dt){const b=M.b,c=M.corta;if(c){c.t-=dt;if(c.t<=0){M.corta=null;const q=c.q;if(!M.own&&!M.pend&&q.act?.k==='slide'&&dist(q,b.x,b.y)<1.6&&b.z<.6){const f=q.act.face??q.yaw,v=Math.max(7,hyp(q.vx,q.vy));loose(q.s,Math.sin(f)*v,Math.cos(f)*v,.8);M.lastT=q.s;M.tried.add(q);lance('Corta de carrinho',q)}}return}
+function cortaIA(dt){const b=M.b,c=M.corta;if(c){c.t-=dt;if(c.t<=0){M.corta=null;const q=c.q;if(!M.own&&!M.pend&&q.act?.k==='slide'&&dist(q,b.x,b.y)<1.6&&b.z<.6)carrPega(q)}return}
  if(M.own||M.pend||M.shot||M.wait>0||b.z>.4||hyp(b.vx,b.vy)<2.5||R()>dt*1.2)return;for(const q of[...act11(0),...act11(1)]){if(q.slot==='G'||q.act||q.cd>0||HUM.on&&q===HUM.p)continue;const d=dist(q,b.x,b.y);if(d<1.5||d>3)continue;
   const r=act11(1-q.s).find(o=>o.slot!=='G'&&dist(o,b.x,b.y)<d-.3);if(!r||R()>.35)continue;const t=.3,px_=b.x+b.vx*t,py_=b.y+b.vy*t,f=Math.atan2(px_-q.x,py_-q.y);go(q,'slide',{face:f});q.yaw=f;q.vx=Math.sin(f)*9;q.vy=Math.cos(f)*9;q.cd=1.4;M.corta={q,t};return}}
 // jogadas maldosas com a bola rolando: só times tensos; o juiz nem sempre vê

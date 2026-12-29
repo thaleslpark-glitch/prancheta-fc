@@ -98,7 +98,7 @@ function humAcoes(){const p=HUM.p;if(!p)return;while(HUM.fila.length){const a=HU
   else if(a==='z')humDrible(p,lado===-2?'cruyff':lado===0?'caneta':lado==null?'meialua':'elastico',lado);
   else if(a.startsWith('dr:'))humDrible(p,a.slice(3))}
  else if(M.own&&M.own.s!==p.s){const o=M.own,d=dist(p,M.b.x,M.b.y);if(p.act||p.cd>0)continue;
-  if((a==='s'||a==='bote'||a==='chute'&&HUM.bot)&&d<2.8){perfil('bote');HUM.carr=false;tackle(p,o);HUM.carr=null}}}}
+  if((a==='s'||a==='bote'||a==='vaca'||a==='chute'&&HUM.bot)&&d<2.8){perfil('bote');HUM.carr=false;tackle(p,o);HUM.carr=null}}}}
 // a cada passo da simulação
 // tabela (estilo ISS): segurando S depois do passe, quem passou dispara e recebe de primeira
 function humTabela(){const T=M.tab;if(!T)return;if(M.t-T.t>3.5||T.de.off){M.tab=null;return}const de=T.de,D=dir(de.s);

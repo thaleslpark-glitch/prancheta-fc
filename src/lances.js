@@ -83,7 +83,7 @@ function dividida(p,q){const b=M.b,n=DV(),dy=Math.abs(ang((p.yaw||0)-(q.yaw||0))
 // resultado do contato: dano por parte do corpo, queda, falta ou bola ganha
 function choca(T,A,B,[za,da,zb,db],qa,qb,fl,gr,tx,alto){const n=DV();snd('toque');dano(A,da,za);dano(B,db,zb);lance(T[0],A);const forca=alto?!n.qa&&mn()>55:!n.qc&&mn()>50,ca=R()<qa,cb=R()<qb||forca;if(ca){cai(A,B,1.8,alto);n[alto?'qa':'qc']++}if(cb){cai(B,A,2.4,alto);n[alto?'qa':'qc']++}else if(!alto&&B.act?.k!=='dor')tropeca(B,hyp(A.vx-B.vx,A.vy-B.vy)*.9+2,A);
  const f=punir(fl,A,B);if(f||R()<.4||M.vit)say(frase(tx,A,B));if(f==='d'){foul(A,B,/slide/.test(T[3]),{grav:gr,nome:T[0],tras:/trás|Calço/.test(T[0])});return 1}if(f==='p'){perigoso(A,B);return 1}if(alto)return 0;
- st(A.s,'des');nota(A,.06);M.divA=A;if(R()<.6&&!ca&&A.act?.k!=='slide'&&A.act?.k!=='dor'){M.lastT=A.s;A.act=null;give(A)}else{const b=M.b,a=Math.atan2(b.x-A.x,b.y-A.y)+(R()-.5)*1.1,v=5+R()*3; // v28: a bola sai para onde o vencedor empurrou, não para um lado qualquer
+ st(A.s,'des');nota(A,.06);M.divA=A;if(!ca&&A.act?.k==='slide')crava(A);else if(!ca&&A.act?.k!=='dor'){M.lastT=A.s;A.act=null;give(A);puxa(A)}else{const b=M.b,a=Math.atan2(b.x-A.x,b.y-A.y)+(R()-.5)*1.1,v=5+R()*3; // v28: a bola sai para onde o vencedor empurrou, não para um lado qualquer
  loose(A.s,Math.sin(a)*v,Math.cos(a)*v,R()<.4?3.5:.6);M.lastT=A.s;A.cd=Math.max(A.cd,.25)}return 0}
 
 // disputa no alto: o tipo é escolhido no salto e muda a posição do rival
@@ -105,6 +105,7 @@ function cabecas(dt){const c=M.cab;if(!c)return;c.t+=dt;const{p,q}=c;if(c.t>.55|
 const ZT={cabeca:'na cabeça',tronco:'no corpo',braco:'no braço',perna:'na perna',pe:'no pé'},ZE={cabeca:.55,tronco:.3,braco:.35,perna:.45,pe:.55};
 function corpoBola(){const b=M.b,v=hyp(b.vx,b.vy),z=M.shot;if(v<4||z&&(z.kind==='penalti'||z.t<.1))return false;for(const s of[0,1])for(const p of act11(s)){if(p.hb>M.t&&p.hb<M.t+1||z&&(p.slot==='G'||p===z.o)||p.peg||p===M.ult&&(M.ft||0)<.45&&!z||M.cross&&p.s===M.lastS)continue;const dx=b.x-p.x,dy=b.y-p.y;if(dx>.5||dx<-.5||dy>.5||dy<-.5)continue;const d=hyp(dx,dy)||.01;if(d>(p.act&&ABERTO[p.act.k]&&b.z>.8?.5:z?.28:.36))continue;
   const a=p.act,ch=a&&CHAO[a.k]&&a.t>.25,ab=a&&ABERTO[a.k],h=b.z+.11-(a&&SALTO[a.k]&&a.t>.1&&a.t<.5?.5:0);if(h>(ch?.45:1.92)||h<-.1)continue;const lat=Math.abs(dx*Math.cos(p.yaw||0)-dy*Math.sin(p.yaw||0)),Z=ch?'tronco':h>1.52&&!(ab&&lat>.2)?'cabeca':h>.82?lat>(a&&FECHADO[a.k]?.3:.17)&&h<(ab?1.85:1.45)?'braco':'tronco':h>.14?'perna':'pe';
+  if(!z&&a&&a.k==='slide'&&b.z<.6&&p!==M.ult){carrPega(p);return true}
   const nx=dx/d,ny=dy/d,k=b.vx*nx+b.vy*ny;if(k>=0)continue;p.hb=M.t+.6;b.vx-=(1+ZE[Z])*k*nx;b.vy-=(1+ZE[Z])*k*ny;b.vx*=.75;b.vy*=.75;b.vz=Z==='cabeca'?2.5:R()*2;b.sw=0;M.ult=p;
   if(v>13){dano(p,(v-10)*.35,Z);if(!a)go(p,Z==='cabeca'?'manca':'stum')}if(z){M.shot=null;M.ft=0;M.hi=false;say(`O chute de ${z.o.p.n} explode ${ZT[Z]} de ${p.p.n}.`)}M.fd=.3;M.lastT=s;M.tried=new Set([p]);M.tgt=M.land=null;M.pp=null;lance('Bola '+ZT[Z],p);
   if(Z==='braco'&&s!==M.lastS){if(R()<(novo1('Mão na bola')?1:ab?.9:a&&FECHADO[a.k]?0:.22))maoBola(p,ab);else if(R()<.7){lance('Braço colado, segue o jogo',p);say(`A bola bate no braço de ${p.p.n}. Braço colado ao corpo, o juiz manda seguir.`)}}return true}return false}

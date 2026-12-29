@@ -13,7 +13,7 @@ function carr(lado,N){let toc=0,pos=0,fal=0,alto=0;for(let i=0;i<N;i++){const e=
 {const r=carr(1,44);ok('carrinho de lado acerta a bola',r.toc>=70,JSON.stringify(r));ok('carrinho de lado rouba ou tira para o lado',r.toc>=70&&r.fal<=20,JSON.stringify(r))}
 // trombada forte de frente: a bola sai num passe para um companheiro à frente ou sobe
 {const R3={};for(let i=0;i<30;i++){const p=cena([],40),q=M.sd[1].pl[2];q.x=41;q.y=34;q.yaw=-Math.PI/2;q.vx=-6;q.vy=0;Object.assign(M.b,{x:40.6,y:34,z:0,vx:-6,vy:0,tv:null});give(q);const c=M.sd[0].pl[8];c.x=40+14;c.y=34+(i%5-2);go(p,'slide',{face:Math.PI/2,lg:1,d:1.3});p.vx=11;p.vy=0;p.x=40;p.y=34;const r=carrSai(p,q,.6);R3[r]=(R3[r]||0)+1}
- ok('trombada forte de frente vira passe ou bola alta',(R3.passe||0)+(R3.alto||0)===30&&R3.passe>5&&R3.alto>5,JSON.stringify(R3))}
+ ok('v29: trombada forte de carrinho também deixa a bola com quem deu',R3.crava===30,JSON.stringify(R3))}
 // passe rasteiro chegando a 11 m/s, passando a até 1,4 m do pé
 {const L=[];for(const off of [0,.6,1,1.4]){let ok1=0,er=0;const N=12;for(let i=0;i<N;i++){const p=cena([],40);M.own=null;p.yaw=-Math.PI/2;Object.assign(M.b,{x:32,y:34+off+(i%3-1)*.1,z:0,vx:11,vy:0,tv:null});M.lastS=0;M.lastT=0;M.tgt=p;M.ft=0;M.fd=1.1;M.tried=new Set();anda(1.6);if(M.own===p)ok1++;if(M.sd[0].st.domE)er++}L.push(off+' m: '+pct(ok1,N)+'% domina, '+pct(er,N)+'% erra')}
  ok('domina o passe só de chegar perto',!L.some(x=>/: ([0-9]|[1-7][0-9])% domina/.test(x)),L.join(' | '))}
