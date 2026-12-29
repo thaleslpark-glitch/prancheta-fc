@@ -210,9 +210,9 @@ function initG3(){const T=THREE,UL=gfx==='ultra',HD=temHD(gfx),U={snap:{value:ne
    'void main(){if(vs>uH)discard;float h=fract(vs*.085-uT*.35);vec3 c=clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);c=mix(c,vec3(1.),pow(vr,5.)*.45)*(.55+.45*vr);float n=ru(vec3(vs*3.2-uT*8.,vp.y*8.-uT*3.,(vp.x+vp.z)*4.));c=mix(c,fogo(clamp(n*.62+vr*.42,0.,1.)),vf);gl_FragColor=vec4(c,.97*smoothstep(uH-uL,uH-uL*.8,vs));}')});
   const livra=()=>{if(!o)return;sc.remove(o);sc.remove(ch);g.dispose();o.material.dispose();ch.material.dispose();o=ch=g=null};
   return{/* f = quadros do replay, k = quadro do chute */
-   nova(f,k){livra();const n=f.length;let a=0;for(let i=1;i<n;i++){const p=f[i-1].b,q=f[i].b;if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])>3.2)a=i}
+   nova(f,k){livra();const n=f.length;let a=0,z=n;/* salto da bola antes do chute: começa depois dele; salto depois do chute: o traço para ali */for(let i=1;i<n;i++){const p=f[i-1].b,q=f[i].b;if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])>3.2){if(i<=k)a=i;else{z=i;break}}}
     /* pontos do caminho, sem os repetidos, e quanto já se andou em cada quadro */
-    const P=[f[a].b],D=[0];SL=new Float32Array(n);for(let i=a+1;i<n;i++){const p=P[P.length-1],q=f[i].b,d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),l=D[D.length-1];if(d>.07){P.push(q);D.push(l+d);SL[i]=l+d}else SL[i]=l+d*.5}
+    const P=[f[a].b],D=[0];SL=new Float32Array(n);for(let i=a+1;i<n;i++){if(i>=z){SL[i]=SL[z-1];continue}const p=P[P.length-1],q=f[i].b,d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),l=D[D.length-1];if(d>.07){P.push(q);D.push(l+d);SL[i]=l+d}else SL[i]=l+d*.5}
     if(P.length<3){SL=null;return}sK=SL[Math.max(a,k)];
     const C=[],S=[],m=P.length;for(let i=0;i<m-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(m-1,i+2)],L=D[i+1]-D[i],q=Math.max(1,Math.min(12,Math.ceil(L/.12)));for(let j=0;j<q;j++){const w=j/q,w2=w*w,w3=w2*w;C.push([0,1,2].map(e=>.5*(2*p1[e]+(p2[e]-p0[e])*w+(2*p0[e]-5*p1[e]+4*p2[e]-p3[e])*w2+(3*p1[e]-p0[e]-3*p2[e]+p3[e])*w3)));S.push(D[i]+L*w)}}C.push(P[m-1]);S.push(D[m-1]);
     const N=C.length,V=new Float32Array(N*NR*3),Q=new Float32Array(N*NR*3),A=new Float32Array(N*NR),I=[];let lx=1,lz=0;
